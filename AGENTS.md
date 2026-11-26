@@ -25,12 +25,13 @@ Where the design document and this file disagree, this file records the later de
 The game is playable from title to ending and voyage log. Routes A, B and C, a wrong accusation
 and the 06:00 timeout are covered by unit tests and browser runs. What is not finished:
 
-- **Art is draft.** The 33 scene and portrait plates in `public/assets/scenes` are placeholders in
-  a style the owner rejected, as are the location and character pictures in `public/assets/bible`
-  and everything in `public/assets/style-board`. The approved look is `public/assets/style-ref`
-  (seven pictures and a comparison board), made from the reference images alone; the owner approved
-  it on 2026-11-26 ("그림체로 진행"). Final pictures for the remaining locations (about 25) and the
-  six characters are in production against it.
+- **Art is partly final.** Every location view, the six standing figures and the evidence
+  close-ups in `public/assets/scenes` are final pictures in the look the owner approved on
+  2026-11-26 ("그림체로 진행"); `public/assets/style-ref` holds the approved samples and
+  `public/assets/scenes/prompts.json` records how each picture was made. Still in rejected looks:
+  the interview pose sheets and CCTV feeds in `public/assets/ui`, the corridor paintings projected
+  onto geometry in `public/assets/painted`, and everything in `public/assets/bible` and
+  `public/assets/style-board` except the blank UI plates.
 - **UI is half moved to the paper-and-ink system.** The notebook, deck plan and clip file are done
   (`src/ui/paper`, `src/ui/Notebook.tsx`, `src/ui/DeckPlan.tsx`). Settings, voyage log, report,
   passenger manifest, patrol log, CCTV controls and the broadcast microphone still look like app
@@ -167,10 +168,10 @@ Known problems, in order of weight:
 
 ## Open work
 
-1. Final art for all locations and the six characters in the approved look of
-   `public/assets/style-ref`, replacing the 33 draft plates and re-placing the hotspots in
-   `src/content/scenes/ship.json` on the new pictures. Picture-only jobs do not need a frontier
-   model.
+1. Remaining art in the approved look: six interview pose sheets (`public/assets/ui/<who>.webp`,
+   a 3 × 2 grid read by `src/ui/Portrait.tsx`), the four CCTV feeds, and the corridor paintings,
+   which must be repainted in register with the geometry guides (`tools/paint/README.md`).
+   Picture-only jobs do not need a frontier model.
 2. Move the remaining screens onto the paper-and-ink system and make CCTV buttons and the
    microphone switch painted hardware rather than floating controls.
 3. Fix scene validation, then rerun the evaluation on the provider that will ship.

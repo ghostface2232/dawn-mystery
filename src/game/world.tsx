@@ -22,6 +22,7 @@ export function World() {
   const { open, run } = useUi();
   const s = host.snapshot.value;
   const { zone, view, plate } = sceneAt(s.purser);
+  const exitAt = view.exitAt ?? zone.exitAt;
   const framing = distant.value && view.distantView ? view.distantView : view;
   const origin = distant.value ? view.distantView?.origin : undefined;
   const framingStyle = {
@@ -85,7 +86,7 @@ export function World() {
         </button>
       </div>}
       {spots.map(spot => {
-        const at = zone.spots[spot.id]!.at;
+        const at = view.waypoints?.[spot.id] ?? zone.spots[spot.id]!.at;
         const locker = isLocker(spot.id);
         const gateNote = spot.id === 'door' && current.id === 'crew-hall' && !s.vehicleOpen ? ' · ' + gameText.vehicleOpens : '';
         return <button class="mark waypoint" data-spot={spot.id} key={spot.id}
@@ -104,13 +105,16 @@ export function World() {
             void run({ type: 'inspect', id: obj.id }, event.currentTarget);
           }}><i/> {obj.label}</button>;
       })}
-      {current.id === 'office' && (['cctv', 'broadcast', 'report', 'wait'] as const).map((screen, i) =>
-        <button class="mark" data-station={screen} style={{ left: [38, 68, 57, 86][i] + '%', top: [40, 68, 87, 45][i] + '%' }}
-          onClick={event => open(screen, event.currentTarget)}><i/> {u[screen]}</button>)}
+      {zone.stations && (['cctv', 'broadcast', 'report', 'wait'] as const).map(screen => {
+        const at = zone.stations![screen]!;
+        return <button class="mark" data-station={screen} style={{ left: at[0] + '%', top: at[1] + '%' }}
+          onClick={event => open(screen, event.currentTarget)}><i/> {u[screen]}</button>;
+      })}
     </section>
     <div class="travel">
       <button onClick={event => open('map', event.currentTarget)}>{u.plan}</button>
-      <details class="scene-exit" key={current.id} style={{ left: zone.exitAt[0] + 'vw', top: zone.exitAt[1] + 'vh' }}>
+      <details class={exitAt[1] > 50 ? 'scene-exit rises' : 'scene-exit'} key={current.id + '/' + s.purser.spot}
+        style={{ left: exitAt[0] + 'vw', top: exitAt[1] + 'vh' }}>
         <summary>↗　{u.zones}</summary><div>
         {zone.exits.map(id => {
           const room = host.ship.find(room => room.id === id)!;

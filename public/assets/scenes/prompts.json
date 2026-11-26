@@ -1,0 +1,618 @@
+{
+  "generator": "image_gen.imagegen",
+  "images": [
+    {
+      "file": "public/assets/scenes/final-301.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. View from just inside private cabin 301. Include a bare rectangular document table at the left, a bed with bedside cabinet and lamp beside a big rain-lashed window, a distinct closed washroom door at right, and the frame of the entrance at the left edge. On the visible carpet in the midground near the bedside cabinet, a fallen green soju bottle, small irregular dark blood and liquor stain, and cracked wristwatch appear at their ordinary scale, with the same light as the other fittings. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-302.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. A private passenger cabin viewed from inside the doorway, with a single made bed, a plain side table, a closed washroom door, a storm-dark window, and an unobstructed passage back through the entrance at the left. No lettered or numbered surfaces. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-corridor.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Eye-level wide view across a third-deck private-cabin vestibule. Exactly four same-size doors along one wall, each fully visible, bearing identical size number plates in order left to right: 301, 302, 303, 304. Along the adjacent wall toward the exit is a small patrol-card reader, with an unlabelled indicator. One plain open passage leads away at the far left. Door 301 appears almost shut with a slight ajar seam. The only lettering is the four numbers. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-lounge.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Panoramic third-deck passenger lounge. Banquettes, low tables and tall-backed booth partition at left, a bar along the rear wall, and big windows onto rain and rough sea. At right an open passage leads into a stairwell descending to the central landing, with visible railing. An open circulation aisle across foreground. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-booth.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. View from the aisle looking into a sheltered passenger lounge booth, behind the high partition. Two empty banquettes face each other at a small table. Past the partition at right is the opening back to lounge, with storm window and bar glimpsed beyond. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-port.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Third-deck port promenade, sheltered by an overhang. Fixed eye-level viewpoint facing aft. The open rain-swept sea and horizontal rail run along the right; cabin bulkhead, windows, and a recessed return doorway are on the left. Wet deck, rough black sea. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-starboard.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Third-deck starboard promenade looking aft. Open stormy sea and railing on the left. The ship's windowed bulkhead and a sheltered recess to the interior are on the right. An external emergency stair descends ahead, beyond the deck lamps. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-stern.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Third-deck stern lookout, with curved stern rail, churning wake and windblown rain. Foreground visitor area and a marked crew work area beyond at right, bounded by ordinary painted floor stripes. A small black circular camera lens cap lies on the wet deck inside the work boundary near chains and mooring gear in the same lighting and relative scale as the surrounding fittings. Open bulkhead access on left. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-stairs.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Third-deck starboard external emergency stair. View from the upper platform looking diagonally down a wet steel flight to the second-deck passage, with railings, wind-driven rain and rough black sea on the outside. Upper platform and threshold visible along the right. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-store.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Second-deck unattended ferry convenience shop. Through the open entrance one can see a short corridor on left. One full-height drink vending machine on right with unlettered colored buttons and cans. Stocked central merchandise shelves hide a walkable aisle behind them. Plain food packaging without words. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-karaoke.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Small second-deck coin karaoke compartment with a padded bench, a blank switched-off karaoke monitor, wired microphones resting at the console, and the exit door clearly visible. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-dorm.webp",
+      "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry at night in bad weather. A shared sleeping room with rows of double bunks with bedding, a rainy sea window, and a wall of eight identical closed personal lockers. The bunks occupy the foreground and left side; the locker bank is along the far wall to the right of the aisle, facing the viewer squarely, all eight doors equally visible. Arrange the lockers in two rows of four: the upper doors read “201”, “202”, “203”, “204” from left to right; the lower doors read “205”, “206”, “207”, “208” from left to right. One identical little rectangular number plate in the same position on each door, same size, material, lettering, and illumination on all eight. No other text.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false,
+      "approved_source": "public/assets/style-ref/04-sleeping-room.png"
+    },
+    {
+      "file": "public/assets/scenes/final-dorm-curtain.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Second-deck dormitory viewed from immediately within a bunk bay behind its privacy curtain. Curtain, lower mattress, pillow and rain-lashed window visible. An opening at right in the curtain opens to the aisle. The locker bank is completely outside this viewpoint. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-lavatory.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Interior of a private suite's compact marine washroom, with a small sink, mirror, toilet, drain and a visible open door at left revealing a dark carpeted cabin. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-passage-port.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. Second-deck port service passage, fixed viewpoint looking aft along a narrow wet outside walkway below the passenger promenade. Long windowless bulkhead with exposed pipes on the left and rough sea beyond a close waist-high rail on the right. Open threshold back to the central landing at the near left. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-passage-starboard.webp",
+      "prompt": "Use the same art style as the supplied reference images. Landscape 16:9, at least 1672 × 941. From the sheltered steel threshold on the second-deck starboard outside passage of a present-day Korean overnight car ferry at night. Look diagonally across the stairs. The open rough sea, driving rain, lifebuoy and railing are to the left. A steel emergency stair rises ahead. Its horizontal stair treads occupy the exact center of the image. A recessed right doorway returns into the second-deck central landing. The stair and walls are fully visible. Only physical surfaces and their fixtures, with no people, writing, captions, white dot, interface, reticle, or viewfinder symbol.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-crew-cabins.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. First-deck crew sleeping quarters. View across a narrow central aisle between compact stacked bunk beds with privacy curtains, work boots under a lower bunk, plain built-in cupboards and a doorway out at the rear. No lettering. No people, interface, or captions. The center of the frame, and every surface in it, is part of the room itself. Leave the exact image center free of any isolated point, white dot, aimer, crosshair, center marker, game HUD, border or viewfinder symbol. Render only the place and its physical fixtures.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-crew-hall.webp",
+      "prompt": "Use the same art style as the supplied reference images. Landscape 16:9 at least 1672 × 941. Inside an industrial first-deck crew corridor on a present-day Korean overnight car ferry during a dark night storm. View down the aisle toward a heavy shut hydraulic watertight door with a clearly visible hinge-side actuator at the far end, squarely centered in the composition so its uninterrupted matte steel panel fills the exact center of the image. Pipes and ceiling lights overhead, unnumbered plain side doors, compact dome security camera, and an open return stairwell doorway at the left foreground. Safety paint beside the stairs without lettering. No people, captions, interface, viewfinder, center mark, or isolated dot.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-office-clock.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture 16:9 at least 1672 × 941. Fixed eye-level view across the first-deck purser's office inside a present-day Korean overnight car ferry during a dark night storm. Show four separate usable stations with clear space around each: a bank of four CCTV CRT monitors on a counter to the left; a gooseneck broadcast microphone on a separate right counter; a blank open report folder on the near right edge of the wooden desk; and a visible round wall clock above the aisle, with plain hour marks only and clock hands around 01:20. A separate cargo manifest clipboard with a blank page rests on the left side of that desk. Keep all these items fully visible. Plain door out at far right and a rain-streaked window behind the desk. No people, lettering, captions, interface, or center reticle.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-landing.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references. Image 5 shows this exact landing. Present-day Korean overnight car ferry at night during a storm. Landscape 16:9, at least 1672 × 941. View directly onto the sheltered second-deck stair landing, slightly lower than image 5. Keep the same stairs at left, squared pillar at right, and the full bank of sixteen identical steel life jacket locker doors, with exact labels in four rows: A-1 A-2 A-3 A-4; B-1 B-2 B-3 B-4; C-1 C-2 C-3 C-4; D-1 D-2 D-3 D-4. A close look can tell the C-2 latch is just shy of fully seated, and an ordinary crescent scuff in a dust patch lies on the deck below it; the scuff, latch and all doors remain the same scale and light. The stair handrail, pillar and route back through the stairs are visible. The only lettering is the sixteen locker labels. No people, interface, captions, or center reticle.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/03-life-jacket-lockers.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-crew-lounge.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture 16:9, at least 1672 × 941. A small first-deck crew break room on a present-day Korean overnight car ferry at night. Low view from near the end of a broad green-gray utility table. The uninterrupted tabletop passes across the exact center of the image, with a thermos and two cups at the far left edge of it. Worn sofa and rain-streaked window at the left, blank pinned papers and work lockers behind, open plain door to a steep internal staircase on the right. Every pixel belongs to the physical room. No people, lettering, captions, white dots, interface, viewfinder, cursor, or reticle anywhere.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-server.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. First-deck patrol server closet with equipment racks, wiring and a patrol terminal with keyboard and muted blank display. The steel door back to the crew corridor stands open to the left. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-back-stair.webp",
+      "prompt": "Use the same art style as the supplied reference images. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. First-deck internal service staircase for crew connecting the crew break room to the second-deck landing. View up a steep enclosed steel stair with pipe handrails, low ceiling and a distinct open door at its foot leading to the crew break room. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-vehicle.webp",
+      "prompt": "Use the same art style as the supplied reference images. Landscape 16:9, at least 1672 × 941. View across the enclosed vehicle deck of a present-day Korean overnight car ferry at night in a storm. A broad transverse structural column stands slightly beyond the middle of the picture with its unmarked steel edge crossing the precise center of the frame. To the right of the column a construction flatbed is parked with strapped lumber, cement sacks and a small plain padlocked steel toolbox behind the materials, under the general ceiling light. To the left are two parked vans, an open aisle and a plainly visible side access door. Show the whole scene from a fixed eye-level viewpoint. No people, readable vehicle marks, lettering, camera overlay, flashlights, spotlight, aiming dot, reticle, captions, or interface.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-301-gap.webp",
+      "prompt": "Use the same art style as the supplied reference images. One 16:9 landscape picture at least 1672 × 941. Inside a fully enclosed carpeted private-cabin vestibule on a present-day Korean overnight car ferry at night. Oblique eye-level view of the nearly closed unmarked cabin door from its latch side. The hydraulic overhead closer is visible at the top. A small red warning LED is in the handle casing. Between the latch-side frame and the door is a black vertical seam only 3 cm wide. The interior blank wall is the only surface through that seam. Visible carpeted corridor continues on the left. No exterior deck, rail, sea, lettering, people, or interface. The exact center of the image is uninterrupted plain dark door paint without a reticle, light spot, symbol, or mark.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-rail-hide.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 shows the same place. Landscape 16:9, at least 1672 × 941. Same night and location as image 5. From one flight higher, looking down across steel balusters and through the handrail at the very same landing. Use the same wall, rain, squared pillar, layout, and exact sixteen-door steel locker bank, with recessed vertical handles to the right and vents below each label. Keep every label fully legible. Four rows A-1 A-2 A-3 A-4, B-1 B-2 B-3 B-4, C-1 C-2 C-3 C-4, D-1 D-2 D-3 D-4. Keep one open return path on the left. No other lettering, no people, interface, reticle, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-landing.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-pillar.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 shows the same place. Landscape 16:9, at least 1672 × 941. Same night and location as image 5. Eye-level looking just around the corner of the landing's square pillar, edge of the pillar in the foreground. The same steel locker doors face the viewer from an oblique angle, with recessed vertical handles to the right and vents below each label. All 16 labels visible at equal prominence, four rows A-1 A-2 A-3 A-4, B-1 B-2 B-3 B-4, C-1 C-2 C-3 C-4, D-1 D-2 D-3 D-4. Steel stairway visible at the left. No other lettering, no people, interface, reticle, or captions. Place a continuous vertical beam edge across the precise center of the artwork so the center has only that long seam. Any dot or game aiming mark in any of the inputs is absent. No isolated small bright spots on the wall or floor.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-landing.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-office.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–5 are the style references. One landscape picture, 16:9, at least 1672 × 941. Present-day Korean overnight car ferry during a dark night storm. First-deck purser office, an enclosed ferry control room. From the entrance side, show a bank of four CRT CCTV monitors at rear left, microphone station at right, a clipboard atop a desk in the foreground, and exit door at far right. CCTV screens show empty dark views with no lettering. Blank documents. No lettering. No people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-watch.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture at least 1024 × 1024. A close view of an analog wristwatch on the dark carpet of a private cabin aboard a present-day Korean overnight car ferry in a night storm. The long minute hand points straight down to six and the short hour hand sits halfway between one and two, showing 01:30. A thin seconds hand is intact. Several visible hairline cracks in the glass. Plain dial with unlabeled hour ticks only. No window, other props, people, interface, or captions.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-box.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture at least 1024 × 1024. Fixed close inspection of the loaded flatbed of a construction truck parked downstairs inside the vehicle deck of a present-day Korean overnight car ferry at night. An ordinary small closed rectangular steel toolbox with a single closed padlock sits on the truck bed between lumber and strapped sacks. Light from the ceiling lamps falls evenly across the whole bed. No person, hand, flashlight, circular light, readable brand or other lettering.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-edited.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. Two successive wide-camera frames together, stacked vertically edge to edge, of rough sea, rainy stern deck and wet rail. Upper frame's only timestamp reads 00:35:59. Lower frame's only timestamp reads 00:36:28, with a slightly shifted framing. Both frames are empty of people. No other text or display elements.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-seoPhoto.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. The photograph taken from above at 00:15 of a signed real-estate contract on a cabin document table. A standing green glass soju bottle, a smartphone resting face down and a brown leather pouch are all visible together in a corner of the photo. No hands or people. The only legible lettering is ‘계약서’ at the top of the page.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-stain.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. Low close view of a green glass soju bottle lying on private cabin carpet beside a bedside cabinet. An irregular small dark blood spot was absorbed first, then clear liquor spilled over it leaving a paler damp perimeter. The stain's center is clearly offset sideways from the neck of the bottle. No lettering.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-table.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 shows the same place. One square picture at least 1024 × 1024. Same cabin and furnishings as image 5, fixed view down at a shallow angle over the bedside cabinet and back toward the separate bare document table. A small visible dried red blood transfer mark is on the near upper corner of the bedside cabinet. The separate document table is completely bare, no bottle, phone, or pouch on it. No lettering, interface, people, or caption.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-301.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-cap.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. A small detached black round camera lens cap lying flat on the wet steel deck just inside a painted crew boundary stripe, near the aft mooring area. No camera attached and no lettering.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-pouch.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture at least 1024 × 1024. Top-down close view of an open brown leather document pouch set down on a plain table inside a present-day Korean overnight car ferry. The leather has one small dull red blood smudge on a front corner. Inside the open pouch are a small lock key, the separate cargo receipt and a pocket-size ledger showing ruled empty accounting columns. On the cargo receipt the only two words are ‘인수 각서’ at top and ‘강태오’ below. No hands, people, signs, wall labels, or additional lettering. Frame excludes the rest of the ship.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-jacket.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 shows the same place. One square picture at least 1024 × 1024. Close inspection from inside the carpeted dormitory in image 5, looking inside an open personal locker. Crop excludes the exterior of the door and any numbers. The only object is the back of a dark padded hooded work jacket hanging on a hanger. Exactly two yellow reflective bands form a single complete diagonal X on the back. No other reflective bands. Behind the jacket only the interior steel of the locker is visible. No view of the sea, exterior deck, or windows. No text, captions, interface, or people.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/04-sleeping-room.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-reader.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 shows the same place. One square picture at least 1024 × 1024. close inspection of the wall-mounted patrol card reader on the right wall of the enclosed private-cabin corridor in image 5. A plain purser's card is held against it at reading distance, and a small green confirmation light is lit. Crop tightly to the plain wall, reader, card and fingertips. No exterior, window, rail, rain, lettering, interface, timecode, or caption.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "public/assets/scenes/final-corridor.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-original.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. One wide-angle camera frame from the work area looking forward toward the starboard rail, at night in driving rain on rough sea. At the far edge a distant stocky Korean male worker stands with his back to camera, with exactly two clear yellow reflective bands crossing in one X on his dark insulated jacket. He is small and off center, no light isolates him. The only overlay is timecode 00:36.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-disturbed.webp",
+      "prompt": "Use the same art style as the supplied reference images. One square picture, at least 1024 × 1024. Present-day Korean overnight car ferry during a dark night storm. View into a steel life-jacket locker with a life jacket placed crookedly so a portion of the bare compartment floor is visible. No pouch or other object underneath. Frame cropped into the interior so no locker number or lettering is visible.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-openedBox.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references. Image 5 shows the same steel toolbox and construction truck bed. One square picture at least 1024 × 1024. Inside the enclosed vehicle deck of a present-day Korean overnight car ferry at night. Closer view of that exact toolbox now open between building materials inside the truck bed. Its shallow tray of tools sits askew so there is a clear view of several rectangular bundles of won banknotes with plain paper banding and one slim transaction ledger underneath. The ends of the notes have nothing legible. The lid and latch hardware are visible. No hands, people, exterior views, lettering, caption, or interface.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-box.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-manifest.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references. Image 5 shows the enclosed purser's office. Square close inspection at least 1024 × 1024, facing straight down at a printed paper cargo sheet on the plain clipboard on the purser's desk in image 5. The sheet fills the frame. The exact heading reads ‘화물 적재 명부’. The single occupied row below reads ‘강태오’ in the left column and ‘건축 자재’ in the right column. All other cells are blank. Only desk wood visible around the clipboard. No people, window, sea, exterior deck, other lettering, captions, or interface.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-office.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-log.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references. Image 5 shows the patrol server room and its particular terminal. One square picture at least 1024 × 1024. A tight straight-on close view of that modern flat patrol terminal screen in the server closet. The screen fills the picture with a narrow dark bezel. It displays exactly two rows with clearly legible Korean text: ‘00:00 태그 정상’ then ‘00:30 태그 없음’. No other numbers, lettering, decoded content, exterior view, person, microphone, CCTV grid, or caption.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/scenes/final-server.webp"
+      ],
+      "transparent_background": false
+    },
+    {
+      "file": "public/assets/scenes/final-yoon.webp",
+      "prompt": "Use the same art style as the supplied reference images. Yoon Se-ra, Korean woman age 45, tense but composed, dark shoulder-length hair tucked behind one ear, a long dark wool coat over a simple sweater and straight trousers, plain low boots, empty hands. One neutral standing full-length figure, front view with a slight three-quarter turn, head level, feet level together, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. Present-day Korean overnight car ferry passenger. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-seo.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the woman in the top row of image 5: Korean secretary Seo Yu-jin, age 34, hair tied back, belted trench coat, tailored trousers and plain low shoes. One hand holds her smartphone down at her side. Exactly one full-length figure standing facing forward with a slight three-quarter turn, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/06-secretary-bosun.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-kang.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the man in the top row of image 5: Korean freight driver Kang Tae-o, age 41, short dark hair, stocky build, plain dark knit top and work trousers, empty hands. This is his ordinary clothing, not his padded work jacket. Exactly one full-length figure standing facing forward with a slight three-quarter turn, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/07-driver-deckhand.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-moon.webp",
+      "prompt": "Use the same art style as the supplied reference images. Moon Ha-rin, Korean woman age 27, travel videographer, black chin-length hair and raised dark hoodie under a short weatherproof jacket, comfortable tapered outdoor trousers and low sneakers. One hand naturally holds a compact camera on a small gimbal at hip level. One neutral standing full-length figure, front view with a slight three-quarter turn, head level, feet level together, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. Present-day Korean overnight car ferry passenger. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/03-office-cctv.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-jung.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the man in the bottom row of image 5: Korean retired bosun Jung Man-su, age 67, old mariner's cap, weathered cheeks, an old practical coat and plain shoes. A paper coffee cup in one relaxed hand. Exactly one full-length figure standing facing forward with a slight three-quarter turn, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/06-secretary-bosun.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-lee.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the man in the bottom row of image 5: Korean deckhand Lee Jun, age 31, crew cap, dark ferry crew uniform, work trousers and black boots, empty hands. The uniform has one single horizontal reflective band on the back. Exactly one full-length figure standing facing forward with a slight three-quarter turn, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/07-driver-deckhand.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-kang-back.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the man in the top row of image 5: Korean freight driver Kang Tae-o, age 41, short dark hair and stocky build, in his dark padded work jacket, work trousers and boots. Exactly two clearly visible yellow reflective bands cross diagonally to form one X on the back with no other reflective bands. Exactly one full-length figure standing straight with back square to the camera, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/07-driver-deckhand.png"
+      ],
+      "transparent_background": true
+    },
+    {
+      "file": "public/assets/scenes/final-lee-back.webp",
+      "prompt": "Use the same art style as the supplied reference images. Images 1–4 are the style references, image 5 supplies the identity. Match the man in the bottom row of image 5: Korean deckhand Lee Jun, age 31, crew cap, dark ferry work uniform and boots. Exactly one unbroken horizontal reflective band runs across his back. No diagonal, crossing, or second horizontal band. Exactly one full-length figure standing straight with back square to the camera, head level, both feet level, no action pose. Vertical canvas with genuine transparent background, head at 5% of canvas height, soles at 96%, horizontally centered. No lettering, backdrop, detached props, border, or ground shadow.",
+      "referenced_image_paths": [
+        "references/01-cabin-301.png",
+        "references/02-lounge-eavesdrop.png",
+        "references/04-stern-4k.png",
+        "references/05-vehicle-deck.png",
+        "public/assets/style-ref/07-driver-deckhand.png"
+      ],
+      "transparent_background": true
+    }
+  ]
+}

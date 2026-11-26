@@ -1,77 +1,77 @@
 [
   {
     "id": "pouch",
-    "plate": "/assets/scenes/pouch.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-pouch.webp",
+    "draft": false
   },
   {
     "id": "box",
-    "plate": "/assets/scenes/box.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-box.webp",
+    "draft": false
   },
   {
     "id": "edited",
-    "plate": "/assets/scenes/edited.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-edited.webp",
+    "draft": false
   },
   {
     "id": "seoPhoto",
-    "plate": "/assets/scenes/seoPhoto.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-seoPhoto.webp",
+    "draft": false
   },
   {
     "id": "stain",
-    "plate": "/assets/scenes/stain.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-stain.webp",
+    "draft": false
   },
   {
     "id": "watch",
-    "plate": "/assets/scenes/watch.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-watch.webp",
+    "draft": false
   },
   {
     "id": "table",
-    "plate": "/assets/scenes/table.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-table.webp",
+    "draft": false
   },
   {
     "id": "jacket",
-    "plate": "/assets/scenes/jacket.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-jacket.webp",
+    "draft": false
   },
   {
     "id": "cap",
-    "plate": "/assets/scenes/cap.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-cap.webp",
+    "draft": false
   },
   {
     "id": "reader",
-    "plate": "/assets/scenes/reader.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-reader.webp",
+    "draft": false
   },
   {
     "id": "original",
-    "plate": "/assets/scenes/original.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-original.webp",
+    "draft": false
   },
   {
     "id": "disturbed",
-    "plate": "/assets/scenes/disturbed.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-disturbed.webp",
+    "draft": false
   },
   {
     "id": "openedBox",
-    "plate": "/assets/scenes/openedBox.webp",
-    "draft": true
+    "plate": "/assets/scenes/final-openedBox.webp",
+    "draft": false
   },
   {
     "id": "log",
-    "plate": "/assets/ui/terminal.webp",
+    "plate": "/assets/scenes/final-log.webp",
     "draft": false
   },
   {
     "id": "manifest",
-    "plate": "/assets/ui/binder.webp",
+    "plate": "/assets/scenes/final-manifest.webp",
     "draft": false
   }
 ]

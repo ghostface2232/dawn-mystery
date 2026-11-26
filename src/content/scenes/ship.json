@@ -38,19 +38,103 @@
     }
   ],
   "plan": {
-    "301": [38, 31], "302": [43, 31], "303": [48, 31], "304": [53, 31],
-    "corridor": [57, 33], "lounge": [22, 31], "port": [63, 28], "starboard": [68, 34],
-    "stern": [11, 30], "stairs": [74, 33],
-    "landing": [32, 45], "store": [37, 45], "karaoke": [27, 46], "dorm": [48, 47],
-    "passage-port": [63, 42], "passage-starboard": [74, 47],
-    "crew-cabins": [48, 56], "crew-lounge": [18, 56], "crew-hall": [60, 57],
-    "back-stair": [31, 55], "office": [77, 56], "server": [70, 56],
-    "vehicle": [53, 67]
+    "301": [
+      38,
+      31
+    ],
+    "302": [
+      43,
+      31
+    ],
+    "303": [
+      48,
+      31
+    ],
+    "304": [
+      53,
+      31
+    ],
+    "corridor": [
+      57,
+      33
+    ],
+    "lounge": [
+      22,
+      31
+    ],
+    "port": [
+      63,
+      28
+    ],
+    "starboard": [
+      68,
+      34
+    ],
+    "stern": [
+      11,
+      30
+    ],
+    "stairs": [
+      74,
+      33
+    ],
+    "landing": [
+      32,
+      45
+    ],
+    "store": [
+      37,
+      45
+    ],
+    "karaoke": [
+      27,
+      46
+    ],
+    "dorm": [
+      48,
+      47
+    ],
+    "passage-port": [
+      63,
+      42
+    ],
+    "passage-starboard": [
+      74,
+      47
+    ],
+    "crew-cabins": [
+      48,
+      56
+    ],
+    "crew-lounge": [
+      18,
+      56
+    ],
+    "crew-hall": [
+      60,
+      57
+    ],
+    "back-stair": [
+      31,
+      55
+    ],
+    "office": [
+      77,
+      56
+    ],
+    "server": [
+      70,
+      56
+    ],
+    "vehicle": [
+      53,
+      67
+    ]
   },
   "zones": {
     "301": {
-      "plate": "/assets/scenes/suite.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-301.webp",
+      "draft": false,
       "audioZone": "301",
       "exits": [
         "corridor"
@@ -58,8 +142,8 @@
       "spots": {
         "301": {
           "at": [
-            50,
-            55
+            49,
+            58
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -67,55 +151,107 @@
         },
         "table": {
           "at": [
-            29,
-            65
+            19,
+            63
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "table": [
-              29,
-              65
+              19,
+              63
             ]
           }
         },
         "bedside": {
           "at": [
-            76,
-            62
+            43,
+            69
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "stain": [
-              65,
-              78
+              37,
+              80
             ],
             "watch": [
-              77,
-              58
+              50,
+              87
             ]
           }
         },
         "lavatory": {
           "at": [
-            48,
-            36
+            85,
+            39
           ],
           "concealedFrom": [],
           "zoom": 1,
           "objects": {},
-          "plate": "/assets/scenes/lavatory.webp",
-          "draft": true
+          "plate": "/assets/scenes/final-lavatory.webp",
+          "draft": false,
+          "waypoints": {
+            "table": [
+              13,
+              58
+            ],
+            "bedside": [
+              22,
+              72
+            ]
+          },
+          "exitAt": [
+            10,
+            38
+          ]
         }
       },
       "exitAt": [
-        16,
-        62
+        8,
+        64
+      ],
+      "anchors": [
+        {
+          "x": 61,
+          "y": 94,
+          "scale": 49,
+          "facing": 1
+        },
+        {
+          "x": 32,
+          "y": 93,
+          "scale": 48,
+          "facing": -1
+        },
+        {
+          "x": 52,
+          "y": 89,
+          "scale": 43,
+          "facing": 1
+        },
+        {
+          "x": 72,
+          "y": 88,
+          "scale": 40,
+          "facing": -1
+        },
+        {
+          "x": 26,
+          "y": 89,
+          "scale": 41,
+          "facing": 1
+        },
+        {
+          "x": 41,
+          "y": 91,
+          "scale": 46,
+          "facing": -1
+        }
       ]
     },
     "302": {
-      "plate": "/assets/ui/cabin.webp",
+      "plate": "/assets/scenes/final-302.webp",
       "draft": false,
       "audioZone": "302",
       "exits": [
@@ -124,8 +260,8 @@
       "spots": {
         "302": {
           "at": [
-            50,
-            55
+            45,
+            60
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -133,12 +269,50 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        12,
+        67
+      ],
+      "anchors": [
+        {
+          "x": 36,
+          "y": 91,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 94,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 48,
+          "y": 85,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 55,
+          "y": 95,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 28,
+          "y": 95,
+          "scale": 53,
+          "facing": 1
+        },
+        {
+          "x": 77,
+          "y": 97,
+          "scale": 52,
+          "facing": -1
+        }
       ]
     },
     "303": {
-      "plate": "/assets/ui/cabin.webp",
+      "plate": "/assets/scenes/final-302.webp",
       "draft": false,
       "audioZone": "303",
       "exits": [
@@ -147,8 +321,8 @@
       "spots": {
         "303": {
           "at": [
-            50,
-            55
+            45,
+            60
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -156,12 +330,50 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        12,
+        67
+      ],
+      "anchors": [
+        {
+          "x": 36,
+          "y": 91,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 94,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 48,
+          "y": 85,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 55,
+          "y": 95,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 28,
+          "y": 95,
+          "scale": 53,
+          "facing": 1
+        },
+        {
+          "x": 77,
+          "y": 97,
+          "scale": 52,
+          "facing": -1
+        }
       ]
     },
     "304": {
-      "plate": "/assets/ui/cabin.webp",
+      "plate": "/assets/scenes/final-302.webp",
       "draft": false,
       "audioZone": "304",
       "exits": [
@@ -170,8 +382,8 @@
       "spots": {
         "304": {
           "at": [
-            50,
-            55
+            45,
+            60
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -179,8 +391,46 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        12,
+        67
+      ],
+      "anchors": [
+        {
+          "x": 36,
+          "y": 91,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 94,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 48,
+          "y": 85,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 55,
+          "y": 95,
+          "scale": 51,
+          "facing": -1
+        },
+        {
+          "x": 28,
+          "y": 95,
+          "scale": 53,
+          "facing": 1
+        },
+        {
+          "x": 77,
+          "y": 97,
+          "scale": 52,
+          "facing": -1
+        }
       ]
     },
     "corridor": {
@@ -247,7 +497,7 @@
       ]
     },
     "lounge": {
-      "plate": "/assets/ui/lounge.webp",
+      "plate": "/assets/scenes/final-lounge.webp",
       "draft": false,
       "audioZone": "lounge",
       "exits": [
@@ -257,8 +507,8 @@
       "spots": {
         "lounge": {
           "at": [
-            50,
-            55
+            51,
+            63
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -266,8 +516,8 @@
         },
         "booth": {
           "at": [
-            24,
-            58
+            10,
+            66
           ],
           "concealedFrom": [
             "lounge"
@@ -276,69 +526,41 @@
           "objects": {},
           "distantView": {
             "at": [
-              28,
+              50,
               51
             ],
             "zoom": 1.02
           },
-          "plate": "/assets/scenes/booth.webp",
-          "draft": true,
+          "plate": "/assets/scenes/final-booth.webp",
+          "draft": false,
           "anchors": [
             {
-              "x": 41,
-              "y": 86,
-              "scale": 58,
+              "x": 42,
+              "y": 96,
+              "scale": 59,
               "facing": 1
             },
             {
-              "x": 60,
-              "y": 80,
-              "scale": 52,
+              "x": 59,
+              "y": 92,
+              "scale": 53,
               "facing": -1
             }
+          ],
+          "waypoints": {
+            "central-entrance": [
+              82,
+              78
+            ]
+          },
+          "exitAt": [
+            89,
+            62
           ]
         },
         "central-entrance": {
           "at": [
-            77,
-            47
-          ],
-          "concealedFrom": [],
-          "zoom": 1.18,
-          "objects": {}
-        }
-      },
-      "exitAt": [
-        80,
-        40
-      ],
-      "anchors": [
-        {
-          "x": 36,
-          "y": 96,
-          "scale": 67,
-          "facing": 1
-        },
-        {
-          "x": 62,
-          "y": 94,
-          "scale": 63,
-          "facing": -1
-        }
-      ]
-    },
-    "port": {
-      "plate": "/assets/scenes/promenade.webp",
-      "draft": true,
-      "audioZone": "port",
-      "exits": [
-        "corridor",
-        "stern"
-      ],
-      "spots": {
-        "port": {
-          "at": [
-            50,
+            91,
             55
           ],
           "concealedFrom": [],
@@ -347,13 +569,89 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        89,
+        65
+      ],
+      "anchors": [
+        {
+          "x": 35,
+          "y": 95,
+          "scale": 58,
+          "facing": 1
+        },
+        {
+          "x": 58,
+          "y": 91,
+          "scale": 54,
+          "facing": -1
+        }
+      ]
+    },
+    "port": {
+      "plate": "/assets/scenes/final-port.webp",
+      "draft": false,
+      "audioZone": "port",
+      "exits": [
+        "corridor",
+        "stern"
+      ],
+      "spots": {
+        "port": {
+          "at": [
+            45,
+            69
+          ],
+          "concealedFrom": [],
+          "zoom": 1,
+          "objects": {}
+        }
+      },
+      "exitAt": [
+        43,
+        55
+      ],
+      "anchors": [
+        {
+          "x": 40,
+          "y": 90,
+          "scale": 49,
+          "facing": 1
+        },
+        {
+          "x": 53,
+          "y": 79,
+          "scale": 43,
+          "facing": -1
+        },
+        {
+          "x": 43,
+          "y": 70,
+          "scale": 34,
+          "facing": 1
+        },
+        {
+          "x": 44,
+          "y": 64,
+          "scale": 29,
+          "facing": -1
+        },
+        {
+          "x": 31,
+          "y": 92,
+          "scale": 52,
+          "facing": 1
+        },
+        {
+          "x": 58,
+          "y": 90,
+          "scale": 47,
+          "facing": -1
+        }
       ]
     },
     "starboard": {
-      "plate": "/assets/scenes/promenade.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-starboard.webp",
+      "draft": false,
       "audioZone": "starboard",
       "exits": [
         "corridor",
@@ -363,8 +661,8 @@
       "spots": {
         "starboard": {
           "at": [
-            50,
-            55
+            59,
+            65
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -372,13 +670,51 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        77,
+        56
+      ],
+      "anchors": [
+        {
+          "x": 57,
+          "y": 89,
+          "scale": 49,
+          "facing": 1
+        },
+        {
+          "x": 68,
+          "y": 79,
+          "scale": 42,
+          "facing": -1
+        },
+        {
+          "x": 52,
+          "y": 75,
+          "scale": 36,
+          "facing": 1
+        },
+        {
+          "x": 61,
+          "y": 66,
+          "scale": 28,
+          "facing": -1
+        },
+        {
+          "x": 48,
+          "y": 92,
+          "scale": 48,
+          "facing": 1
+        },
+        {
+          "x": 76,
+          "y": 96,
+          "scale": 49,
+          "facing": -1
+        }
       ]
     },
     "stern": {
-      "plate": "/assets/scenes/stern.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-stern.webp",
+      "draft": false,
       "audioZone": "stern",
       "exits": [
         "starboard",
@@ -387,8 +723,8 @@
       "spots": {
         "stern": {
           "at": [
-            50,
-            55
+            47,
+            65
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -396,27 +732,65 @@
         },
         "crew-end": {
           "at": [
-            69,
-            55
+            79,
+            64
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "cap": [
-              55,
-              69
+              81,
+              77
             ]
           }
         }
       },
       "exitAt": [
-        42,
-        40
+        11,
+        53
+      ],
+      "anchors": [
+        {
+          "x": 45,
+          "y": 88,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 73,
+          "y": 89,
+          "scale": 43,
+          "facing": -1
+        },
+        {
+          "x": 32,
+          "y": 86,
+          "scale": 43,
+          "facing": 1
+        },
+        {
+          "x": 59,
+          "y": 77,
+          "scale": 34,
+          "facing": -1
+        },
+        {
+          "x": 51,
+          "y": 75,
+          "scale": 32,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 93,
+          "scale": 48,
+          "facing": -1
+        }
       ]
     },
     "stairs": {
-      "plate": "/assets/scenes/stairs.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-stairs.webp",
+      "draft": false,
       "audioZone": "stairs",
       "exits": [
         "starboard",
@@ -425,8 +799,8 @@
       "spots": {
         "stairs": {
           "at": [
-            50,
-            55
+            53,
+            78
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -434,13 +808,51 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        95,
+        48
+      ],
+      "anchors": [
+        {
+          "x": 51,
+          "y": 94,
+          "scale": 51,
+          "facing": 1
+        },
+        {
+          "x": 57,
+          "y": 88,
+          "scale": 44,
+          "facing": -1
+        },
+        {
+          "x": 54,
+          "y": 81,
+          "scale": 40,
+          "facing": 1
+        },
+        {
+          "x": 58,
+          "y": 74,
+          "scale": 34,
+          "facing": -1
+        },
+        {
+          "x": 44,
+          "y": 96,
+          "scale": 54,
+          "facing": 1
+        },
+        {
+          "x": 60,
+          "y": 97,
+          "scale": 55,
+          "facing": -1
+        }
       ]
     },
     "landing": {
-      "plate": "/assets/scenes/landing.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-landing.webp",
+      "draft": false,
       "audioZone": "landing",
       "exits": [
         "lounge",
@@ -455,302 +867,468 @@
       "spots": {
         "landing": {
           "at": [
-            50,
-            55
+            47,
+            72
           ],
           "concealedFrom": [],
           "zoom": 1,
-          "objects": { "lockerTrace": [45, 73] }
+          "objects": {
+            "lockerTrace": [
+              63,
+              82
+            ]
+          }
         },
         "rail-hide": {
           "at": [
-            27,
-            35
+            25,
+            73
           ],
           "concealedFrom": [
             "C-2",
             "landing"
           ],
-          "plate": "/assets/scenes/rail-hide.webp",
+          "plate": "/assets/scenes/final-rail-hide.webp",
           "zoom": 1,
           "objects": {},
           "distantView": {
             "at": [
-              28,
-              51
+              40,
+              59
             ],
             "zoom": 2.15,
-            "origin": [0, 60]
-          }
+            "origin": [
+              0,
+              64
+            ]
+          },
+          "draft": false,
+          "waypoints": {
+            "A-1": [
+              58,
+              25
+            ],
+            "A-2": [
+              65,
+              25
+            ],
+            "A-3": [
+              72,
+              25
+            ],
+            "A-4": [
+              79,
+              25
+            ],
+            "B-1": [
+              58,
+              37
+            ],
+            "B-2": [
+              65,
+              37
+            ],
+            "B-3": [
+              72,
+              37
+            ],
+            "B-4": [
+              79,
+              37
+            ],
+            "C-1": [
+              58,
+              49
+            ],
+            "C-2": [
+              65,
+              49
+            ],
+            "C-3": [
+              72,
+              49
+            ],
+            "C-4": [
+              79,
+              49
+            ],
+            "D-1": [
+              58,
+              61
+            ],
+            "D-2": [
+              65,
+              61
+            ],
+            "D-3": [
+              72,
+              61
+            ],
+            "D-4": [
+              79,
+              61
+            ],
+            "pillar": [
+              88,
+              58
+            ]
+          },
+          "exitAt": [
+            61,
+            88
+          ]
         },
         "pillar": {
           "at": [
-            34,
-            64
+            89,
+            47
           ],
           "concealedFrom": [
             "C-2",
             "landing"
           ],
-          "plate": "/assets/scenes/rail-hide.webp",
+          "plate": "/assets/scenes/final-pillar.webp",
           "zoom": 1,
-          "objects": {},
+          "objects": {
+            "lockerTrace": [
+              74,
+              89
+            ]
+          },
           "distantView": {
             "at": [
-              28,
-              51
+              46,
+              58
             ],
             "zoom": 2.15,
-            "origin": [0, 60]
-          }
+            "origin": [
+              4,
+              64
+            ]
+          },
+          "draft": false,
+          "waypoints": {
+            "A-1": [
+              68,
+              29
+            ],
+            "A-2": [
+              74,
+              27
+            ],
+            "A-3": [
+              82,
+              25
+            ],
+            "A-4": [
+              90,
+              23
+            ],
+            "B-1": [
+              68,
+              44
+            ],
+            "B-2": [
+              74,
+              43
+            ],
+            "B-3": [
+              82,
+              42
+            ],
+            "B-4": [
+              90,
+              41
+            ],
+            "C-1": [
+              68,
+              57
+            ],
+            "C-2": [
+              74,
+              58
+            ],
+            "C-3": [
+              82,
+              59
+            ],
+            "C-4": [
+              90,
+              59
+            ],
+            "D-1": [
+              68,
+              71
+            ],
+            "D-2": [
+              74,
+              73
+            ],
+            "D-3": [
+              82,
+              75
+            ],
+            "D-4": [
+              90,
+              77
+            ],
+            "rail-hide": [
+              12,
+              45
+            ]
+          },
+          "exitAt": [
+            14,
+            60
+          ]
         },
         "A-1": {
           "at": [
-            64.0,
-            30
+            56.6,
+            26.3
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "A-1": [
-              64.0,
-              30
+              56.6,
+              26.3
             ]
           }
         },
         "A-2": {
           "at": [
-            73.5,
-            30
+            64.1,
+            26.3
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "A-2": [
-              73.5,
-              30
+              64.1,
+              26.3
             ]
           }
         },
         "A-3": {
           "at": [
-            83.0,
-            30
+            71.8,
+            26.3
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "A-3": [
-              83.0,
-              30
+              71.8,
+              26.3
             ]
           }
         },
         "A-4": {
           "at": [
-            92.5,
-            30
+            79.7,
+            26.3
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "A-4": [
-              92.5,
-              30
+              79.7,
+              26.3
             ]
           }
         },
         "B-1": {
           "at": [
-            64.0,
-            44
+            56.5,
+            40
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "B-1": [
-              64.0,
-              44
+              56.5,
+              40
             ]
           }
         },
         "B-2": {
           "at": [
-            73.5,
-            44
+            64,
+            40
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "B-2": [
-              73.5,
-              44
+              64,
+              40
             ]
           }
         },
         "B-3": {
           "at": [
-            83.0,
-            44
+            71.8,
+            40
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "B-3": [
-              83.0,
-              44
+              71.8,
+              40
             ]
           }
         },
         "B-4": {
           "at": [
-            92.5,
-            44
+            79.7,
+            40
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "B-4": [
-              92.5,
-              44
+              79.7,
+              40
             ]
           }
         },
         "C-1": {
           "at": [
-            64.0,
-            58
+            56.7,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "C-1": [
-              64.0,
-              58
+              56.7,
+              53
             ]
           }
         },
         "C-2": {
           "at": [
-            73.5,
-            58
+            64.2,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "C-2": [
-              73.5,
-              58
+              64.2,
+              53
             ]
           }
         },
         "C-3": {
           "at": [
-            83.0,
-            58
+            71.9,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "C-3": [
-              83.0,
-              58
+              71.9,
+              53
             ]
           }
         },
         "C-4": {
           "at": [
-            92.5,
-            58
+            79.8,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "C-4": [
-              92.5,
-              58
+              79.8,
+              53
             ]
           }
         },
         "D-1": {
           "at": [
-            64.0,
-            72
+            56.6,
+            66.7
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "D-1": [
-              64.0,
-              72
+              56.6,
+              66.7
             ]
           }
         },
         "D-2": {
           "at": [
-            73.5,
-            72
+            64.3,
+            66.7
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "D-2": [
-              73.5,
-              72
+              64.3,
+              66.7
             ]
           }
         },
         "D-3": {
           "at": [
-            83.0,
-            72
+            72,
+            66.7
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "D-3": [
-              83.0,
-              72
+              72,
+              66.7
             ]
           }
         },
         "D-4": {
           "at": [
-            92.5,
-            72
+            79.8,
+            66.7
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "D-4": [
-              92.5,
-              72
+              79.8,
+              66.7
             ]
           }
         }
       },
       "exitAt": [
-        24,
-        53
+        20,
+        84
       ],
       "anchors": [
         {
-          "x": 46,
-          "y": 83,
-          "scale": 51,
+          "x": 48,
+          "y": 89,
+          "scale": 48,
           "facing": 1
         },
         {
-          "x": 41,
-          "y": 75,
-          "scale": 43,
+          "x": 59,
+          "y": 87,
+          "scale": 46,
           "facing": -1
         }
       ]
     },
     "store": {
-      "plate": "/assets/scenes/store.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-store.webp",
+      "draft": false,
       "audioZone": "store",
       "exits": [
         "landing"
@@ -758,8 +1336,8 @@
       "spots": {
         "store": {
           "at": [
-            50,
-            55
+            64,
+            71
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -767,35 +1345,72 @@
         },
         "vending": {
           "at": [
-            73,
-            43
+            88,
+            49
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {}
         },
         "store-aisle": {
           "at": [
-            32,
-            58
+            70,
+            56
           ],
           "concealedFrom": [
             "store"
           ],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {},
           "distantView": {
             "at": [
-              28,
-              51
+              71,
+              58
             ],
             "zoom": 1.02
           }
         }
       },
       "exitAt": [
-        42,
-        40
+        13,
+        42
+      ],
+      "anchors": [
+        {
+          "x": 43,
+          "y": 93,
+          "scale": 52,
+          "facing": 1
+        },
+        {
+          "x": 72,
+          "y": 89,
+          "scale": 49,
+          "facing": -1
+        }
+      ]
+    },
+    "karaoke": {
+      "plate": "/assets/scenes/final-karaoke.webp",
+      "draft": false,
+      "audioZone": "karaoke",
+      "exits": [
+        "landing"
+      ],
+      "spots": {
+        "karaoke": {
+          "at": [
+            50,
+            73
+          ],
+          "concealedFrom": [],
+          "zoom": 1,
+          "objects": {}
+        }
+      },
+      "exitAt": [
+        85,
+        66
       ],
       "anchors": [
         {
@@ -805,39 +1420,40 @@
           "facing": 1
         },
         {
-          "x": 63,
-          "y": 89,
-          "scale": 45,
+          "x": 75,
+          "y": 91,
+          "scale": 53,
+          "facing": -1
+        },
+        {
+          "x": 85,
+          "y": 87,
+          "scale": 48,
+          "facing": 1
+        },
+        {
+          "x": 46,
+          "y": 98,
+          "scale": 57,
+          "facing": -1
+        },
+        {
+          "x": 66,
+          "y": 95,
+          "scale": 52,
+          "facing": 1
+        },
+        {
+          "x": 82,
+          "y": 96,
+          "scale": 56,
           "facing": -1
         }
       ]
     },
-    "karaoke": {
-      "plate": "/assets/scenes/karaoke.webp",
-      "draft": true,
-      "audioZone": "karaoke",
-      "exits": [
-        "landing"
-      ],
-      "spots": {
-        "karaoke": {
-          "at": [
-            50,
-            55
-          ],
-          "concealedFrom": [],
-          "zoom": 1,
-          "objects": {}
-        }
-      },
-      "exitAt": [
-        42,
-        40
-      ]
-    },
     "dorm": {
-      "plate": "/assets/scenes/dorm.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-dorm.webp",
+      "draft": false,
       "audioZone": "dorm",
       "exits": [
         "landing"
@@ -845,22 +1461,22 @@
       "spots": {
         "204": {
           "at": [
-            77,
-            56
+            91,
+            42
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
             "jacket": [
-              70,
-              57
+              92,
+              46
             ]
           }
         },
         "dorm": {
           "at": [
-            50,
-            55
+            74,
+            73
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -868,8 +1484,8 @@
         },
         "dorm-curtain": {
           "at": [
-            24,
-            47
+            46,
+            59
           ],
           "concealedFrom": [
             "dorm"
@@ -878,37 +1494,43 @@
           "objects": {},
           "distantView": {
             "at": [
-              28,
-              51
+              91,
+              57
             ],
             "zoom": 1.02
           },
-          "plate": "/assets/scenes/dorm-curtain.webp",
-          "draft": true
+          "plate": "/assets/scenes/final-dorm-curtain.webp",
+          "draft": false,
+          "waypoints": {
+            "204": [
+              91,
+              63
+            ]
+          }
         }
       },
       "exitAt": [
-        49,
-        43
+        95,
+        83
       ],
       "anchors": [
         {
-          "x": 48,
-          "y": 89,
-          "scale": 59,
+          "x": 75,
+          "y": 91,
+          "scale": 54,
           "facing": 1
         },
         {
-          "x": 57,
-          "y": 74,
-          "scale": 43,
+          "x": 84,
+          "y": 82,
+          "scale": 44,
           "facing": -1
         }
       ]
     },
     "passage-port": {
-      "plate": "/assets/scenes/promenade.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-passage-port.webp",
+      "draft": false,
       "audioZone": "passage-port",
       "exits": [
         "landing"
@@ -916,8 +1538,8 @@
       "spots": {
         "passage-port": {
           "at": [
-            50,
-            55
+            60,
+            70
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -925,12 +1547,50 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        11,
+        58
+      ],
+      "anchors": [
+        {
+          "x": 59,
+          "y": 91,
+          "scale": 47,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 82,
+          "scale": 43,
+          "facing": -1
+        },
+        {
+          "x": 62,
+          "y": 74,
+          "scale": 36,
+          "facing": 1
+        },
+        {
+          "x": 64,
+          "y": 69,
+          "scale": 32,
+          "facing": -1
+        },
+        {
+          "x": 53,
+          "y": 92,
+          "scale": 53,
+          "facing": 1
+        },
+        {
+          "x": 71,
+          "y": 83,
+          "scale": 41,
+          "facing": -1
+        }
       ]
     },
     "passage-starboard": {
-      "plate": "/assets/ui/cam-3.webp",
+      "plate": "/assets/scenes/final-passage-starboard.webp",
       "draft": false,
       "audioZone": "passage-starboard",
       "exits": [
@@ -940,8 +1600,8 @@
       "spots": {
         "passage-starboard": {
           "at": [
-            50,
-            55
+            43,
+            67
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -949,21 +1609,59 @@
         },
         "rail": {
           "at": [
-            64,
-            60
+            24,
+            65
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {}
         }
       },
       "exitAt": [
-        42,
-        40
+        89,
+        69
+      ],
+      "anchors": [
+        {
+          "x": 37,
+          "y": 93,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 45,
+          "y": 85,
+          "scale": 43,
+          "facing": -1
+        },
+        {
+          "x": 38,
+          "y": 79,
+          "scale": 39,
+          "facing": 1
+        },
+        {
+          "x": 43,
+          "y": 72,
+          "scale": 36,
+          "facing": -1
+        },
+        {
+          "x": 28,
+          "y": 96,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 54,
+          "y": 92,
+          "scale": 48,
+          "facing": -1
+        }
       ]
     },
     "crew-cabins": {
-      "plate": "/assets/ui/cabin.webp",
+      "plate": "/assets/scenes/final-crew-cabins.webp",
       "draft": false,
       "audioZone": "crew-cabins",
       "exits": [
@@ -972,8 +1670,8 @@
       "spots": {
         "crew-cabins": {
           "at": [
-            50,
-            55
+            61,
+            72
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -981,13 +1679,51 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        66,
+        64
+      ],
+      "anchors": [
+        {
+          "x": 49,
+          "y": 91,
+          "scale": 51,
+          "facing": 1
+        },
+        {
+          "x": 64,
+          "y": 85,
+          "scale": 42,
+          "facing": -1
+        },
+        {
+          "x": 63,
+          "y": 78,
+          "scale": 38,
+          "facing": 1
+        },
+        {
+          "x": 66,
+          "y": 72,
+          "scale": 31,
+          "facing": -1
+        },
+        {
+          "x": 42,
+          "y": 95,
+          "scale": 54,
+          "facing": 1
+        },
+        {
+          "x": 72,
+          "y": 95,
+          "scale": 54,
+          "facing": -1
+        }
       ]
     },
     "crew-lounge": {
-      "plate": "/assets/scenes/mess.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-crew-lounge.webp",
+      "draft": false,
       "audioZone": "crew-lounge",
       "exits": [
         "back-stair",
@@ -996,8 +1732,8 @@
       "spots": {
         "crew-lounge": {
           "at": [
-            50,
-            55
+            73,
+            60
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -1005,12 +1741,50 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        83,
+        62
+      ],
+      "anchors": [
+        {
+          "x": 94,
+          "y": 74,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 84,
+          "y": 67,
+          "scale": 36,
+          "facing": -1
+        },
+        {
+          "x": 89,
+          "y": 70,
+          "scale": 39,
+          "facing": 1
+        },
+        {
+          "x": 98,
+          "y": 78,
+          "scale": 48,
+          "facing": -1
+        },
+        {
+          "x": 92,
+          "y": 72,
+          "scale": 42,
+          "facing": 1
+        },
+        {
+          "x": 90,
+          "y": 69,
+          "scale": 39,
+          "facing": -1
+        }
       ]
     },
     "crew-hall": {
-      "plate": "/assets/ui/corridor.webp",
+      "plate": "/assets/scenes/final-crew-hall.webp",
       "draft": false,
       "audioZone": "crew-hall",
       "exits": [
@@ -1024,8 +1798,8 @@
       "spots": {
         "crew-hall": {
           "at": [
-            50,
-            55
+            51,
+            72
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -1033,22 +1807,60 @@
         },
         "door": {
           "at": [
-            48,
-            43
+            51,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {}
         }
       },
       "exitAt": [
-        42,
-        52
+        11,
+        63
+      ],
+      "anchors": [
+        {
+          "x": 39,
+          "y": 94,
+          "scale": 52,
+          "facing": 1
+        },
+        {
+          "x": 61,
+          "y": 87,
+          "scale": 45,
+          "facing": -1
+        },
+        {
+          "x": 48,
+          "y": 79,
+          "scale": 37,
+          "facing": 1
+        },
+        {
+          "x": 45,
+          "y": 86,
+          "scale": 43,
+          "facing": -1
+        },
+        {
+          "x": 67,
+          "y": 94,
+          "scale": 50,
+          "facing": 1
+        },
+        {
+          "x": 53,
+          "y": 95,
+          "scale": 53,
+          "facing": -1
+        }
       ]
     },
     "back-stair": {
-      "plate": "/assets/scenes/back-stair.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-back-stair.webp",
+      "draft": false,
       "audioZone": "back-stair",
       "exits": [
         "landing",
@@ -1057,8 +1869,8 @@
       "spots": {
         "back-stair": {
           "at": [
-            50,
-            55
+            66,
+            75
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -1066,12 +1878,50 @@
         }
       },
       "exitAt": [
-        42,
-        40
+        19,
+        64
+      ],
+      "anchors": [
+        {
+          "x": 50,
+          "y": 97,
+          "scale": 53,
+          "facing": 1
+        },
+        {
+          "x": 58,
+          "y": 94,
+          "scale": 48,
+          "facing": -1
+        },
+        {
+          "x": 68,
+          "y": 88,
+          "scale": 45,
+          "facing": 1
+        },
+        {
+          "x": 73,
+          "y": 83,
+          "scale": 40,
+          "facing": -1
+        },
+        {
+          "x": 45,
+          "y": 90,
+          "scale": 46,
+          "facing": 1
+        },
+        {
+          "x": 79,
+          "y": 92,
+          "scale": 51,
+          "facing": -1
+        }
       ]
     },
     "office": {
-      "plate": "/assets/ui/office.webp",
+      "plate": "/assets/scenes/final-office-clock.webp",
       "draft": false,
       "audioZone": "office",
       "exits": [
@@ -1080,27 +1930,83 @@
       "spots": {
         "office": {
           "at": [
-            50,
-            55
+            53,
+            62
           ],
           "concealedFrom": [],
           "zoom": 1,
           "objects": {
             "manifest": [
-              44,
-              78
+              24,
+              88
             ]
           }
         }
       },
       "exitAt": [
-        88,
-        61
-      ]
+        82,
+        44
+      ],
+      "anchors": [
+        {
+          "x": 68,
+          "y": 77,
+          "scale": 43,
+          "facing": 1
+        },
+        {
+          "x": 78,
+          "y": 74,
+          "scale": 41,
+          "facing": -1
+        },
+        {
+          "x": 75,
+          "y": 77,
+          "scale": 44,
+          "facing": 1
+        },
+        {
+          "x": 81,
+          "y": 69,
+          "scale": 39,
+          "facing": -1
+        },
+        {
+          "x": 73,
+          "y": 75,
+          "scale": 43,
+          "facing": 1
+        },
+        {
+          "x": 80,
+          "y": 77,
+          "scale": 43,
+          "facing": -1
+        }
+      ],
+      "stations": {
+        "cctv": [
+          13,
+          44
+        ],
+        "broadcast": [
+          91,
+          56
+        ],
+        "report": [
+          69,
+          88
+        ],
+        "wait": [
+          71,
+          19
+        ]
+      }
     },
     "server": {
-      "plate": "/assets/scenes/server.webp",
-      "draft": true,
+      "plate": "/assets/scenes/final-server.webp",
+      "draft": false,
       "audioZone": "server",
       "exits": [
         "crew-hall"
@@ -1108,26 +2014,64 @@
       "spots": {
         "server": {
           "at": [
-            50,
-            55
+            60,
+            68
           ],
           "concealedFrom": [],
           "zoom": 1,
           "objects": {
             "log": [
-              60,
+              75,
               50
             ]
           }
         }
       },
       "exitAt": [
-        43,
-        35
+        18,
+        58
+      ],
+      "anchors": [
+        {
+          "x": 51,
+          "y": 94,
+          "scale": 48,
+          "facing": 1
+        },
+        {
+          "x": 37,
+          "y": 88,
+          "scale": 42,
+          "facing": -1
+        },
+        {
+          "x": 47,
+          "y": 87,
+          "scale": 39,
+          "facing": 1
+        },
+        {
+          "x": 59,
+          "y": 96,
+          "scale": 48,
+          "facing": -1
+        },
+        {
+          "x": 34,
+          "y": 96,
+          "scale": 46,
+          "facing": 1
+        },
+        {
+          "x": 65,
+          "y": 93,
+          "scale": 42,
+          "facing": -1
+        }
       ]
     },
     "vehicle": {
-      "plate": "/assets/ui/vehicle.webp",
+      "plate": "/assets/scenes/final-vehicle.webp",
       "draft": false,
       "audioZone": "vehicle",
       "exits": [
@@ -1136,8 +2080,8 @@
       "spots": {
         "vehicle": {
           "at": [
-            50,
-            55
+            36,
+            69
           ],
           "concealedFrom": [],
           "zoom": 1,
@@ -1145,50 +2089,91 @@
         },
         "truck": {
           "at": [
-            72,
-            55
+            80,
+            53
           ],
           "concealedFrom": [],
-          "zoom": 1.18,
+          "zoom": 1,
           "objects": {
-            "cutPadlock": [68, 68],
+            "cutPadlock": [
+              89.5,
+              58
+            ],
             "box": [
-              63,
-              60
+              93,
+              70
             ]
           }
         }
       },
       "exitAt": [
-        50,
-        46
+        23,
+        57
+      ],
+      "anchors": [
+        {
+          "x": 36,
+          "y": 93,
+          "scale": 54,
+          "facing": 1
+        },
+        {
+          "x": 61,
+          "y": 91,
+          "scale": 49,
+          "facing": -1
+        },
+        {
+          "x": 39,
+          "y": 83,
+          "scale": 43,
+          "facing": 1
+        },
+        {
+          "x": 39,
+          "y": 71,
+          "scale": 35,
+          "facing": -1
+        },
+        {
+          "x": 68,
+          "y": 96,
+          "scale": 54,
+          "facing": 1
+        },
+        {
+          "x": 30,
+          "y": 97,
+          "scale": 55,
+          "facing": -1
+        }
       ]
     }
   },
   "figures": {
     "yoon": {
-      "plate": "/assets/scenes/yoon.webp",
-      "draft": true
+      "plate": "/assets/scenes/final-yoon.webp",
+      "draft": false
     },
     "seo": {
-      "plate": "/assets/painted/yujin.png",
+      "plate": "/assets/scenes/final-seo.webp",
       "draft": false
     },
     "kang": {
-      "plate": "/assets/scenes/kang.webp",
-      "draft": true
+      "plate": "/assets/scenes/final-kang.webp",
+      "draft": false
     },
     "moon": {
-      "plate": "/assets/scenes/moon.webp",
-      "draft": true
+      "plate": "/assets/scenes/final-moon.webp",
+      "draft": false
     },
     "jung": {
-      "plate": "/assets/scenes/jung.webp",
-      "draft": true
+      "plate": "/assets/scenes/final-jung.webp",
+      "draft": false
     },
     "lee": {
-      "plate": "/assets/scenes/lee.webp",
-      "draft": true
+      "plate": "/assets/scenes/final-lee.webp",
+      "draft": false
     }
   }
 }
