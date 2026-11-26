@@ -40,6 +40,16 @@ Edit only the paths your brief gives you. `src/sim` and `src/llm` never import e
 - No secrets in the client bundle or the repository. Model keys are read from the environment by `server` only.
 - Smallest change that fully does the job; no speculative options or abstractions.
 
+## Art bar
+
+- The illustration look (four ink tones, pen lines, three clue colors) is produced only by the final
+  render stage. Underneath it, models, materials, lighting and animation are built to near-photoreal
+  fidelity: real dimensions and anatomy, chamfered edges, fixtures and trim, physically based
+  materials, rigged and animated characters. Primitive boxes and mannequin figures are rejected.
+- Free assets and add-ons only, from reputable sources (Poly Haven, ambientCG, Quaternius, Blender's
+  official extensions platform), CC0 or equally permissive. No paid assets or paid generation. Record
+  each download in `public/assets/CREDITS.md` with name, source URL and license.
+
 ## Commands
 
 - `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm dev`, `pnpm test:e2e`, `pnpm server`.
