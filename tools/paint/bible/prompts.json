@@ -1,0 +1,50 @@
+{
+  "shared": "Use all five supplied frames as exact rendering guides. Highest native resolution. Realistically proportioned solid 3D geometry under four neutral charcoal value families, restrained soft value steps across large flat cut planes, quiet fine grain, silhouette ink, dark contact seams, occlusion and motivated practical lights. Present-day Korean coastal ferry at night. No warm cast, rivets, portholes, brass, outlines around every polygon, manga eyes, photographs, UI or text.",
+  "subjects": {
+    "cast": "A landscape casting sheet on mid grey, two horizontal rows. Top row Seo Yujin, Korean secretary age 34, dark tied low ponytail, straight brows, high cheekbones, belted grey trench coat, black phone. Bottom row Jung Mansu age 67 retired bosun, worn mariner cap, broad weathered jaw, paper cup. Each row left to right: full length front, full length back, then three large head-and-shoulder busts of that same person showing composed, guarded, shaken moods. Restrained geometric head planes like game render, consistent oblique key light. No lettering.",
+    "lounge": "Wide frame matching 02 precisely. Peek from behind a massive dark column on left toward TWO DIFFERENT Korean women bent over a cyan phone on a low upholstered sofa at right beside round table and luminous cube lamp, angled panoramic glazing and night sea behind. The phone holder is Seo from the attached casting sheet: 34, identical angular cheek and jaw, straight brows, tied low ponytail, belted grey trench, reproduce face carefully. Yoon Sera, 45, proud bearing, loose short bob and long tailored dark coat, leans in at her side. No reflection or other people. Match the solid faceted head volumes and deep darks of reference 02. No captions. Input 2 is a vertical stack: original 02 above, casting sheet below. Render ONE seamless scene only.",
+    "landing": "Wide shot from stair rail above deck 2. Foreground diagonal handrail frames a FRONT FACING unobscured bank of exactly sixteen square life-jacket locker doors in four rows of four. Each row reads left to right with a single legible white block number on each door, exactly A-1 A-2 A-3 A-4 / B-1 B-2 B-3 B-4 / C-1 C-2 C-3 C-4 / D-1 D-2 D-3 D-4. No other writing. Restrained small safety amber reflective tabs. Practical ceiling light, hard edged shadow.",
+    "dorm": "Wide night interior of compact contemporary ferry bunk dorm. Two tiers of fitted berths with duvets, pillows and angular curtains on left, right bank of passenger personal lockers, one clearly marked '204' and all others blank. Modern laminate, molded berth shells, rectangular fixtures. No people, no other markings.",
+    "stern": "Recreate perspective of reference 04 without viewfinder. Ocean and white breaking wake on left, vanishing rail leads across rain-soaked open stern walkway, stair climbs along right bulkhead. A distant person seen from behind halfway up stairs with tiny X-shaped amber reflective strips on dark jacket. One caged electric lamp, rain streaks, fragmented grey reflections on black wet deck.",
+    "cabin": "Inside modern cabin 301 from open doorway. Rectangular window at night, bed and compact bedside table at right, dim reading lamp. Geometric grey carpet in foreground with a single fallen transparent grey soju bottle lying horizontally and small irregular dark crimson stain near bed leg. Label-free. Dramatic oblique practical light. Match door and fixtures from reference 01.",
+    "workers": "Wide casting sheet, 3 groups of 2 standing adult Koreans on grey studio ground. Left: same 41-year-old stocky freight driver Kang Taeo, plain unmarked clothes, front and back. Middle: same driver both front and back wearing a dark padded work jacket, two narrow uninterrupted amber straps form a clear X ONLY on his back. Right: 31-year-old lean deckhand Lee Jun in work uniform and cap, front and back, EXACTLY ONE straight horizontal amber band across back, no diagonals. All figures full length. No writing.",
+    "clipboard": "First-person close view of a physical grey metal clipboard holding exactly one large rectangular blank off-white sheet on purser's laminate desk. Near-overhead slight oblique angle, all four corners visible, metal clip centered at top. Absolutely no text, diagrams, rules or markings.",
+    "office": "Close first-person desk composition matching 03. Wide bulky CRT dominates center, front glass blank dark grey. Below glass physical unlabeled transport buttons AND a large round jog dial. Left gooseneck mic with unlit base lamp. Closed ring binder and a separate small terminal with flat blank dark screen at right. Both screens fully visible and blank. No letters, logos, icons, CCTV feeds or LEDs.",
+    "phone": "First-person closeup of a single modern smartphone held upright portrait orientation in TWO adult hands, left and right, thumbs outside the glass. Blank uniformly cold cyan dim screen, all four corners clearly visible. Dark ferry surroundings. No time, icons, lettering or interface.",
+    "frame": "Single isolated instant-print photograph frame face-on, blank midgrey image area and clean off-white paper border, wider bottom margin. Transparent background. Entire object visible. No marks or text.",
+    "slip": "Single isolated unprinted torn light grey paper slip, broad clean empty face with torn fiber edge, face-on, transparent background, no marks or text.",
+    "tape": "Single isolated horizontal strip of neutral grey masking tape with torn ends and a tiny lifted edge. Transparent background. Entire object visible. No text or markings.",
+    "pin": "One short steel pushpin with faceted dark grey plastic head, oblique side view showing the point, isolated on transparent background. No marks or text.",
+    "clip": "One ordinary bent steel wire paper clip isolated on transparent background, nearly face-on. Clear open spaces, narrow rim light, dark edges, no marks.",
+    "file": "First-person purser's desk. A landscape clip file seen from directly above at a slight angle, almost perpendicular to the sheet. Wide 1.82:1 canvas. One completely blank near-white sheet in landscape 16:9.6 proportions occupies 76 percent of image width and 84 percent of height, slightly left of center, all four corners in clear view. Dark grey pressed board backing just larger than sheet, edges of stacked sheets beneath. Two-prong metal archive fastener at TOP edge permitting page to flip up and over the top. Purser's left hand with two-stripe uniform cuff resting ONLY on lower left BACKING edge, sheet completely unobstructed. Right edge clean with dark desk margin for future index tabs; no actual tabs, grain stains, holes in writing field, rules, text or marks. Same cool neutral pressboard, brushed metal, squared cut edges and practical overhead office light family as a plain report clipboard. Large unobstructed writing field.",
+    "file-turn": "EDIT input 1: make the next animation frame of this exact shot, same pixel placement, same camera crop, same desk, same apparatus, all fixtures, hand and stripes exactly locked. Only the top sheet is caught mid-flip: its free bottom edge has lifted strongly and curls up over the two-prong TOP fastener, foreshortened blank underside clearly visible in the upper third; the next completely blank flat sheet is exposed beneath in identical registration. Deliver single full-bleed image in same 1.82:1 ratio. Input 2 contains all five style frames. Both sheets completely blank."
+  },
+  "suffixes": {
+    "landing": "Correction to camera placement: camera physically ON THE UPPER FLIGHT, looking DOWN at the locker bank below at a 25 degree depression angle. Show the treads descending AWAY from the camera, nearest tread is highest, and top of locker cabinet visible. Enclosed interior deck 2 landing, dry floor. Keep all sixteen IDs perfectly legible.",
+    "clip": "Make a recognisable Gem paper clip. Trace ONE continuous length of round wire: free tip inside, long straight to small inner U-bend, straight back beyond tip to medium U-bend, long outer straight to large outer U-bend and short outer straight ending as second free tip. THREE bends, TWO free wire ends. Tilt it 25 degrees. The wire must never split or reconnect to itself; no closed loops or separate pieces. Plain bright steel.",
+    "office": "A small clearly identifiable rectangular inset dark-red-free SMOKED GLASS lamp window with a raised metal bezel is on the front face of the microphone base; it is OFF, dark grey, unlettered. Make this an unmistakable physical indicator lens. CLOSED grey ring binder with a thick spine, no exposed rings, sits flat at front left. Keep other fixtures in composition. No text at all."
+  },
+  "references": [
+    "references/01-cabin-301.png",
+    "references/02-lounge-eavesdrop.png",
+    "references/03-office-cctv.png",
+    "references/04-stern-4k.png",
+    "references/05-vehicle-deck.png"
+  ],
+  "referenceOverrides": {
+    "lounge": {
+      "2": "tools/paint/bible/lounge-guide.png"
+    },
+    "file-turn": [
+      "tools/paint/bible/file-guide.png",
+      "tools/paint/bible/five-frame-guide.png"
+    ]
+  },
+  "transparent": [
+    "frame",
+    "slip",
+    "tape",
+    "pin",
+    "clip"
+  ]
+}

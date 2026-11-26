@@ -1,0 +1,49 @@
+{
+  "coordinates": "Native image pixels from the upper-left pixel, x right, y down. Each quad is TL, TR, BR, BL. Rounded surfaces use the intersections of their extended edges.",
+  "plates": {
+    "file.png": {
+      "size": [1560, 855],
+      "surfaces": {"sheet": [[206,105],[1333,105],[1378,800],[161,799]]},
+      "note": "The fastener overlaps the middle of the top margin. Keep live content below y=130."
+    },
+    "file-turn.png": {
+      "size": [1560,855],
+      "surfaces": {"nextSheet": [[211,104],[1336,104],[1377,805],[165,805]]},
+      "visibleWritingQuad": [[199,298],[1347,298],[1377,805],[165,805]],
+      "note": "Top corners of the underlying sheet are inferred behind the curl. The turning sheet is curved and occludes the top of the next sheet. Use this as a transition frame."
+    },
+    "clipboard.png": {
+      "size": [1587,991],
+      "surfaces": {"sheet": [[528,192],[1065,192],[1198,885],[402,885]]},
+      "note": "The centered metal clip covers part of the top margin. Begin live content below y=225."
+    },
+    "office.png": {
+      "size": [1587,991],
+      "surfaces": {
+        "monitorGlass": [[524,156],[1149,119],[1154,644],[517,649]],
+        "terminalScreen": [[1281,465],[1536,446],[1514,718],[1253,702]]
+      },
+      "note": "Mask graphics to the CRT glass curvature and inset from the bezel."
+    },
+    "phone.png": {
+      "size": [1587,991],
+      "surfaces": {"screen": [[596,94],[973,94],[977,895],[596,895]]},
+      "note": "Mask rounded corners and preserve the camera aperture centered near (785,109)."
+    },
+    "frame.png": {
+      "size": [1263,1246],
+      "surfaces": {"photoWindow": [[187,123],[1072,122],[1072,948],[187,948]]}
+    },
+    "slip.png": {
+      "size": [1774,887],
+      "surfaces": {"paper": [[54,236],[1714,158],[1707,770],[74,744]]},
+      "note": "Torn outline. Clip to alpha and inset content from the torn perimeter."
+    },
+    "tape.png": {
+      "size": [2172,724],
+      "surfaces": {"tapeFace": [[125,184],[2034,214],[2064,534],[122,534]]},
+      "note": "Torn ends and raised corner. Clip to alpha."
+    }
+  }
+}
+
