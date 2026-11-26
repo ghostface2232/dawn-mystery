@@ -47,10 +47,14 @@ Edit only the paths your brief gives you. `src/sim` and `src/llm` never import e
 ## This machine
 
 - Windows 11, PowerShell. RTX 4090. Node 24, pnpm 11, Python 3.13. Ollama is installed (`ollama` on PATH). No cloud model keys are set.
-- Blender is not on PATH. A live Blender 5.3 listens on `127.0.0.1:9876`: send one JSON object
-  `{"type":"execute_code","params":{"code":"<python>"}}` over TCP and read one JSON reply
-  (`{"status":"success","result":{"executed":true,"result":"<stdout>"}}`). Its executable is at
-  `bpy.app.binary_path`, which also runs headless (`blender.exe -b -P script.py`). It is the user's
-  Blender: only one job uses it at a time, and only a job whose brief says so.
+- Blender is not on PATH and its Store-installed exe cannot be launched from a job sandbox. The lead
+  runs a headless Blender 5.3 code bridge on `127.0.0.1:9877`: send one JSON object
+  `{"type":"execute_code","params":{"code":"<python>"}}` per TCP connection and read one JSON reply
+  (`{"status":"success","result":{"executed":true,"result":"<stdout>"}}`, or
+  `{"status":"error","message":"<traceback>"}`). The Python namespace persists between calls. It has
+  no UI: inspect by rendering to a PNG or loading the exported glb. Never call
+  `read_factory_settings` or `read_homefile`. Only one job uses it at a time, and only a job whose
+  brief says so. If it does not answer, ask the lead to restart it. The user's own Blender on port
+  9876 is off limits.
 - Anything you start (dev server, headless browser) uses a free port chosen by the system and a
   profile under a temp directory, and is stopped when you finish. Never use a default port.
