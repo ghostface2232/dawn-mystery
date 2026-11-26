@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isIP } from 'node:net';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { promptParts, schemas, withDeadline } from '../src/llm/protocol';
@@ -17,16 +18,24 @@ const payloadSchema = z.strictObject({
 export interface HandlerOptions {
   provider?: ProviderConfig;
   fetch?: typeof fetch;
-  authorize?: (request: IncomingMessage) => boolean | Promise<boolean>;
+  host?: string;
+  /** Return a stable verified caller identity, or null to deny the request. */
+  authorize?: (request: IncomingMessage) => string | null | Promise<string | null>;
   allowedOrigins?: readonly string[];
   maxRequestBytes?: number;
   requestsPerMinute?: number;
   timeoutMs?: number;
 }
 
+function loopback(host: string) {
+  if (host === 'localhost') return true;
+  const address = host.replace(/^::ffff:/, '');
+  return address === '::1' || (isIP(address) === 4 && address.startsWith('127.'));
+}
+
 export function authorizeLoopback(request: IncomingMessage): boolean {
   const address = request.socket.remoteAddress?.replace(/^::ffff:/, '');
-  return address === '::1' || address?.startsWith('127.') === true;
+  return loopback(address ?? '');
 }
 
 function send(response: ServerResponse, status: number, body: object) {
@@ -68,17 +77,32 @@ function minuteLimiter(maxRequests: number) {
 export function createRequestHandler(options: HandlerOptions = {}) {
   const adapter: CompletionAdapter = createProvider(options.provider ?? { provider: 'ollama' }, options.fetch);
   const allowedOrigins = new Set(options.allowedOrigins);
-  const authorize = options.authorize ?? authorizeLoopback;
+  const externalOrigin = [...allowedOrigins].some(origin => {
+    const hostname = new URL(origin).hostname;
+    return !loopback(hostname.replace(/^\[|\]$/g, ''));
+  });
+  if ((!loopback(options.host ?? '127.0.0.1') || externalOrigin) && !options.authorize) {
+    throw new Error('A public listener requires an authentication hook');
+  }
   const maxRequestBytes = options.maxRequestBytes ?? 128 * 1024;
   const allowRequest = minuteLimiter(options.requestsPerMinute ?? 30);
-  const timeout = options.timeoutMs ?? 15_000;
+  const provider = options.provider;
+  const localGemma = (!provider || provider.provider === 'ollama') &&
+    (!provider?.model || provider.model === 'gemma4:31b' || provider.model === 'g31:latest');
+  const timeout = options.timeoutMs ?? (localGemma ? 180_000 : 15_000);
 
   return async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('Vary', 'Origin');
     try {
       const origin = request.headers.origin;
-      if (origin && !allowedOrigins.has(origin)) {
+      const forwarded = Object.keys(request.headers).some(key => key === 'forwarded' || key.startsWith('x-forwarded-'));
+      const remote = request.socket.remoteAddress?.replace(/^::ffff:/, '') ?? '';
+      const local = authorizeLoopback(request) && !options.authorize && !forwarded;
+      const host = request.headers.host;
+      const localHost = host && /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i.test(host);
+      if ((!local && (!options.authorize || !origin)) || (local && host && !localHost) ||
+        (origin && !allowedOrigins.has(origin) && !(local && localHost && origin === 'http://' + host))) {
         send(response, 403, { error: 'Origin denied' });
         return;
       }
@@ -98,11 +122,12 @@ export function createRequestHandler(options: HandlerOptions = {}) {
         response.end();
         return;
       }
-      if (!(await authorize(request))) {
+      const caller = local ? remote : await options.authorize?.(request);
+      if (typeof caller !== 'string' || !caller.trim()) {
         send(response, 403, { error: 'Unauthorized' });
         return;
       }
-      if (!allowRequest(request.socket.remoteAddress?.replace(/^::ffff:/, '') ?? 'unknown')) {
+      if (!allowRequest(caller)) {
         response.setHeader('Retry-After', '60');
         send(response, 429, { error: 'Rate limit exceeded' });
         return;

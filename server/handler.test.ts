@@ -89,12 +89,12 @@ describe('proxy request handler', () => {
 
   it('reports the default local provider and model when reachable', async () => {
     const fetcher = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(Response.json({ models: [{ model: 'qwen3:8b' }] }))
+      .mockResolvedValueOnce(Response.json({ models: [{ model: 'gemma4:31b' }] }))
       .mockResolvedValueOnce(new Response(null, { status: 503 }));
     const handler = createRequestHandler({ fetch: fetcher });
     const opts = { method: 'GET', url: '/api/llm/status' };
     const active = await request(handler, opts);
-    expect(JSON.parse(active.chunks.join(''))).toEqual({ mode: 'llm', provider: 'ollama', model: 'qwen3:8b' });
+    expect(JSON.parse(active.chunks.join(''))).toEqual({ mode: 'llm', provider: 'ollama', model: 'gemma4:31b' });
     const inactive = await request(handler, opts);
     expect(JSON.parse(inactive.chunks.join(''))).toEqual({ mode: 'scripted', provider: 'scripted', model: null });
   });
@@ -141,17 +141,41 @@ describe('proxy request handler', () => {
     };
     expect((await request(createRequestHandler({ fetch: fetcher }), opts)).status).toBe(403);
     expect(fetcher).not.toHaveBeenCalled();
-    const authorize = vi.fn(async (incoming: IncomingMessage) => incoming.headers.authorization === 'Example ticket');
-    const handler = createRequestHandler({ fetch: fetcher, authorize });
+    const authorize = vi.fn(async (incoming: IncomingMessage) => incoming.headers.authorization === 'Example ticket' ? 'player-one' : null);
+    const handler = createRequestHandler({ fetch: fetcher, authorize, allowedOrigins: ['https://game.invalid'] });
     expect((await request(handler, opts)).status).toBe(403);
-    expect((await request(handler, { ...opts, headers: { authorization: 'Example ticket' } })).status).toBe(200);
-    expect(authorize).toHaveBeenCalledTimes(2);
+    expect((await request(handler, { ...opts, headers: { origin: 'https://game.invalid', authorization: 'Example ticket' } })).status).toBe(200);
+    expect(authorize).toHaveBeenCalledOnce();
     expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('requires authentication before binding a public listener', () => {
+    expect(() => createRequestHandler({ host: '0.0.0.0' })).toThrow(/authentication/);
+    expect(() => createRequestHandler({ allowedOrigins: ['https://game.invalid'] })).toThrow(/authentication/);
+    expect(() => createRequestHandler({ host: '::' })).toThrow(/authentication/);
+    expect(() => createRequestHandler({ host: '::1' })).not.toThrow();
+  });
+
+  it('separates verified callers behind one proxy and ignores forwarded identities', async () => {
+    const origin = 'https://game.invalid';
+    const handler = createRequestHandler({
+      host: '0.0.0.0', allowedOrigins: [origin], requestsPerMinute: 1,
+      authorize: req => ({ a: 'player-one', b: 'player-two' })[req.headers.authorization as 'a' | 'b'] ?? null,
+      fetch: async () => Response.json({ models: [] }),
+    });
+    const opts = { method: 'GET', url: '/api/llm/status' };
+    expect((await request(handler, { ...opts, headers: { authorization: 'a' } })).status).toBe(403);
+    expect((await request(handler, { ...opts, headers: { origin } })).status).toBe(403);
+    for (const [token, ip, expected] of [['a', '192.0.2.1', 200], ['a', '192.0.2.2', 429], ['b', '192.0.2.1', 200]] as const) {
+      const headers = { authorization: token, origin, 'x-forwarded-for': ip };
+      expect((await request(handler, { ...opts, headers })).status).toBe(expected);
+    }
+    expect((await request(createRequestHandler(), { ...opts, headers: { 'x-forwarded-for': '127.0.0.1' } })).status).toBe(403);
   });
 
   it('applies the CORS allowlist to preflight and regular requests', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ models: [] }));
-    const handler = createRequestHandler({ fetch: fetcher, allowedOrigins: ['https://game.invalid'] });
+    const handler = createRequestHandler({ fetch: fetcher, authorize: () => 'test-player', allowedOrigins: ['https://game.invalid'] });
     expect((await request(handler, { method: 'OPTIONS', headers: { origin: 'https://other.invalid' } })).status).toBe(403);
     const allowed = await request(handler, { method: 'OPTIONS', headers: { origin: 'https://game.invalid' } });
     expect(allowed.status).toBe(204);

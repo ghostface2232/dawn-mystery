@@ -53,12 +53,22 @@ describe('createBrain', () => {
       revealable: interrogationFixture.revealable,
     });
     expect(result).toEqual({
-      ...validReply, speech: speech.slice(0, MAX_INTERROGATION_CHARS), origin: 'llm',
+      ...validReply, revealedFactIds: [], speech: speech.slice(0, MAX_INTERROGATION_CHARS), origin: 'llm',
     });
     expect(brain.metrics()).toMatchObject({
       inputTokens: 10, outputTokens: 5, estimatedCostUsd: 0, callsWithoutCostEstimate: 0,
       calls: [{ kind: 'interrogation', origin: 'llm', attempts: 1, latencyMs: expect.any(Number) }],
     });
+  });
+
+  it.each([
+    ['같은 장소에 있었습니다.', []],
+    ['휴게실의 불이 켜져 있었다. 라는 말은 거짓입니다.', []],
+    [interrogationFixture.revealable[0]!.text, ['lamp']],
+    [interrogationFixture.topics[1]!.scriptedLine, ['lamp']],
+  ])('credits only the complete disclosed testimony: %s', async (speech, expected) => {
+    const brain = createBrain({ fetch: async () => reply({ ...validReply, speech }) });
+    expect((await brain.interrogate(interrogationFixture)).revealedFactIds).toEqual(expected);
   });
 
   it('returns turns and memories from one scene call and caps speech and topic ids', async () => {
@@ -118,6 +128,31 @@ describe('createBrain', () => {
     await expect(brain.interrogate(interrogationFixture, { onSpeechDelta }))
       .resolves.toEqual({ ...validReply, origin: 'llm' });
     expect(onSpeechDelta.mock.calls).toEqual([['임시 대사']]);
+  });
+
+  it('retracts an invalid stream before retrying and retracts a failed retry before fallback', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => rawAnswer('{"speech":"임시"'));
+    const calls: string[] = [];
+    const reply = await createBrain({ fetch: fetcher }).interrogate(interrogationFixture, {
+      onSpeechDelta: text => calls.push(text), onSpeechReset: () => calls.push('reset'),
+    });
+    expect(reply.origin).toBe('scripted');
+    expect(calls).toEqual(['임시', 'reset', '임시', 'reset']);
+  });
+
+  it('retracts partial proxy speech when the stream ends with an error', async () => {
+    const frames = [
+      { type: 'delta', text: '{"speech":"잠깐"' },
+      { type: 'error' },
+    ];
+    const fetcher = async () => new Response(frames.map(frame => JSON.stringify(frame)).join('\n'));
+    const onSpeechDelta = vi.fn();
+    const onSpeechReset = vi.fn();
+    const brain = createBrain({ proxyUrl: '/api/llm', fetch: fetcher });
+    const result = await brain.interrogate(interrogationFixture, { onSpeechDelta, onSpeechReset });
+    expect(result.origin).toBe('scripted');
+    expect(onSpeechDelta).toHaveBeenCalledWith('잠깐');
+    expect(onSpeechReset).toHaveBeenCalledOnce();
   });
 
   it.each(['http', 'timeout', 'unreachable'])('falls back for both calls on %s', async (failure) => {

@@ -164,6 +164,8 @@ export interface SceneScript {
 export interface BrainCallOptions {
   signal?: AbortSignal;
   /** Called with speech text as it streams, when the provider streams. */
+  /** Clear provisional speech from a discarded attempt. */
+  onSpeechReset?: () => void;
   onSpeechDelta?: (delta: string) => void;
 }
 

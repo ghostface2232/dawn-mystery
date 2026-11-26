@@ -10,8 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --configLoader runner --no-cache",
     "test:e2e": "playwright test",
-    "server": "node --env-file-if-exists=.env --import tsx server/index.ts",
-    "llm:probe": "node --env-file-if-exists=.env --import tsx server/probe.ts"
+    "server": "node --env-file-if-exists=.env --import ./server/resolve-typescript.mjs server/index.ts",
+    "llm:eval": "node --env-file-if-exists=.env --import ./server/resolve-typescript.mjs tools/llm-eval/run.ts",
+    "llm:probe": "node --env-file-if-exists=.env --import ./server/resolve-typescript.mjs server/probe.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",

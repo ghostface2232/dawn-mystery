@@ -13,7 +13,7 @@ export interface ProviderConfig {
 }
 
 const defaults = {
-  ollama: { url: 'http://127.0.0.1:11434', model: 'qwen3:8b' },
+  ollama: { url: 'http://127.0.0.1:11434', model: 'gemma4:31b' },
   openai: {
     url: 'https://api.openai.com/v1', model: 'gpt-4o-mini',
     pricing: { inputUsdPerMillion: 0.15, outputUsdPerMillion: 0.60 },
@@ -67,7 +67,9 @@ function ollama(model: string): Provider<OllamaPacket> {
     },
     body: (request, maxTokens) => ({
       model, messages: messages(request), format: request.schema, stream: true, think: false,
-      options: { num_predict: maxTokens },
+      options: model === 'gemma4:31b' || model === 'g31:latest'
+        ? { num_ctx: 4096, num_predict: request.kind === 'scene' ? 768 : 160 }
+        : { num_predict: maxTokens },
     }),
     decode: (packet) => ({
       text: packet.message?.content, inputTokens: packet.prompt_eval_count, outputTokens: packet.eval_count,

@@ -98,10 +98,14 @@ function allowedIds(ids: string[], allowed: { id: string }[]): string[] {
 function validateInterrogation(text: string, request: InterrogationRequest): InterrogationResponse | undefined {
   const parsed = interrogationOutput.safeParse(parseJson(text));
   if (!parsed.success || !parsed.data.speech.trim()) return;
+  const speech = capText(parsed.data.speech, MAX_INTERROGATION_CHARS);
+  // A quoted confession followed by a denial must not unlock physical evidence.
+  const disclosed = request.revealable.filter(fact => speech.trim() === fact.text.trim() ||
+    request.topics.some(topic => topic.revealsFactIds.includes(fact.id) && speech.trim() === topic.scriptedLine.trim()));
   return {
     ...parsed.data,
-    speech: capText(parsed.data.speech, MAX_INTERROGATION_CHARS),
-    revealedFactIds: allowedIds(parsed.data.revealedFactIds, request.revealable),
+    speech,
+    revealedFactIds: allowedIds(parsed.data.revealedFactIds, disclosed),
     detectedProbeIds: allowedIds(parsed.data.detectedProbeIds, request.probes),
     origin: 'llm',
   };
@@ -138,7 +142,10 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
   const adapter = typeof window !== 'undefined' || config.proxyUrl !== undefined
     ? proxy(config.proxyUrl ?? '/api/llm', fetcher)
     : createProvider(config.direct ?? { provider: 'ollama' }, fetcher);
-  const timeout = config.timeoutMs ?? 15_000;
+  // Let the proxy enforce the provider deadline, including local CPU offload.
+  const localOrProxy = typeof window !== 'undefined' || config.proxyUrl !== undefined ||
+    !config.direct || config.direct.provider === 'ollama';
+  const timeout = config.timeoutMs ?? (localOrProxy ? 185_000 : 15_000);
   const scripted = new ScriptedBrain();
   const calls: BrainCallMetrics[] = [];
 
@@ -152,6 +159,15 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
     const started = performance.now();
     const metric: BrainCallMetrics = { kind, origin: 'scripted', latencyMs: 0, attempts: 0 };
     let emittedSpeech = false;
+    function retract() {
+      if (!emittedSpeech || !options?.onSpeechReset) return;
+      try {
+        options.onSpeechReset();
+        emittedSpeech = false;
+      } catch {
+        // Keep suppressing further deltas if the consumer could not reset.
+      }
+    }
     try {
       const result = await withDeadline(timeout, options?.signal, async (signal) => {
         const request = { kind, prompt: makePrompt(), schema: schemas[kind] };
@@ -178,6 +194,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
           }
           const validated = validate(completion.text);
           if (validated) return validated;
+          retract();
         }
       });
       if (result) {
@@ -185,6 +202,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
         return result;
       }
     } catch {
+      retract();
       // Transport, cancellation, and timeouts all use the same authored fallback.
     } finally {
       metric.latencyMs = performance.now() - started;
@@ -196,7 +214,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
   return {
     async status(): Promise<BrainStatus> {
       try {
-        const result = await withDeadline(timeout, undefined, (signal) => adapter.status(signal));
+        const result = await withDeadline(Math.min(timeout, 15_000), undefined, (signal) => adapter.status(signal));
         if (result) return { ...result, mode: 'llm' };
       } catch {
         // Status remains available when the provider is down.
