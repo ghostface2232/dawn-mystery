@@ -22,6 +22,8 @@ import { ReportForm } from './Report';
 import { Settings } from './Settings';
 import './overlay.css';
 import './objects.css';
+import './paper/paper.css';
+import { InkFilters } from './paper/Ink';
 
 const headings = { ...u, hud: u.case, map: u.plan };
 const controls = 'button,input,textarea,select,summary';
@@ -307,6 +309,7 @@ export function Overlay({
         class={'overlay ' + (hud ? 'explore' : 'modal')}
         style={{ '--location': 'url(' + (host.scenePlate?.(page === 'record' ? exhibit?.id : undefined) ?? '/assets/ui/' + locationPlate(s.purser.zone) + '.webp') + ')', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
       >
+        <InkFilters />
         {!title && (
           <div class="clock">
             <strong>{clock(s.now)}</strong>

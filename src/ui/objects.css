@@ -562,37 +562,45 @@
   overflow: auto;
 }
 
-.deck-plan img {
-  display: block;
-  width: 100%;
-}
-
 .deck-drawing { position: relative; }
-.deck-drawing span, .deck-key {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.45em;
-  min-height: 1.45em;
-  border-radius: 50%;
-  color: #f4eee1;
-  background: #292926;
-  font: 700 .75em/1 Pretendard, sans-serif;
-}
-.deck-drawing span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  outline: 1px solid #e6dfcf;
-}
-.deck-drawing .current { color: #292926; background: #e6dfcf; }
 .report-location { display: block; }
 
-.deck-strip {
-  border-bottom: 1px solid #7776;
+.deck-plan figcaption {
+  font-size: 1.7em;
+  margin: .1em 0 0 .2em;
 }
 
-.deck-strip button {
-  font: .85em Batang;
-  padding: .35em;
+/* The index sits below the drawing in a small hand, two decks to a page. */
+.deck-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12%;
+  row-gap: .2em;
+  margin-top: .3em;
+}
+
+.deck-strip {
+  line-height: 1.2;
+}
+
+.deck-strip b {
+  display: inline-block;
+  min-width: 4.6em;
+  font-size: .78em;
+  letter-spacing: .08em;
+}
+
+.overlay .deck-strip button {
+  font-size: 1.28em;
+  padding: 0 .35em;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.overlay .deck-strip button:disabled {
+  color: var(--graphite);
+  opacity: .7;
 }
 
 .contents-page button {

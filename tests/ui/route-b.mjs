@@ -102,6 +102,7 @@ try {
   await click('기록 불러오기');
   if (pathChoice === 'B') {
     await click('갑판 배치도');
+    await page.waitForTimeout(900);
     await shot('deck-plan');
     await back();
     await move('corridor', 'lounge/booth');

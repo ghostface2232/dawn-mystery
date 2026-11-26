@@ -7,6 +7,7 @@ import { Select, useUi } from './context';
 import { DeckPlan } from './DeckPlan';
 import { Portrait } from './Portrait';
 import { locationPlate } from './scenes';
+import { Written } from './paper/Ink';
 export function filterEntries(
   entries: Entry[],
   query: string,
@@ -134,15 +135,22 @@ export function Notebook() {
         </details>
         <div class="entries">
           {[...filtered].reverse().map((x) => (
-            <article key={x.id} class={x.kind}>
-              {x.kind === 'photo' && <img class="print" alt="" src={host.notes.value.photos?.[x.id] ?? ('/assets/ui/' + locationPlate(x.at?.zone ?? host.snapshot.value.purser.zone) + '.webp')}/>}
-              <small>
+            <article key={x.id} class={x.kind + (x.kind === 'record' ? ' slip' : '')}>
+              {x.kind === 'photo' && (
+                <figure class="snapshot">
+                  <img alt="" src={host.notes.value.photos?.[x.id] ?? ('/assets/ui/' + locationPlate(x.at?.zone ?? host.snapshot.value.purser.zone) + '.webp')}/>
+                </figure>
+              )}
+              <small class="printed">
                 {clock(x.t)}　{kinds[x.kind]}　{x.speaker && names[x.speaker]}
               </small>
-              <p>{x.text}</p>
-              <label class="source-tag">
-                {u.source}
+              <p class={x.kind === 'overheard' ? 'hand pencil' : x.kind === 'record' ? 'printed' : 'hand'}>
+                {x.kind === 'record' ? x.text : <Written text={x.text} seed={x.id} tool={x.kind === 'overheard' ? 'pencil' : 'pen'} />}
+              </p>
+              <label class={'source-tag' + (host.notes.value.tags[x.id] ? ' stamped' : '')}>
+                <span class="printed">{u.source}</span>
                 <select
+                  class="stamp"
                   value={host.notes.value.tags[x.id] ?? ''}
                   onChange={(e) => {
                     const notes = host.notes.value;
@@ -216,10 +224,13 @@ export function Notebook() {
         {book.links.map((x) => (
           <article class="thread-pair">
             <small>
-              [{tags[x.tag]}] {u[host.notes.value.relations[pairKey(x.from, x.to)] ?? 'confirm']}
+              <span class="stamp">{tags[x.tag]}</span>
+              <span class={'stamp' + (host.notes.value.relations[pairKey(x.from, x.to)] === 'conflict' ? ' crimson' : '')}>
+                {u[host.notes.value.relations[pairKey(x.from, x.to)] ?? 'confirm']}
+              </span>
             </small>
-            <p>{options.find((v) => v.id === x.from)?.label}</p>↕
-            <p>{options.find((v) => v.id === x.to)?.label}</p>
+            <p class="slip"><span class="hand">{options.find((v) => v.id === x.from)?.label}</span></p>
+            <p class="slip"><span class="hand">{options.find((v) => v.id === x.to)?.label}</span></p>
           </article>
         ))}
         <details class="archive"><summary>{u.interview}</summary>

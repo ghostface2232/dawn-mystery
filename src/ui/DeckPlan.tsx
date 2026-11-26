@@ -1,36 +1,48 @@
 import { u } from '../content/ui';
 import { gameText } from '../content/ui/game';
-import atlas from '../content/scenes/ship.json';
+import { planText } from '../content/ui/plan';
+import type { ZoneId } from '../contracts/sim';
 import { useUi } from './context';
+import { ShipPlan } from './paper/ShipPlan';
 
 export function DeckPlan({ navigate = false }: { navigate?: boolean }) {
   const { host, run, open } = useUi();
   const current = host.snapshot.value.purser.zone;
   const exits = host.ship.find(zone => zone.id === current)?.exits;
-  const places = host.ship.map((zone, index) => ({ ...zone, number: index + 1 }));
+  const locked = (zone: ZoneId) => zone === 'vehicle' && !host.snapshot.value.vehicleOpen;
+  const reachable = (zone: ZoneId) => navigate && !locked(zone) &&
+    (host.longDistanceTravel ? zone !== current : exits?.[zone] !== undefined);
+
+  async function visit(zone: ZoneId) {
+    await run({ type: 'move', zone });
+    if (!host.snapshot.value.verdict) open('hud');
+  }
+
   return <figure class="deck-plan">
     <div class="deck-drawing">
-      <img src="/assets/ui/chart.webp" alt="" />
-      {places.map(place => {
-        const [x, y] = atlas.plan[place.id];
-        return <span key={place.id} data-place={place.id} aria-hidden="true"
-          class={place.id === current ? 'current' : undefined}
-          style={{ left: x + '%', top: y + '%' }}>{place.number}</span>;
-      })}
+      <ShipPlan
+        ship={host.ship}
+        text={planText}
+        current={current}
+        reachable={reachable}
+        note={zone => locked(zone) ? gameText.vehicleOpens : undefined}
+        onVisit={zone => void visit(zone)}
+      />
     </div>
-    <figcaption>{u.plan}</figcaption>
-    {[3, 2, 1, 0].map(deck => <div class="deck-strip">
-      <b>{deck ? deck + u.deck : u.deck0}</b>
-      {places.filter(zone => zone.deck === deck).map(zone => {
-        const locked = zone.id === 'vehicle' && !host.snapshot.value.vehicleOpen;
-        return <button key={zone.id} data-place-key={zone.id}
-          disabled={!navigate || locked || (host.longDistanceTravel ? zone.id === current : exits?.[zone.id] === undefined)}
-          aria-current={zone.id === current ? 'location' : undefined}
-          onClick={async () => {
-            await run({ type: 'move', zone: zone.id });
-            if (!host.snapshot.value.verdict) open('hud');
-          }}><span class="deck-key">{zone.number}</span> {zone.label}{locked ? ' · ' + gameText.vehicleOpens : ''}</button>;
-      })}
-    </div>)}
+    <figcaption class="hand pencil">{u.plan}</figcaption>
+    {/* The lettered index repeats the drawing for keyboard and screen-reader use. */}
+    <div class="deck-index">
+      {[3, 2, 1, 0].map(deck => <div class="deck-strip">
+        <b class="printed">{deck ? deck + u.deck : u.deck0}</b>
+        {host.ship.filter(zone => zone.deck === deck).map(zone => (
+          <button key={zone.id} data-place-key={zone.id} class="hand"
+            disabled={!reachable(zone.id)}
+            aria-current={zone.id === current ? 'location' : undefined}
+            onClick={() => void visit(zone.id)}>
+            {zone.label}{locked(zone.id) ? ' · ' + gameText.vehicleOpens : ''}
+          </button>
+        ))}
+      </div>)}
+    </div>
   </figure>;
 }

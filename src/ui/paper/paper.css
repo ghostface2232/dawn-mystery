@@ -1,0 +1,373 @@
+/*
+ * Ink on paper. Everything written, printed, stamped or drawn on a painted
+ * surface goes through one of these classes, so that it takes the paper's
+ * tone (multiply) and loses its vector crispness (the SVG filters in Ink.tsx).
+ * Things that lie ON the page (prints, slips, tape) are opaque objects with
+ * their own paper and a shadow that agrees with the plate's light.
+ */
+
+.ink-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.overlay {
+  --ink: #1c1b18;
+  --graphite: #4b4a45;
+  --crimson: #a3121f;
+  /* Direction the plate's key light throws shadows, as an offset. */
+  --shadow-x: 3px;
+  --shadow-y: 5px;
+}
+
+/* --- Writing ------------------------------------------------------------ */
+
+.hand {
+  font-family: Pen, cursive;
+  color: var(--ink);
+  filter: url(#ink-pen);
+  mix-blend-mode: multiply;
+}
+
+.hand.pencil {
+  color: var(--graphite);
+  filter: url(#ink-pencil);
+}
+
+.printed {
+  font-family: Batang, serif;
+  color: #23221f;
+  filter: url(#ink-print);
+  mix-blend-mode: multiply;
+}
+
+.written .word {
+  display: inline-block;
+  transform-origin: 50% 85%;
+}
+
+.written.writing {
+  animation: write-on calc(var(--letters) * 22ms + 180ms) steps(var(--letters), end) both;
+}
+
+@keyframes write-on {
+  from { clip-path: inset(-20% 100% -20% 0); }
+  to { clip-path: inset(-20% -2% -20% 0); }
+}
+
+/* A pen underline that follows each line of running text. */
+.pen-underline {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.6C22 3.1 41 5.9 63 4.2S104 3 126 4.9s44-2.3 66-.6 31 1.7 48 .2' fill='none' stroke='%231c1b18' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M2 5.8C30 4.9 60 6.6 92 5.5s58-.2 90 .6 40-.9 56-.3' fill='none' stroke='%231c1b18' stroke-width='.7' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 240px .42em;
+  padding-bottom: .16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.marked {
+  position: relative;
+  display: inline-block;
+}
+
+.marked > svg {
+  position: absolute;
+  inset: -.18em -.35em;
+  width: calc(100% + .7em);
+  height: calc(100% + .36em);
+  overflow: visible;
+  pointer-events: none;
+  filter: url(#ink-pen);
+  mix-blend-mode: multiply;
+}
+
+.marked path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw-on .55s cubic-bezier(.3, .1, .2, 1) both;
+}
+
+@keyframes draw-on {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* --- Stamps ------------------------------------------------------------- */
+
+.stamp {
+  display: inline-block;
+  font: 700 .6em/1 Batang, serif;
+  letter-spacing: .16em;
+  padding: .28em .5em .22em .62em;
+  border: .13em solid currentColor;
+  border-radius: .12em;
+  color: #2b2a26;
+  filter: url(#ink-stamp);
+  mix-blend-mode: multiply;
+  white-space: nowrap;
+}
+
+.stamp.crimson {
+  color: var(--crimson);
+}
+
+/* --- Drawn plan ---------------------------------------------------------- */
+
+.ship-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: url(#ink-draft);
+  mix-blend-mode: multiply;
+}
+
+.ship-plan path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: .3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ship-plan .plan-hull { stroke-width: .62; }
+.ship-plan .plan-wall { stroke-width: .34; }
+.ship-plan .open .plan-wall { stroke-width: .2; stroke-dasharray: 1.5 .8; }
+.ship-plan .plan-fine { stroke-width: .19; }
+.ship-plan .dashed { stroke-dasharray: .9 .7; }
+.ship-plan .plan-hatch { stroke-width: .13; opacity: .8; }
+.ship-plan .plan-solid,
+.ship-plan .plan-camera circle { fill: var(--ink); stroke: none; }
+.ship-plan .plan-hit { fill: transparent; stroke: none; }
+
+.ship-plan text {
+  fill: var(--ink);
+  font-family: Batang, serif;
+  font-size: 1.95px;
+  letter-spacing: .01em;
+}
+
+.ship-plan .plan-label.small { font-size: 1.5px; }
+.ship-plan .plan-deck-name { font-size: 2.35px; font-weight: 700; letter-spacing: .1em; }
+.ship-plan .plan-note { font-size: 1.4px; fill: #3b3a35; }
+.ship-plan .plan-hand { font-family: Pen, cursive; font-size: 3.1px; }
+
+.ship-plan .plan-room:not(.go):not(.here) .plan-label { opacity: .78; }
+.ship-plan .plan-room.go { cursor: pointer; outline: none; }
+.ship-plan .plan-room.go:hover .plan-hit,
+.ship-plan .plan-room.go:focus-visible .plan-hit { fill: rgb(0 0 0 / 9%); }
+.ship-plan .plan-room.go:focus-visible .plan-wall { stroke-width: .6; }
+
+.ship-plan .plan-here {
+  stroke-width: .4;
+  stroke-dasharray: 1;
+  animation: draw-on .7s cubic-bezier(.3, .1, .2, 1) both;
+}
+
+/* Marks drawn over the plan are not part of the printed drawing. */
+.ship-plan .thread-line { stroke: var(--crimson); stroke-width: .34; }
+.ship-plan .thread-shadow { stroke: rgb(0 0 0 / 28%); stroke-width: .5; }
+
+/* --- Objects lying on the page ------------------------------------------ */
+
+.snapshot {
+  position: relative;
+  display: inline-block;
+  padding: .42em .42em 1.5em;
+  background: #e9e7e0;
+  box-shadow:
+    var(--shadow-x) var(--shadow-y) 7px rgb(0 0 0 / 42%),
+    0 0 1px rgb(0 0 0 / 55%);
+}
+
+/* The print's own paper grain and a faint curl toward its lower edge. */
+.snapshot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(172deg, rgb(255 255 255 / 22%), transparent 34%, rgb(0 0 0 / 12%) 96%);
+  mix-blend-mode: multiply;
+}
+
+.snapshot img {
+  display: block;
+  width: 100%;
+  filter: grayscale(1) contrast(1.08) brightness(.96);
+}
+
+/* Masking tape holding it down: translucent, torn at both ends. */
+.snapshot::after,
+.slip.taped::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -.55em;
+  width: 3.4em;
+  height: 1.05em;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background: rgb(214 211 198 / 78%);
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 22%);
+  clip-path: polygon(0 12%, 4% 0, 9% 14%, 14% 2%, 100% 0, 97% 20%, 100% 38%, 96% 58%, 100% 80%, 97% 100%, 0 100%, 3% 76%, 0 56%, 3% 34%);
+}
+
+.slip {
+  position: relative;
+  padding: .55em .8em .6em;
+  background-color: #e6e4dc;
+  background-image: linear-gradient(176deg, rgb(255 255 255 / 30%), transparent 45%, rgb(0 0 0 / 9%));
+  /* Cut by hand: no two corners alike. */
+  border-radius: 2px 5px 3px 6px / 4px 2px 5px 3px;
+  box-shadow:
+    var(--shadow-x) var(--shadow-y) 6px rgb(0 0 0 / 34%),
+    0 0 1px rgb(0 0 0 / 45%);
+}
+
+.slip > * {
+  mix-blend-mode: multiply;
+}
+
+/* --- The notebook's clipped entries ------------------------------------- */
+
+.notebook .entries article {
+  border: 0;
+  margin: 1em 0 1.35em;
+}
+
+.notebook .entries article > small {
+  display: block;
+  font-size: .5em;
+  letter-spacing: .08em;
+  margin-bottom: .2em;
+}
+
+.notebook .entries article > p {
+  margin: 0;
+  line-height: 1.16;
+}
+
+.notebook .entries article > p.printed {
+  font-size: .6em;
+  line-height: 1.55;
+}
+
+.notebook .entries .snapshot {
+  float: left;
+  width: 34%;
+  margin: .55em .9em .35em .15em;
+  transform: rotate(-3.2deg);
+}
+
+.notebook .entries article:nth-child(even) .snapshot {
+  transform: rotate(2.4deg);
+}
+
+.notebook .entries article.slip {
+  margin-right: 5%;
+  transform: rotate(.5deg);
+}
+
+.source-tag {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5em;
+}
+
+.source-tag > span {
+  font-size: .5em;
+  opacity: .6;
+}
+
+/* The source is stamped on, not chosen from a form: an empty impression until inked. */
+.overlay .source-tag select.stamp {
+  appearance: none;
+  background: none;
+  font: 700 .5em/1 Batang, serif;
+  padding: .32em .55em .26em .68em;
+  border: .13em dashed currentColor;
+  border-radius: .12em;
+  transform: rotate(-4deg);
+  color: var(--graphite);
+  opacity: .45;
+  filter: none;
+  cursor: pointer;
+}
+
+.overlay .source-tag.stamped select.stamp {
+  border-style: solid;
+  color: #2b2a26;
+  opacity: 1;
+  filter: url(#ink-stamp);
+}
+
+.thread-pair > small {
+  display: flex;
+  gap: .6em;
+  margin-left: 1.2em;
+  font-size: 1em;
+}
+
+.thread-pair p.slip {
+  font-size: 1.22em;
+  line-height: 1.15;
+}
+
+/* --- Index tabs glued to the notebook's fore-edge ------------------------ */
+
+.overlay .book-tabs {
+  gap: .32em !important;
+}
+
+.overlay .book-tabs button {
+  position: relative;
+  min-width: 5.4em;
+  text-align: left;
+  font: 1.32em/1.05 Pen, cursive !important;
+  color: var(--ink) !important;
+  background: linear-gradient(90deg, rgb(0 0 0 / 14%), transparent 16%), #dcdad0 !important;
+  border: 0;
+  border-radius: 0 .28em .34em 0;
+  padding: .14em .8em .12em .7em !important;
+  margin-left: -.3em;
+  box-shadow: var(--shadow-x) var(--shadow-y) 5px rgb(0 0 0 / 42%);
+  transition: transform .18s ease-out;
+}
+
+.overlay .book-tabs button:nth-child(3n+1) { transform: rotate(-.7deg); }
+.overlay .book-tabs button:nth-child(3n+2) { transform: translateX(.22em) rotate(.5deg); background-color: #d3d1c6 !important; }
+.overlay .book-tabs button:nth-child(3n) { transform: translateX(-.1em) rotate(-.2deg); }
+
+/* The open section's tab stands proud of the others and carries a pen tick. */
+.overlay .book-tabs button[aria-pressed=true] {
+  transform: translateX(.6em);
+  background-color: #ecebe4 !important;
+  color: var(--ink) !important;
+  text-decoration: underline;
+  text-decoration-thickness: .07em;
+  text-underline-offset: .12em;
+}
+
+.overlay .book-tabs button:disabled {
+  color: var(--graphite) !important;
+  opacity: .8;
+}
+
+.overlay .book-tabs .report-location {
+  font: .5em/1.2 Batang, serif;
+  letter-spacing: .04em;
+}
+
+/* Keep the lower-left of the spread clear of the hand that holds the book. */
+.deck-plan figcaption,
+.deck-index .deck-strip:nth-child(odd) {
+  padding-left: 4.5%;
+}
