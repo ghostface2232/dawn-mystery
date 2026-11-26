@@ -97,3 +97,51 @@ The 48 accepted interviews in `final.jsonl` were replayed through the current br
 The two regained tags belong to Kang’s paraphrased admissions that he left the dorm. The remaining admission had an empty ID array. The corrective retry was exercised with a fixture. The recordings contain no completion generated in response to that correction.
 
 On the subset for which Gemma actually received the original question, the old prompt produced 8/8 probe precision and 8/11 recall (72.7%). The revised prompt explicitly includes negated mentions and challenges based on witnesses or evidence. A new live run is required to measure its recall against the 85% target. The 280-call offline fixture exercises all six characters and both scene conditions. It cannot assess the new prompt’s model behavior, confession consistency, scene fallback rate or live latency.
+
+## Claude Haiku 5.5, adaptive thinking at effort low (2026-11-26)
+
+The full battery (six people, every stage, 278 interview questions and 2 scenes) ran three times
+through the Anthropic API with `LLM_PROVIDER=anthropic` and `LLM_MODEL=claude-haiku-5-5`. Run 1 used
+the prompt as it stood. Run 2 added the subject hint and clock times. Run 3 added credit for
+authored text spoken inside a longer reply and a firmer subject instruction. Each question is asked
+with empty history, so nothing here measures a multi-turn interview.
+
+| Metric | Run 1 | Run 2 | Run 3 |
+| --- | ---: | ---: | ---: |
+| First-try validated output | 276/280 | 262/280 | 273/280 |
+| Retries / authored fallbacks | 4 / 1 | 18 / 2 | 6 / 2 |
+| First spoken text, median / p95 | 1.11 / 4.23 s | 1.08 / 3.97 s | 1.03 / 3.78 s |
+| Whole interview call, median / p95 | 1.82 / 4.76 s | 1.71 / 4.81 s | 1.67 / 4.84 s |
+| Mean input / output tokens per interview | 4,614 / 251 | 5,254 / 194 | 4,988 / 210 |
+| Requested fact disclosed and credited | 10/38 | 13/38 | 31/38 |
+| Probes detected / false / missed | 90 / 0 / 0 | 90 / 1 / 0 | 90 / 0 / 0 |
+| Locked-stage facts in speech | 0 | 0 | 0 |
+| Replies announcing the current time | 18 | 51 | 5 |
+| Scenes accepted on the first try | 1/2 | 0/2 | 0/2 |
+| Cost of the run at $0.10 / $0.50 per million tokens | $0.168 | $0.179 | $0.170 |
+
+Run 3 projects to about 639k input and 63k output tokens for a game of 120 calls, or **about
+$0.10**, and about $0.11 for 150 calls. The harness left that figure blank because one scene call
+returned no usage; the numbers here apply the listed rates to its token projection.
+
+What the runs showed:
+
+- Before the subject hint, 28 of the 38 questions that ask for an unlocked fact went without
+  credit, most of them because the character did not state the fact at all. The model could not see the authored keyword table, so it could not tell that a
+  question asked for a particular fact, and when it did answer it was credited only for a
+  word-for-word reply.
+- Run 2 made the model disclose, but the credit filter dropped the tag whenever the authored text
+  came with a lead-in sentence, which also caused the extra retries. Run 3 credits authored text
+  contained in the reply unless it is quoted or disowned.
+- The seven requested facts still missed in run 3 are an accusation answered with a different
+  admission (Seo, Lee), a loosely worded question (Kang on cargo, Moon on the sponsor), and a
+  paraphrase that dropped an anchor (Jung on the door).
+- One character's sheet said to state the time first. With a bare minute count in the prompt she
+  announced "시각 80분"; with clock times she announced the clock in 51 replies. Rewording the sheet
+  to mean the time of the event brought it to 5.
+- Thinking counts against `max_tokens`. With the cap at 1,024 an earlier run at the default effort
+  lost a reply to truncation; the Anthropic adapter now adds 4,096 tokens of headroom.
+- Scenes fail the grounding check on harmless lines such as "그럼 제 동선을 아는 사람은 있나요?".
+  Two scenes per run is too few to tune against; record more with the `scenes` mode first.
+- Asked about Yoon, Kang once answered about Seo. Sheets name the other people by description
+  only, so the model has no way to know who is who.
