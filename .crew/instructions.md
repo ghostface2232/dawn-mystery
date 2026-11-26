@@ -46,13 +46,12 @@ Edit only the paths your brief gives you. `src/sim` and `src/llm` never import e
 
 ## Art bar
 
-- The illustration look (four ink tones, pen lines, three clue colors) is produced only by the final
-  render stage. Underneath it, models, materials, lighting and animation are built to near-photoreal
-  fidelity: real dimensions and anatomy, chamfered edges, fixtures and trim, physically based
-  materials, rigged and animated characters. Primitive boxes and mannequin figures are rejected.
-- Free assets and add-ons only, from reputable sources (Poly Haven, ambientCG, Quaternius, Blender's
-  official extensions platform), CC0 or equally permissive. No paid assets or paid generation. Record
-  each download in `public/assets/CREDITS.md` with name, source URL and license.
+- The game is shown as generated illustrations. Their art style is the style of the user's own
+  reference images, `references/01-cabin-301.png` to `references/05-vehicle-deck.png`. Give those
+  images to the image generator as style inputs and ask for the same style; do not describe the
+  style in words, in a prompt or anywhere else.
+- No paid assets. Record any downloaded asset in `public/assets/CREDITS.md` with name, source URL
+  and license.
 
 ## Commands
 
