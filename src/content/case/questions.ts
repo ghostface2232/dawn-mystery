@@ -24,7 +24,7 @@ export const subjects: Record<string, QuestionTopic> = {
   },
   unknown: {
     keywords: ["별개인 질문", "구두", "신발 색", "혈액형", "생일"],
-    question: '직접 보지 못한 별개인 질문도 답할 수 있습니까?'
+    question: '직접 보지 못하신 세부 사항도 기억나시는 게 있습니까?'
   },
   boarding: {
     keywords: ["승선", "출항", "탄 이유", "배를 타", "배에 타"],
@@ -40,7 +40,7 @@ export const subjects: Record<string, QuestionTopic> = {
   },
   argument: {
     keywords: ["언쟁", "라운지", "폭언", "말다툼"],
-    question: '라운지에서 난 말다툼을 어떻게 기억하십니까?'
+    question: '라운지에서 벌어진 말다툼을 어떻게 기억하십니까?'
   },
   door: {
     keywords: ["문틈", "301", "도어클로저", "문 앞"],
@@ -60,7 +60,7 @@ export const subjects: Record<string, QuestionTopic> = {
   },
   locker: {
     keywords: ["보관함", "구명조끼", "사물함", "락커", "C-2"],
-    question: '구명조끼 보관함을 살펴보면 무엇을 알 수 있을까요?'
+    question: '구명조끼 보관함 쪽에 대해 아시는 게 있습니까?'
   },
   band: {
     keywords: ["반사띠", "점퍼", "작업복"],
@@ -68,11 +68,11 @@ export const subjects: Record<string, QuestionTopic> = {
   },
   patrol: {
     keywords: ["순찰", "태그", "리더기", "단말기"],
-    question: '순찰이나 리더기에 관해 무엇을 확인했습니까?'
+    question: '순찰이나 리더기 기록에 관해 확인하신 게 있습니까?'
   },
   cctv: {
     keywords: ["CCTV", "감시", "모니터", "카메라 화면"],
-    question: 'CCTV에 어떤 동선이 찍혔을까요?'
+    question: '감시 영상(CCTV)에 관해 아시는 게 있습니까?'
   },
   video: {
     keywords: ["원본", "사진", "영상", "촬영", "편집", "편집본"],
@@ -92,11 +92,11 @@ export const subjects: Record<string, QuestionTopic> = {
   },
   sponsor: {
     keywords: ['협찬', '홍보팀', '위약금'],
-    question: '협찬 계약은 어떤 관계가 있습니까?'
+    question: '협찬 계약에 관해 말씀해 주시겠습니까?'
   },
   broadcast: {
     keywords: ["방송"],
-    question: '방송과 사람들에게 전해지는 말은 어떻게 생각합니까?'
+    question: '선내 방송이나 배 안에 도는 말은 어떻게 생각하십니까?'
   },
   accused: {
     keywords: ["범인", "거짓말", "책임", "누명", "모순", "솔직히", "앞뒤가"],

@@ -9,7 +9,7 @@ export const objects: ObjectData[] = [
   {
     id: 'stain',
     label: '소주병과 카펫',
-    description: '먼저 밴 핏자국 위로 술이 번졌다. 얼룩 중심은 병 입구와 어긋난다.',
+    description: '굳은 핏자국 위로 술이 덮여 가장자리가 번졌다. 젖은 얼룩의 중심은 병 입구와 어긋나 있다.',
     zone: '301',
     spot: 'bedside',
     minutes: 10
@@ -17,7 +17,7 @@ export const objects: ObjectData[] = [
   {
     id: 'watch',
     label: '금 간 손목시계',
-    description: '유리는 깨졌지만 초침은 여전히 움직인다.',
+    description: '유리는 깨졌지만 초침은 아직 움직인다.',
     zone: '301',
     spot: 'bedside',
     minutes: 10
@@ -25,7 +25,7 @@ export const objects: ObjectData[] = [
   {
     id: 'table',
     label: '협탁과 테이블',
-    description: '협탁 모서리에 피가 묻었다. 테이블에는 술병도 휴대폰도 파우치도 없다.',
+    description: '협탁 모서리에 피가 묻었다. 서류 테이블 위는 비어 있어 술병이나 소지품이 보이지 않는다.',
     zone: '301',
     spot: 'table',
     minutes: 10
@@ -49,7 +49,7 @@ export const objects: ObjectData[] = [
   {
     id: 'reader',
     label: '리더기 태그',
-    description: '사무장 카드가 정상 인식됐다.',
+    description: '사무장 카드를 대자 확인음과 함께 정상 인식됐다.',
     zone: 'corridor',
     spot: 'reader',
     minutes: 10
@@ -73,7 +73,7 @@ export const objects: ObjectData[] = [
   {
     id: 'box',
     label: '철제 공구함',
-    description: '강태오 트럭 자재 뒤에 신고되지 않은 철제 공구함이 있다.',
+    description: '강태오 트럭 자재 뒤쪽에 자물쇠가 채워진 철제 공구함이 놓여 있다.',
     zone: 'vehicle',
     spot: 'truck',
     minutes: 15
@@ -81,7 +81,7 @@ export const objects: ObjectData[] = [
   {
     id: 'jacket',
     label: '204번 사물함',
-    description: '강태오의 방한 작업 점퍼. 등판에 반사띠 두 줄이 교차한다.',
+    description: '강태오의 방한 작업 점퍼다. 등판에 반사띠 두 줄이 X자로 교차한다.',
     zone: 'dorm',
     spot: '204',
     minutes: 10
@@ -89,7 +89,7 @@ export const objects: ObjectData[] = [
   {
     id: 'cap',
     label: '렌즈캡',
-    description: '선미 제한구역 바닥에 문하린의 렌즈캡이 떨어져 있다.',
+    description: '선미 작업 구역 표시선 안쪽 바닥에 카메라 렌즈캡이 떨어져 있다.',
     zone: 'stern',
     spot: 'crew-end',
     minutes: 10
@@ -100,13 +100,13 @@ export const objects: ObjectData[] = [
   }))
 ];
 export const exhibits: Record<string, string> = {
-  pouch: '가죽 모서리에 피가 묻었다. 안에 공구함 열쇠와 강태오 명의 인수 각서, 비자금 장부가 있다.',
-  disturbed: 'C-2 바닥이 드러나 있고 조끼가 비뚤어져 있다.',
-  caught: '강태오가 C-2 밑에서 피 묻은 가죽 파우치를 꺼내는 장면.',
-  openedBox: '공구함이 열려 있다. 건축 자재 아래에서 현금 다발과 비자금 장부가 드러났다.',
-  matchedKey: '파우치 속 열쇠가 자물쇠에 맞는다. 안에는 현금 다발과 장부가 들어 있다.',
+  pouch: '가죽 모서리에 피가 묻었다. 안에 작은 열쇠와 강태오 명의 인수 각서, 현금 출납 장부가 들어 있다.',
+  disturbed: 'C-2 보관함 안 구명조끼가 비뚤어져 바닥이 드러나 있다.',
+  caught: '강태오가 C-2 구명조끼 밑에서 갈색 가죽 파우치를 꺼내는 장면.',
+  openedBox: '공구함이 열려 있다. 윗단의 공구와 자재 아래에 현금 다발과 거래 장부가 들어 있다.',
+  matchedKey: '파우치 속 열쇠가 공구함 자물쇠에 맞는다. 안에는 현금 다발과 거래 장부가 들어 있다.',
   edited: '편집 영상에서 00:36 전후 타임코드가 건너뛴다.',
-  original: '00:36 광각 원본. 우현 난간 쪽 점퍼 등판에 선명한 황색 X자가 보인다.',
+  original: '00:36 광각 원본. 우현 난간 쪽 점퍼 등판에 선명한 황색 X자 반사띠가 보인다.',
   seoPhoto: '00:15 계약서 사진 구석에 서 있는 소주병과 휴대폰, 갈색 가죽 파우치가 보인다.',
   ambiguous: '00:36 출입구 가장자리. 노이즈에 반사띠가 번져 무늬를 구분할 수 없다.',
   cam2: '평상복 차림의 강태오가 보관함 쪽으로 걸어간다.',
@@ -162,7 +162,7 @@ export const conduct: Record<string, string> = {
   seo: '내부고발을 위해 이면계약서 촬영',
   kang: '책임 전가 협박에 몸싸움 후 현장 위장',
   moon: '선미 제한구역 촬영과 협찬 관련 발언 은폐',
-  jung: '기사에게 개방 시각을 알려주고 승객들과 대화',
+  jung: '화물기사에게 개방 시각 안내 후 승객들과 대화',
   lee: '휴게실에서 졸다 순찰 누락'
 };
 export const reportSlots: Record<string, Option[]> = Object.fromEntries(Object.entries(options).map(([key, list]) => [key, list.slice().sort((a, b) => a.id < b.id ? -1 : 1)]));
@@ -171,16 +171,16 @@ export const conductKey: Record<string, string> = {
 };
 reportSlots.conduct = Object.entries(conductKey).map(([character, id]) => ({ id, label: conduct[character]! }));
 const prompts: Record<string, { label: string; description: string }> = {
-  victim: { label: '피해자', description: '숨진 사람을 지목하세요.' },
-  time: { label: '사망 시간대', description: '서로 다른 목격으로 좁힌 시간을 선택하세요.' },
+  victim: { label: '피해자', description: '숨진 사람을 고르세요.' },
+  time: { label: '사망 시간대', description: '서로 다른 목격으로 좁혀진 시간대를 고르세요.' },
   place: { label: '사망 장소', description: '치명상을 입은 장소를 고르세요.' },
-  cause: { label: '직접 사인', description: '어떻게 치명상을 입었는지 고르세요.' },
-  culprit: { label: '피의자', description: '직접 사건을 일으킨 사람을 지목하세요.' },
-  removed: { label: '사라진 물건', description: '범행 뒤 현장에서 없어진 소지품을 고르세요.' },
-  staging: { label: '현장 위장', description: '무슨 일처럼 보이게 꾸몄는지 고르세요.' },
-  motive: { label: '동기', description: '몸싸움으로 이어진 사정을 선택하세요.' },
-  evidence1: { label: '근거 자료 하나', description: '수첩에서 첫 자료를 첨부하세요.' },
-  evidence2: { label: '근거 자료 둘', description: '첫 자료를 뒷받침하는 다른 자료를 첨부하세요.' }
+  cause: { label: '직접 사인', description: '치명상을 입은 경위를 고르세요.' },
+  culprit: { label: '피의자', description: '사건을 일으킨 사람을 고르세요.' },
+  removed: { label: '사라진 물건', description: '사건 뒤 현장에서 없어진 소지품을 고르세요.' },
+  staging: { label: '현장 위장', description: '현장을 무엇처럼 꾸몄는지 고르세요.' },
+  motive: { label: '동기', description: '몸싸움으로 이어진 사정을 고르세요.' },
+  evidence1: { label: '근거 자료 1', description: '수첩에서 첫 번째 근거 자료를 고르세요.' },
+  evidence2: { label: '근거 자료 2', description: '첫 자료를 뒷받침하는 다른 자료를 고르세요.' }
 };
 export const reportFields: ReportField[] = [
   ...Object.entries(prompts).map(([id, prompt]) => ({ id, ...prompt, target: id.startsWith('evidence') ? 'evidence' as const : 'answer' as const, options: reportSlots[id] ?? [] })),
