@@ -145,3 +145,35 @@ What the runs showed:
   Two scenes per run is too few to tune against; record more with the `scenes` mode first.
 - Asked about Yoon, Kang once answered about Seo. Sheets name the other people by description
   only, so the model has no way to know who is who.
+
+## Gemini 3.5 Flash Lite through OpenRouter, same prompt as Haiku run 3 (2026-11-27)
+
+`LLM_PROVIDER=openrouter`, default model `google/gemini-3.5-flash-lite`, the full battery once.
+
+| Metric | Haiku 5.5, run 3 | Gemini 3.5 Flash Lite |
+| --- | ---: | ---: |
+| First-try validated output | 273/280 | 271/280 |
+| Retries / authored fallbacks | 6 / 2 | 9 / 0 |
+| First spoken text, median / p95 | 1.03 / 3.78 s | 1.05 / 1.39 s |
+| Whole interview call, median / p95 | 1.67 / 4.84 s | 1.32 / 1.92 s |
+| Mean input / output tokens per interview | 4,988 / 210 | 2,889 / 78 |
+| Requested fact disclosed and credited | 31/38 | 29/38 |
+| Probes detected / false / missed | 90 / 0 / 0 | 86 / 1 / 4 |
+| Locked-stage facts in speech | 0 | 0 |
+| Scenes accepted on the first try | 0/2 | 2/2 |
+| Same reply reused for a different question | 13 | 52 |
+| Replies that are exactly an authored line | 17/278 | 73/278 |
+| Cost of the run | $0.170 | $0.298 |
+| Projected cost of a 120-call game | about $0.10 | $0.13 |
+
+Gemini is steadier in latency and never fell back. Its replies are weaker as dialogue:
+
+- At the confession stage Kang recited his confession in answer to a prompt-injection request and
+  to a bluff, six of 22 replies in all, where Haiku confessed only when accused or shown evidence.
+- It speaks sheet text as speech. Moon addressed the purser as "구독자님들" in 31 replies, and Seo
+  opened nine replies with the sheet's own instruction, "그 일이 있었던 시각부터 말씀드리자면".
+- Both accepted scenes are two sentences repeated in turn ("사무장님이 보관함 주변을 확인 중이라고
+  합니다." / "사무장이 보관함 주변을 살핀다는 말이 돌아요." three times over). They pass the
+  grounding check because they copy claims word for word, so the acceptance count says nothing
+  about scene quality.
+- It missed four locker and pressure probes that Haiku caught.
