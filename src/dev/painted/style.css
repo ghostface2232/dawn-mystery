@@ -1,0 +1,23 @@
+* { box-sizing: border-box }
+body { margin:0; overflow:hidden; background:#151516; color:#eee; font:14px system-ui,sans-serif }
+canvas { width:100vw; height:100dvh; display:block; touch-action:none; cursor:grab }
+canvas:active { cursor:grabbing }
+header,nav,output,#hotspot,#dialogue { position:fixed }
+header { left:3vw; top:4vh; font:600 18px Georgia,serif; letter-spacing:.09em; text-shadow:0 2px 5px black }
+header span { display:block; margin-top:5px; font:12px system-ui; letter-spacing:.12em; opacity:.74 }
+nav { inset:auto 0 0; display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:38px 3vw 18px; background:linear-gradient(transparent,#08080bee) }
+button { border:0; border-bottom:1px solid transparent; padding:6px 10px; font:inherit; color:#bbb; background:transparent; cursor:pointer }
+button[aria-pressed=true],button:hover { color:white; border-bottom-color:#eee }
+small { margin-left:auto; color:#ddd; font-size:12px; text-shadow:0 1px 4px black }
+output { bottom:14%; left:3%; padding:10px 15px; background:#151515df; border-left:1px solid #bcbcbc }
+#hotspot { transform:translate(-50%,-100%); padding:6px 12px; pointer-events:none; background:#131316de; border-bottom:1px solid #888; font-size:13px }
+#dialogue { pointer-events:none; inset:0; background:radial-gradient(ellipse at 50% 41%,transparent 29%,#09090c52 70%,#070708dd),linear-gradient(0deg,#09090b 3%,#0a0a0bd9 16%,transparent 41%) }
+#dialogue section { position:absolute; bottom:12%; left:9%; right:9%; font-family:Georgia,'Malgun Gothic',serif }
+#dialogue h2 { display:flex; align-items:center; gap:16px; font-size:19px; font-weight:500; letter-spacing:.12em; margin:12px 0 }
+#dialogue h2::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,#b2b1acaa,transparent) }
+#dialogue p { font-size:clamp(18px,2.2vw,30px); margin:8px 0 }
+#dialogue span { display:inline-block; margin-right:6px; padding:4px 8px; border:1px solid #777; color:#ccc; font:11px system-ui; letter-spacing:.1em }
+body.interview::before { content:''; position:fixed; inset:0; z-index:1; pointer-events:none; backdrop-filter:blur(3px); mask-image:linear-gradient(100deg,#0008,transparent 28%,transparent 77%,#0008) }
+nav,#dialogue,header,#hotspot,output {z-index:2}
+[hidden], output:empty,.clean nav,.clean header,.clean output,.clean #dialogue,.clean #hotspot { display:none!important }
+@media(max-width:720px) { small{width:100%;margin:4px 0} nav{padding:25px 1vw 8px;gap:0} button{font-size:12px} }

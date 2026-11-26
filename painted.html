@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>새벽호 · 301호</title>
+  <link rel="stylesheet" href="/src/dev/painted/style.css">
+</head>
+<body>
+  <canvas></canvas>
+  <header>01:24 <span>새벽호　/　3층 객실 복도</span></header>
+  <div id="hotspot" hidden></div>
+  <output aria-live="polite"></output>
+  <div id="dialogue" hidden><section><span>3층 복도</span><span>01:24</span><h2>서유진</h2><p aria-live="polite"></p></section></div>
+  <nav aria-label="장면 선택">
+    <button data-mode="paint">삽화</button><button data-mode="ink">실시간 3D</button>
+    <button data-mode="gap">문틈</button><button data-mode="actor">복도 인물</button>
+    <button data-mode="portrait">서유진 면담</button><button data-mode="mood" hidden>다시 묻기</button>
+    <small>클릭 조사　·　드래그 시선　·　A / D 좌우　·　W 앞으로</small>
+  </nav>
+  <script type="module" src="/src/dev/painted/main.ts"></script>
+</body>
+</html>
