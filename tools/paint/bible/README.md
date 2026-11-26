@@ -6,15 +6,21 @@ Use the five numbered frames in `references/` as the master. At thumbnail size t
 
 Paint in four neutral sRGB families. Use approximately #181818 for joined shadow masses, #535353 for unlit local color, #a4a4a4 for planes turned into light and #e5e5e5 for paper, lit edges and lamps. These are anchors. Allow a slight value roll inside a large plane and antialias the edge. Reserve pure white for a lamp core or a glint. Put the strongest contrast at the investigative distance, as on the reader in frame 01. Let distant shore lights recede.
 
-| Surface | Plane construction |
-| --- | --- |
-| Bulkheads and fittings | Carry one main value continuously across each panel. Turn a narrow second plane around its edge and seat the fixture on a contact shadow. Break value at real reveals, corners or cast-shadow boundaries. |
-| Floors | Establish perspective from the door sill and furniture feet. Let a single practical light describe a broad trapezoidal pool. In rain, break its reflection into short horizontal islands interrupted by footsteps, spray and standing water. |
-| Cloth | Start at shoulders, elbows, belt or knees. A long fold has a light ridge, a broad turning face and a narrow dark return. Keep a coat hem substantial and let its shadow bridge adjacent folds. |
-| Faces | Establish the skull, brow shelf, wedge of nose, cheekbone, jaw and underside of the chin. Turn the far cheek into shadow. Describe age through eyelids, cheek volume, lips and posture. Group hair into masses. |
-| Hands | Block palm, thenar mound and knuckle arc first. Show the thumb opposing the grip. Group fingers that are in contact and separate the free fingertips with a short occlusion line. Keep skin grey. |
+## Drawing the light
 
-At 1600 px wide, allow roughly 2–4 px for a near silhouette in contact shadow, 1–2 px at a lapel, hinge or crease, and subpixel edges in the distance. Lose the contour where dark shapes meet. Value alone should turn most facets. Avoid black polygon meshes, uniform comic outlines, crosshatching, repeated triangular noise and cosmetic portrait highlights. Fine monochrome tooth should be visible at native size and disappear at quarter scale. Keep paper grain quiet enough for evidence type.
+Before adding seams or features, sketch the entire frame in four flat values. Choose one long cast shadow that passes across two objects. In 01 the slant across the wall gives the reader and door handle a place to stand out. In 02 the seated coats join into a dark mass around a tiny lit phone. In 04 the stair light cuts a large wedge out of the surrounding night. At quarter size those decisions should still be visible.
+
+| Surface | Where to divide the drawing |
+| --- | --- |
+| Walls and furniture | Let a wall stay one unbroken value until a real shaft of light reaches it. Carry the same shadow across a door reveal or the arm of a sofa. Use a short contact line to distinguish overlapping parts. |
+| Floors | Place a single long wedge from the practical light. On wet decking, interrupt its reflection with a handful of horizontal strokes. Spend the finest strokes on the wake, rain near a lamp, and evidence. |
+| Clothing and bedding | Describe gravity with the hem and the outside contour. Choose two or three folds that show how weight pulls from a shoulder, belt or mattress edge. Join the shaded sleeve and torso wherever they meet. |
+| Faces and hair | Draw the likeness in silhouette, brow, gaze and mouth. Paint a connected side shadow and leave most of the lit cheek quiet. A cap brim can shade both eyes with one stroke. Gather the hair into one dark mass and break its edge only where a lock turns. |
+| Hands | Draw the gesture of the wrist and the opposition of thumb and fingers. Join touching fingers in shadow. Reserve a short crease for the knuckle carrying the grip. |
+
+At 1600 px wide use roughly 2–4 px at a near overlap, 1–2 px for a lapel or lid, and a disappearing line in the distance. Let an edge fade where values meet. Use a soft step within a broad field only when it helps the eye follow light. Fine neutral paper tooth disappears at quarter scale.
+
+Reject evenly tessellated patches across cheeks, hair, fabric or cushions, repeated triangular highlights, mannequin posture, toy proportions, hard glossy materials and outlines around every change of tone. Reject a flat vector treatment with uniform outlines and identical fill shapes. Leave room in the drawing for large quiet areas. Detail belongs where someone looks, touches or discovers evidence.
 
 ## Lens, light and color
 
@@ -36,18 +42,17 @@ Use upright industrial sans-serif numerals, centered consistently on the physica
 
 ## Reproduction
 
-Use built-in Codex image generation at maximum native resolution. Each key in `prompts.json` is one separate image. The exact location scaffold is `shared + "\n\n" + subjects[key]` for lounge, landing, dorm, stern and cabin. Use the same concatenation with cast or workers for people and with the individual object key for plates. Append `"\n\n" + suffixes[key]` when present. The transparent list supplies the tool's transparent_background flag. The lettering specified in a subject overrides the shared default.
+Use built-in Codex image generation at maximum native resolution. Each subject key in `prompts.json` produces one image. For locations and character sheets join `shared` and `subjects[key]` with two newlines. For the approved interface originals use their recorded `interfaceOriginalShared` paragraph in the same slot. Append two newlines and the matching suffix when present. The transparent list supplies the transparent_background flag. The subject specifies any permitted lettering.
 
-Pass the five reference paths in listed order. For the lounge, substitute the supplied `lounge-guide.png` in slot 2. Its upper half contains the complete original frame 02, its lower half the accepted raw cast sheet scaled to fit. This retains all five frames and the identity sheet within the tool's five-file limit. Keep the composition and identity guides distinct in the prompt. Inspect the actual returned dimensions and retain native pixels.
+Pass the five reference paths in listed order unless the manifest gives an ordered list of replacement inputs. For the lounge, begin with the earlier accepted blocking in `lounge-start.png`. The guide accompanying it contains reference 02 and the revised cast drawing, and the five-frame guide supplies the entire reference set. Retain the original position of the observer and use Seo's drawing to fix her contour, hair part and clothing in the new scene.
 
 Save results as KEY.png in a source directory. From the repository root run the following with Pillow, NumPy and Arial installed.
 
 ```powershell
-python tools/paint/bible/finish.py --source SOURCE --board
+python tools/paint/bible/finish.py --source SOURCE --illustrations-only --board
 python tools/paint/bible/finish.py
 ```
 
 For file-turn, pass the native file-guide.png as input 1 and the five numbered references together in five-frame-guide.png as input 2. The clip file and turn share a 1560 × 855 crop. On the resting file the sheet spans 78% of the frame at its lower edge and 81% of its height. The right-hand desk margin is available for tabs. The two-prong fastener remains in the top margin. The report clipboard uses the same grey board, paper and metal under office light.
 
-The first command neutralizes incidental chroma, preserves native alpha, tests the saved PNGs and lays out the original references beside finished counterparts. The second only tests. The board retains the originals' pixels subject to proportional display resizing. Use the native files for corner coordinates and lettering review. Re-measure the quads after a regeneration, even when dimensions are identical. The visual match matters more than an exact stochastic replay.
-
+The first command finishes only the seven location and character drawings, tests every saved artwork PNG and rebuilds the comparison board. The worker ink mask follows the two jacket backs in this drawing. Measure the band bounds again for a new composition. The second only tests. The board retains the originals' pixels subject to proportional display resizing. Use the native files for corner coordinates and lettering review. Re-measure the quads after a regeneration, even when dimensions are identical. The visual match matters more than an exact stochastic replay.
