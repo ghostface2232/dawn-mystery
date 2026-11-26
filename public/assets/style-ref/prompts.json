@@ -1,0 +1,175 @@
+{
+  "generator": "image_gen.imagegen",
+  "images": [
+    {
+      "file": "01-cabin-301.png",
+      "selectedAttempt": 1,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. From just inside the open door of cabin 301: the plaque on the door reads “301”, the bed, a bedside table with a lamp, a window onto the night sea, and an empty unlabelled soju bottle lying on the carpet beside a small bloodstain. The only visible text is 301.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "02-lounge.png",
+      "selectedAttempt": 1,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. In the passenger lounge tall windows overlook the sea, and a bar stands in the background. In the foreground two women sit close together on a sofa: the same 34-year-old secretary holding the lit phone in reference image 2, with her hair tied back and wearing her trench coat, and a woman of 45 wearing a long coat, leaning in to whisper. No text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "03-life-jacket-lockers.png",
+      "selectedAttempt": 1,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. Looking down from above the stair rail onto a passenger-deck stair landing. A bank of exactly sixteen closed life-jacket lockers stands partly behind a pillar, which overlaps its outer frame but leaves every door label visible. Four rows of four doors. Each door bears one label. From left to right, top row: A-1, A-2, A-3, A-4. Second row: B-1, B-2, B-3, B-4. Third row: C-1, C-2, C-3, C-4. Bottom row: D-1, D-2, D-3, D-4. Life jacket pictogram above the bank. No other text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "04-sleeping-room.png",
+      "selectedAttempt": 2,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. A shared sleeping room on the ferry, with rows of bunks and a wall of personal lockers. A locker near the viewer is numbered exactly “204”; the other lockers have blank plates. No other text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        },
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry at night in bad weather. A shared sleeping room with rows of double bunks with bedding, a rainy sea window, and a wall of eight identical closed personal lockers. The bunks occupy the foreground and left side; the locker bank is along the far wall to the right of the aisle, facing the viewer squarely, all eight doors equally visible. Arrange the lockers in two rows of four: the upper doors read “201”, “202”, “203”, “204” from left to right; the lower doors read “205”, “206”, “207”, “208” from left to right. One identical little rectangular number plate in the same position on each door, same size, material, lettering, and illumination on all eight. No other text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "05-stern.png",
+      "selectedAttempt": 1,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. The open stern deck in driving rain, an empty wet steel stair coming down to it, the foamy wake stretching away behind the moving ferry into the night. No people or text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "06-secretary-bosun.png",
+      "selectedAttempt": 1,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. A character sheet in two rows. Each row shows the same person five times, from left to right: standing full length from the front, standing full length from behind, then three head-and-shoulders portraits, composed, guarded, shaken. Top row: the same Korean secretary who holds the lit phone in reference image 2, age 34, hair tied back, trench coat and phone in hand. Bottom row: Korean retired bosun aged 67, old mariner’s cap, paper cup of coffee. Plain background, no text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    },
+    {
+      "file": "07-driver-deckhand.png",
+      "selectedAttempt": 2,
+      "attempts": [
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. A character sheet in two rows on a plain background. Top row: one Korean freight driver aged 41, full length from the front in plain clothes, then full length from the back wearing his dark padded work jacket with exactly two reflective bands crossing in a clear X across his back, then three head-and-shoulders views of him composed, guarded, shaken. Bottom row: one Korean deckhand aged 31 in crew cap and work uniform, full length from the front, full length from behind with exactly one horizontal reflective band across his back, then three head-and-shoulders views composed, guarded, shaken. Both backs face the viewer squarely. No text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        },
+        {
+          "prompt": "Draw a new landscape image at the highest available resolution in the same art style as the five supplied reference images. Present-day Korean overnight car ferry, at night in bad weather. A character sheet in two rows on a plain dark backdrop. Top row: one Korean freight driver aged 41, full length from the front in plain clothes, then full length from the back wearing his dark padded work jacket with exactly two reflective bands crossing in a clear X across his back, then three head-and-shoulders views of him composed, guarded, shaken. Bottom row: one Korean deckhand aged 31 in crew cap and work uniform, full length from the front, full length from behind with exactly one horizontal reflective band across his back, then three head-and-shoulders views composed, guarded, shaken. Both backs face the viewer squarely. No text.",
+          "referenced_image_paths": [
+            "references/01-cabin-301.png",
+            "references/02-lounge-eavesdrop.png",
+            "references/03-office-cctv.png",
+            "references/04-stern-4k.png",
+            "references/05-vehicle-deck.png"
+          ],
+          "transparent_background": false
+        }
+      ]
+    }
+  ],
+  "comparisonBoard": {
+    "file": "comparison-board.png",
+    "rows": [
+      [
+        "references/01-cabin-301.png",
+        "01-cabin-301.png"
+      ],
+      [
+        "references/02-lounge-eavesdrop.png",
+        "02-lounge.png"
+      ],
+      [
+        "references/03-office-cctv.png",
+        "03-life-jacket-lockers.png"
+      ],
+      [
+        "references/04-stern-4k.png",
+        "05-stern.png"
+      ],
+      [
+        "references/05-vehicle-deck.png",
+        "07-driver-deckhand.png"
+      ],
+      [
+        "references/01-cabin-301.png",
+        "04-sleeping-room.png"
+      ]
+    ]
+  }
+}
