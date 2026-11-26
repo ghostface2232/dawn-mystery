@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saebyeokho • Sound desk</title></head>
+<body><main><header><div><small>새벽호 / AUDIO</small><h1>Night watch</h1></div><output id="status" role="status">Desk offline</output></header>
+<nav><button id="power">Power up</button><button id="walk" disabled>Walk through the night · 2:00</button><button id="stop" disabled>Stop desk</button></nav>
+<fieldset disabled id="desk"><section><h2>Listening station</h2><div class="controls"><label>Compartment<select id="zone"></select></label><label>Listening position<select id="spot"></select></label></div><div id="scene" class="controls"></div></section>
+<section><h2>Mix</h2><div class="controls" id="mix"></div></section>
+<section><h2>Speakers</h2><div id="voices"></div></section>
+<section><h2>Foley &amp; devices</h2><div id="effects"></div></section>
+<section><h2>Score cues</h2><div id="scores"></div></section></fieldset></main>
+<script type="module" src="/src/dev/audio/main.ts"></script></body></html>

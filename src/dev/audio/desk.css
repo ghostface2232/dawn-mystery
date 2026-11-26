@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: "Barlow", system-ui, sans-serif; background: #101817; color: #e1dfcf; }
+body { margin: 0; background: linear-gradient(160deg, #26302d, #101817 52%); min-height: 100vh; }
+main { margin: auto; max-width: 1060px; padding: clamp(20px, 5vw, 66px); }
+header, nav, .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+header { justify-content: space-between; border-bottom: 1px solid #59635a; padding-bottom: 17px; }
+small, h2, output, label { font: 12px/1.5 "IBM Plex Mono", Consolas, monospace; letter-spacing: .06em; }
+small, output { color: #d6b481; }
+h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(38px, 6vw, 64px); margin: 4px 0; }
+nav { margin: 20px 0 32px; }
+button, select { font: inherit; border: 1px solid #627168; background: #29332e; color: #f1efdf; border-radius: 3px; padding: 8px 12px; }
+button { cursor: pointer; margin: 3px; }
+button:hover:enabled,button:focus-visible { background: #3a483e; }
+button:disabled { opacity: .55; cursor: default; }
+#power { background: #c6b28a; color: #17211c; }
+fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+section { border-top: 1px solid #48574e; padding: 15px 0 21px; }
+h2 { color: #c4b291; text-transform: uppercase; margin: 0 0 11px; }
+.controls { align-items: end; }
+label { display: grid; gap: 4px; min-width: 120px; flex: 1; }
+input { width: 100%; accent-color: #d7c59c; }
+#scene { margin-top: 12px; }
