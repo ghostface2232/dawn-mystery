@@ -129,6 +129,10 @@ export function Overlay({
     },
     [],
   );
+  useEffect(() => {
+    sub.value = '';
+    clearTimeout(subTimer.current);
+  }, [s.purser.zone, s.purser.spot, page]);
   useLayoutEffect(() => {
     host.screenChanged(page);
     const last = document.activeElement as HTMLElement | null;
@@ -261,7 +265,7 @@ export function Overlay({
         data-ending={end} data-zone={s.purser.zone} data-screen={page}
         onPointerMove={e => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.currentTarget.style.setProperty('--drift', ((e.clientX / innerWidth - .5) * 7) + 'px'); }}
         class={'overlay ' + (hud ? 'explore' : 'modal')}
-        style={{ '--location': 'url(/assets/ui/' + locationPlate(s.purser.zone) + '.webp)', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
+        style={{ '--location': 'url(' + (host.scenePlate?.() ?? '/assets/ui/' + locationPlate(s.purser.zone) + '.webp') + ')', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
       >
         {!title && (
           <div class="clock">

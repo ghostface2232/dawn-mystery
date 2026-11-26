@@ -35,14 +35,17 @@ export function Viewfinder() {
       ].map((x) => [x.id, x]),
     ).values(),
   ];
+  const focus = host.focus.value;
+  const aimed = focus?.kind === 'object' && choices.some(choice => choice.id === focus.id) ? focus.id : '';
   const original = screen.value === 'footage',
     id = original
       ? 'original'
-      : selected.value || s.exhibits.at(-1)?.id || choices.at(-1)?.id || '';
+      : selected.value || aimed || s.exhibits.at(-1)?.id || choices.at(-1)?.id || '';
   return (
     <>
       <div class="finder" ref={finder}>{prints.value > 0 && <i class="shutter" key={prints.value}/>}
         <Frame
+          target={id}
           channel={original ? 'original' : 'device'}
           time={original ? seconds.value / 60 : s.now}
         />
@@ -67,15 +70,15 @@ export function Viewfinder() {
           <Select label={u.target} items={choices} value={id} set={(v) => (selected.value = v)} />
         )}
         <button class="shutter-button" aria-label={u.photo}
-          disabled={!id}
+          disabled={!id || (host.framedTarget && host.framedTarget.value !== id)}
           onClick={async () => {
+            const frame = finder.current?.querySelector('canvas');
             const count = s.notebook.entries.length;
             await run({ type: 'photo', id });
             if (host.snapshot.value.notebook.entries.length > count) {
               prints.value++;
               notice.value = u.captured;
               const entry = host.snapshot.value.notebook.entries.at(-1);
-              const frame = finder.current?.querySelector('canvas');
               if (entry && frame) {
                 const print = document.createElement('canvas');
                 print.width = 240;

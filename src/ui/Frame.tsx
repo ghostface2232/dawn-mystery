@@ -7,16 +7,18 @@ export function Frame({
   channel,
   time,
   footage,
+  target,
 }: {
   channel: Camera | 'original' | 'device';
   time: number;
   footage?: FootageEvent;
+  target?: string;
 }) {
   const { host } = useUi(),
     ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (ref.current) return host.mountFrame(ref.current, channel, time, footage);
-  }, [host, channel, time, footage]);
+    if (ref.current) return host.mountFrame(ref.current, channel, time, footage, target);
+  }, [host, channel, time, footage, target]);
   return (
     <div
       ref={ref}

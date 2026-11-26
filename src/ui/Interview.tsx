@@ -10,6 +10,7 @@ import { Select, useUi } from './context';
 export function Interview() {
   const { host, run, open, busy } = useUi(),
     s = host.snapshot.value,
+    received = useSignal(''),
     q = useSignal(''),
     item = useSignal(''),
     held = useSignal(''),
@@ -17,7 +18,10 @@ export function Interview() {
   useEffect(
     () =>
       host.subscribe((e) => {
-        if (e.type === 'speech') speech.value = e;
+        if (e.type === 'speech') {
+          if (host.streaming?.value) received.value = e.id;
+          speech.value = e;
+        }
       }),
     [host],
   );
@@ -30,11 +34,11 @@ export function Interview() {
         {u.paused} · {u.clip}
       </p>
       <div class="transcript">
-        {latest ? (
+        {host.streaming?.value ? <p class="line">{host.streaming.value}</p> : latest ? (
             <Line
               key={latest.id}
               row={latest}
-              newReply={speech.value?.id === latest.id}
+              newReply={speech.value?.id === latest.id && received.value !== latest.id}
               pose={speech.value?.id === latest.id ? speech.value.pose : undefined}
             />
         ) : (

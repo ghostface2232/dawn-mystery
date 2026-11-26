@@ -1,0 +1,56 @@
+body { background: #101111; }
+.scene, .scene-plate, .projection, .scene-shade { position: absolute; inset: 0; }
+.scene { pointer-events: auto; isolation: isolate; overflow: hidden; animation: arrive .48s ease-out; }
+.scene-plate { inset: -2%; background-size: cover; translate: var(--look, 0) 0; transition: translate .24s ease-out; animation: ship-roll 10s ease-in-out infinite alternate; }
+.projection canvas { width: 100%; height: 100%; }
+.scene-shade { pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 40%, #0708086a), linear-gradient(0deg,#0809098c,transparent 18%); }
+@keyframes arrive { from { opacity: .35; transform: scale(1.035); } }
+@keyframes ship-roll { to { transform: translate(2px,-2px) rotate(.15deg); } }
+.overlay .figure { padding: 0; position: absolute; aspect-ratio: .72; transform: translate(-50%,-100%); background: transparent; }
+.overlay .figure:hover { background: transparent; }
+.figure img,.figure .portrait { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(var(--facing)); object-fit: contain; }
+.figure .portrait { mask-image: linear-gradient(#000 80%,transparent); }
+.figure span,.overlay .mark { color: #faf9ee; background: #131413b8; text-shadow: 0 1px 3px #000; font: 1em Batang,serif; }
+.figure span { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); padding: .3em .75em; white-space: nowrap; }
+.overlay .mark { position: absolute; transform: translate(-50%,-50%); padding: .45em .7em; white-space: nowrap; }
+.mark i { display: inline-block; width: 6px; height: 6px; border: 1px solid currentColor; transform: rotate(45deg); vertical-align: middle; }
+.overlay .waypoint { background: #13141381; font-size: .88em; }
+.overlay.explore nav,.overlay.explore .location,.overlay.explore .carried { opacity: 1; }
+.overlay.explore .location { top: 8.4vh; bottom: auto; text-shadow: 0 1px 5px black; }
+.travel { position: absolute; bottom: 3vh; left: 3vw; display: flex; gap: .5rem; align-items: end; color: #e9e8df; }
+.travel button,.travel summary { background: #151615db; font-family: Batang,serif; }
+.travel details { position: relative; pointer-events: auto; }
+.travel summary { padding: .52em .86em; cursor: pointer; }
+.travel details div { position: absolute; bottom: 100%; display: grid; width: max-content; min-width: 100%; max-height: 68vh; overflow: auto; }
+.travel details button { text-align: left; }
+.overlay .quad .feed canvas { filter: none; image-rendering: pixelated; }
+.overlay .panel:is(.person,.interview)::before { background: var(--location) center/cover; filter: brightness(.64); }
+@media (prefers-reduced-motion: reduce) { .scene,.scene-plate { animation: none; translate: none; } }
+
+.near-layer {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  translate: calc(var(--look, 0px) * 1.55) 0;
+  transition: translate .24s ease-out;
+  mask-image: linear-gradient(0deg,#000 0%,transparent 28%,transparent 88%,#0005);
+  animation: ship-roll 10s ease-in-out infinite alternate;
+}
+.scene[data-roll=false] :is(.near-layer,.scene-plate) { animation: none; }
+.travel details.scene-exit { position: fixed; transform: translate(-50%, -50%); }
+.scene-exit summary { list-style: none; color: #f3f1e9; background: #111b; }
+.travel .scene-exit div { top: 100%; bottom: auto; max-height: 39vh; z-index: 3; }
+.scene-exit[open] { z-index: 3; }
+.overlay .figure img { filter: drop-shadow(2px 4px 3px #0c0b0b66); }
+@media (prefers-reduced-motion: reduce) { .near-layer { animation: none; translate: none; } }
+
+.overlay .footage .finder b {
+  left: 3vw;
+  right: auto;
+  top: 3vh;
+  color: #f3f3ed;
+  background: #0c0c0da6;
+  padding: .25em .55em;
+  font: 600 clamp(1rem,1.3vw,1.55rem) Galmuri, monospace;
+  font-variant-numeric: tabular-nums;
+}

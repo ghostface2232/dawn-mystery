@@ -60,6 +60,11 @@ export interface UiHost extends Pick<
 > {
   snapshot: ReadonlySignal<Snapshot>;
   focus: Signal<Focus>;
+  streaming?: ReadonlySignal<string>;
+  /** Exhibit currently resolved at the viewfinder crosshair. */
+  framedTarget?: ReadonlySignal<string | null>;
+  longDistanceTravel?: boolean;
+  scenePlate?(): string;
   preferences: Signal<Preferences>;
   notes: Signal<Notes>;
   subscribe(
@@ -74,6 +79,7 @@ export interface UiHost extends Pick<
     camera: Camera | 'original' | 'device',
     time: number,
     footage?: FootageEvent,
+    target?: string,
   ): () => void;
   save(): Promise<void>;
   load(): Promise<boolean>;
