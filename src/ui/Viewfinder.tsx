@@ -5,10 +5,10 @@ import { Select, useUi } from './context';
 import { clock } from './host';
 import { Frame } from './Frame';
 
-export function Viewfinder() {
+export function Viewfinder({ initialTarget }: { initialTarget?: string }) {
   const { host, screen, open, run, notice } = useUi(),
     s = host.snapshot.value,
-    selected = useSignal(''),
+    selected = useSignal(initialTarget ?? ''),
     prints = useSignal(0),
     finder = useRef<HTMLDivElement>(null),
     seconds = useSignal(36 * 60),
@@ -96,7 +96,7 @@ export function Viewfinder() {
           {u.photo}
         </button>
         {!original && choices.some((x) => x.id === 'original') && (
-          <button onClick={() => open('footage')}>{u.footage}</button>
+          <button onClick={event => open('footage', event.currentTarget)}>{u.footage}</button>
         )}
       </div>
       {prints.value > 0 && <div class="developing" key={prints.value}><img alt={u.captured} src={host.notes.value.photos?.[s.notebook.entries.at(-1)?.id ?? '']}/></div>}

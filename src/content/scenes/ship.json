@@ -37,6 +37,16 @@
       "facing": -1
     }
   ],
+  "plan": {
+    "301": [38, 31], "302": [43, 31], "303": [48, 31], "304": [53, 31],
+    "corridor": [57, 33], "lounge": [22, 31], "port": [63, 28], "starboard": [68, 34],
+    "stern": [11, 30], "stairs": [74, 33],
+    "landing": [32, 45], "store": [37, 45], "karaoke": [27, 46], "dorm": [48, 47],
+    "passage-port": [63, 42], "passage-starboard": [74, 47],
+    "crew-cabins": [48, 56], "crew-lounge": [18, 56], "crew-hall": [60, 57],
+    "back-stair": [31, 55], "office": [77, 56], "server": [70, 56],
+    "vehicle": [53, 67]
+  },
   "zones": {
     "301": {
       "plate": "/assets/scenes/suite.webp",
@@ -100,8 +110,8 @@
         }
       },
       "exitAt": [
-        51,
-        38
+        16,
+        62
       ]
     },
     "302": {
@@ -199,8 +209,8 @@
         },
         "301-gap": {
           "at": [
-            81,
-            45
+            53,
+            36
           ],
           "concealedFrom": [],
           "plate": "/assets/painted/gap.png",
@@ -218,15 +228,15 @@
         },
         "reader": {
           "at": [
-            64,
-            62
+            29,
+            54
           ],
           "concealedFrom": [],
           "zoom": 1.18,
           "objects": {
             "reader": [
-              64,
-              62
+              29,
+              54
             ]
           }
         }
@@ -469,7 +479,8 @@
               28,
               51
             ],
-            "zoom": 1.02
+            "zoom": 2.15,
+            "origin": [0, 60]
           }
         },
         "pillar": {
@@ -489,7 +500,8 @@
               28,
               51
             ],
-            "zoom": 1.02
+            "zoom": 2.15,
+            "origin": [0, 60]
           }
         },
         "A-1": {
@@ -1031,7 +1043,7 @@
       },
       "exitAt": [
         42,
-        40
+        52
       ]
     },
     "back-stair": {
@@ -1139,7 +1151,7 @@
           "concealedFrom": [],
           "zoom": 1.18,
           "objects": {
-            "cutPadlock": [68, 64],
+            "cutPadlock": [68, 68],
             "box": [
               63,
               60

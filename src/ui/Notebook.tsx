@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { u, kinds, tags, names } from '../content/ui';
+import { gameText } from '../content/ui/game';
 import type { CharacterId, Entry, LinkTag } from '../contracts/sim';
 import { clock, pairKey, notebookEntries } from './host';
 import { Select, useUi } from './context';
@@ -74,7 +75,9 @@ export function Notebook() {
         </button>
       ))}
       <button disabled={host.snapshot.value.purser.zone !== 'office' || !!host.snapshot.value.interview}
-        onClick={() => open('report')}>{u.report}</button>
+        onClick={event => open('report', event.currentTarget)}>
+        {u.report}<small class="report-location">{gameText.reportAtOffice}</small>
+      </button>
     </nav>
     {leaf.value === 'map' ? (
       <DeckPlan navigate={!host.snapshot.value.interview}/>

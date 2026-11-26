@@ -2,7 +2,8 @@ import type { ComponentChildren } from 'preact';
 import { useSignal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { u, names } from '../content/ui';
-import type { Command, CharacterId, Event } from '../contracts/sim';
+import { gameText } from '../content/ui/game';
+import type { Command, CharacterId, Event, InspectionEvent } from '../contracts/sim';
 import type { Screen, UiHost } from './host';
 import { clock } from './host';
 import { Context, useUi } from './context';
@@ -23,6 +24,13 @@ import './overlay.css';
 import './objects.css';
 
 const headings = { ...u, hud: u.case, map: u.plan };
+const controls = 'button,input,textarea,select,summary';
+
+function controlKey(element: HTMLElement) {
+  const { object, person, spot, station } = element.dataset;
+  return object ?? person ?? spot ?? station ?? element.getAttribute('aria-label') ?? element.textContent?.trim();
+}
+
 export function Overlay({
   host,
   worldControls,
@@ -34,9 +42,14 @@ export function Overlay({
     busy = useSignal(false),
     notice = useSignal(''),
     record = useSignal(''),
+    exhibits = useSignal<InspectionEvent[]>([]),
+    exhibitIndex = useSignal(0),
+    accusation = useSignal<string>(),
     sub = useSignal(''),
     skip = useSignal(0),
-    stack = useRef<Screen[]>([]),
+    stack = useRef<{ screen: Screen; opener?: HTMLElement }[]>([]),
+    restore = useRef<HTMLElement | undefined>(undefined),
+    overlay = useRef<HTMLDivElement>(null),
     panel = useRef<HTMLDivElement>(null),
     subTimer = useRef(0),
     deltaTimer = useRef(0);
@@ -45,14 +58,20 @@ export function Overlay({
     hud = page === 'hud',
     zone = host.ship.find((z) => z.id === s.purser.zone)!,
     focus = host.focus.value;
+  const exhibit = exhibits.value[exhibitIndex.value];
+  function activeControl() {
+    const active = document.activeElement;
+    return active instanceof HTMLElement && active.matches(controls) ? active : undefined;
+  }
   function replace(next: Screen) {
     stack.current = [];
+    restore.current = undefined;
     screen.value = next;
   }
-  function open(next: Screen) {
+  function open(next: Screen, opener = activeControl()) {
     if (next === screen.value) return;
     if (next === 'ending' || next === 'hud') return replace(next);
-    stack.current.push(screen.value);
+    stack.current.push({ screen: screen.value, opener });
     screen.value = next;
   }
   async function back() {
@@ -60,20 +79,33 @@ export function Overlay({
     if (page === 'hud') return open('pause');
     if (page === 'interview') {
       await run({ type: 'endInterview' });
-      return replace(host.snapshot.value.verdict ? 'ending' : 'hud');
+      if (host.snapshot.value.verdict) return;
     }
     if (page === 'ending' || page === 'title') return;
-    screen.value = stack.current.pop() ?? 'hud';
+    const previous = stack.current.pop();
+    restore.current = previous?.opener;
+    screen.value = previous?.screen ?? 'hud';
   }
   function flash(t: string) {
     notice.value = t;
   }
-  async function run(c: Command): Promise<Event[]> {
+  async function run(c: Command, opener = activeControl()): Promise<Event[]> {
     if (busy.value) return [{ type: 'notice', id: 'busy', text: u.busy }];
     busy.value = true;
     const before = host.snapshot.value.now;
     try {
       const result = await host.command(c);
+      if (c.type === 'report' && result.some(event => event.type === 'ending')) {
+        accusation.value = c.report.answers.culprit;
+      }
+      if (c.type === 'inspect' && !host.snapshot.value.verdict) {
+        const inspections = result.filter(event => event.type === 'inspection');
+        if (inspections.length) {
+          exhibits.value = inspections;
+          exhibitIndex.value = 0;
+          open('record', opener);
+        }
+      }
       const diff = Math.round(host.snapshot.value.now - before);
       if (diff) {
         skip.value = diff;
@@ -89,17 +121,12 @@ export function Overlay({
       busy.value = false;
     }
   }
-  async function interact() {
+  async function interact(opener?: HTMLElement) {
     const f = host.focus.value;
     if (!f) return;
-    if (f.kind === 'device') return open(f.screen);
-    if (f.kind === 'person') return open('person');
-    const es = await run({ type: 'inspect', id: f.id });
-    const e = es.find((x) => x.type === 'inspection');
-    if (e && !host.snapshot.value.verdict) {
-      record.value = e.text;
-      open('record');
-    }
+    if (f.kind === 'device') return open(f.screen, opener);
+    if (f.kind === 'person') return open('person', opener);
+    await run({ type: 'inspect', id: f.id }, opener);
   }
   useEffect(
     () =>
@@ -135,11 +162,17 @@ export function Overlay({
   }, [s.purser.zone, s.purser.spot, page]);
   useLayoutEffect(() => {
     host.screenChanged(page);
-    const last = document.activeElement as HTMLElement | null;
-    if (!hud) panel.current?.focus();
-    return () => {
-      if (last?.isConnected) last.focus();
-    };
+    const opener = restore.current;
+    restore.current = undefined;
+    // Screen markup is recreated on return, so recover the control by its identity.
+    const target = opener && (opener.isConnected ? opener :
+      Array.from(overlay.current?.querySelectorAll<HTMLElement>(controls) ?? [])
+        .find(control => control.tagName === opener.tagName && controlKey(control) === controlKey(opener)));
+    const remainingExhibit = hud && opener?.dataset.object && exhibit
+      ? Array.from(overlay.current?.querySelectorAll<HTMLElement>('[data-object]') ?? [])
+        .find(control => control.dataset.object === exhibit.id)
+      : undefined;
+    (target ?? remainingExhibit ?? panel.current)?.focus();
   }, [page, host]);
   useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
@@ -196,6 +229,7 @@ export function Overlay({
   async function load() {
     try {
       if (await host.load()) {
+        accusation.value = undefined;
         notice.value = '';
         sub.value = '';
         skip.value = 0;
@@ -217,25 +251,26 @@ export function Overlay({
     const id = setTimeout(() => (notice.value = ''), 6500);
     return () => clearTimeout(id);
   }, [notice.value]);
-  const btn = (next: Screen, label: string) => <button onClick={() => open(next)}>{label}</button>;
+  const btn = (next: Screen, label: string) => <button onClick={event => open(next, event.currentTarget)}>{label}</button>;
   const menu = (
     <div class="menu">
       {page === 'title' ? (
         <button
           class="primary"
-          onClick={() => {
+          onClick={event => {
             host.restart();
+            accusation.value = undefined;
             sub.value = '';
             notice.value = '';
             skip.value = 0;
-            open('prologue');
+            open('prologue', event.currentTarget);
           }}
         >
           {u.start}　→
         </button>
       ) : (
         <>
-          <button class="primary" onClick={() => replace('hud')}>
+          <button class="primary" onClick={back}>
             {u.resume}
           </button>
           <button
@@ -259,13 +294,18 @@ export function Overlay({
   );
   const title = page === 'title',
     end = s.verdict?.ending;
+  const accused = accusation.value ?? host.notes.value.draft.culprit;
+  const wrong = accused && Object.hasOwn(gameText.wrongAccusation, accused)
+    ? gameText.wrongAccusation[accused as keyof typeof gameText.wrongAccusation]
+    : undefined;
   return (
     <Context.Provider value={{ host, screen, busy, notice, record, open, back, run }}>
       <div
+        ref={overlay}
         data-ending={end} data-zone={s.purser.zone} data-screen={page}
         onPointerMove={e => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.currentTarget.style.setProperty('--drift', ((e.clientX / innerWidth - .5) * 7) + 'px'); }}
         class={'overlay ' + (hud ? 'explore' : 'modal')}
-        style={{ '--location': 'url(' + (host.scenePlate?.() ?? '/assets/ui/' + locationPlate(s.purser.zone) + '.webp') + ')', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
+        style={{ '--location': 'url(' + (host.scenePlate?.(page === 'record' ? exhibit?.id : undefined) ?? '/assets/ui/' + locationPlate(s.purser.zone) + '.webp') + ')', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
       >
         {!title && (
           <div class="clock">
@@ -300,7 +340,7 @@ export function Overlay({
             <div class="lower">
               {sub.value && <p class="subtitle">{sub.value}</p>}
               {focus && (
-                <button onClick={interact}>
+                <button onClick={event => void interact(event.currentTarget)}>
                   <kbd>E</kbd>　
                   {focus.kind === 'device'
                     ? focus.label
@@ -320,7 +360,7 @@ export function Overlay({
             aria-modal="true"
             aria-label={headings[page]}
             tabIndex={-1}
-            data-device={focus?.kind === 'object' ? focus.id : undefined}
+            data-device={page === 'record' ? exhibit?.id : undefined}
             class={'panel ' + page}
           >
             <header>
@@ -353,11 +393,13 @@ export function Overlay({
               {page === 'interview' && <Interview />}
               {page === 'notebook' && <Notebook />}
               {page === 'map' && <DeckPlan navigate />}
-              {(page === 'camera' || page === 'footage') && <Viewfinder />}
+              {(page === 'camera' || page === 'footage') && <Viewfinder initialTarget={stack.current.at(-1)?.screen === 'record' ? exhibit?.id : undefined} />}
               {page === 'record' && (
                 <>
-                  <blockquote>{record.value}</blockquote>
+                  <blockquote>{exhibit?.text ?? record.value}</blockquote>
                   {btn('camera', u.camera)}
+                  {exhibitIndex.value + 1 < exhibits.value.length &&
+                    <button onClick={() => exhibitIndex.value++}>{gameText.nextExhibit}</button>}
                 </>
               )}
               {page === 'cctv' && <Cctv />}
@@ -367,7 +409,7 @@ export function Overlay({
               {page === 'ending' && end && (
                 <>
                   <h2>{u.endName[end]}</h2>
-                  <blockquote>{u.endDesc[end]}</blockquote>
+                  <blockquote>{end === 'misidentification' ? wrong ?? u.endDesc[end] : u.endDesc[end]}</blockquote>
                   {btn('log', u.log)}
                   <button onClick={() => replace('title')}>{u.newGame}</button>
                 </>

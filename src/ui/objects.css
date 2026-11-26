@@ -565,9 +565,26 @@
 .deck-plan img {
   display: block;
   width: 100%;
-  height: 46%;
-  object-fit: cover;
 }
+
+.deck-drawing { position: relative; }
+.deck-drawing span, .deck-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45em;
+  min-height: 1.45em;
+  border-radius: 50%;
+  color: #f4eee1;
+  background: #292926;
+  font: 700 .75em/1 Pretendard, sans-serif;
+}
+.deck-drawing span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  outline: 1px solid #e6dfcf;
+}
+.deck-drawing .current { color: #292926; background: #e6dfcf; }
+.report-location { display: block; }
 
 .deck-strip {
   border-bottom: 1px solid #7776;
@@ -1444,11 +1461,6 @@
   font-family: Batang;
 }
 
-.panel.map .deck-plan img {
-  height: 50%;
-  object-fit: contain;
-  background: #252627;
-}
 
 .archive summary,.deck-strip button[aria-current=location] {
   font-weight: bold;

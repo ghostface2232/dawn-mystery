@@ -88,10 +88,10 @@ export function Interview() {
           <section>
             <h3>{u.interview}</h3>
             {s.history.map(row => <Line key={row.id} row={row} newReply={false}/>)}
-            <button onClick={() => open('notebook')}>{u.notebook}</button>
+            <button onClick={event => open('notebook', event.currentTarget)}>{u.notebook}</button>
           </section>
         </details>
-        <button onClick={() => open('camera')}>{u.camera}</button>
+        <button onClick={event => open('camera', event.currentTarget)}>{u.camera}</button>
       </div>
     </>
   );

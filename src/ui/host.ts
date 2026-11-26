@@ -65,7 +65,7 @@ export interface UiHost extends Pick<
   /** Exhibit currently resolved at the viewfinder crosshair. */
   framedTarget?: ReadonlySignal<string | null>;
   longDistanceTravel?: boolean;
-  scenePlate?(): string;
+  scenePlate?(exhibit?: string): string;
   preferences: Signal<Preferences>;
   notes: Signal<Notes>;
   subscribe(

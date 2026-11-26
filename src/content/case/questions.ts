@@ -8,6 +8,14 @@ export const subjects: Record<string, QuestionTopic> = {
     keywords: ["종이컵", "커피"],
     question: '커피나 종이컵에 관해 기억나는 게 있습니까?'
   },
+  cctv: {
+    keywords: ["CCTV", "감시", "모니터", "카메라 화면", "구형 카메라", "복도 카메라"],
+    question: '감시 영상(CCTV)에 관해 아시는 게 있습니까?'
+  },
+  patrol: {
+    keywords: ["순찰", "태그", "리더기", "단말기"],
+    question: '순찰이나 리더기 기록에 관해 확인하신 게 있습니까?'
+  },
   video: {
     keywords: ["원본", "사진", "영상", "촬영", "편집", "편집본", "찍", "타임코드"],
     question: '촬영한 사진이나 영상에 관해 설명해 주시겠습니까?'
@@ -17,7 +25,7 @@ export const subjects: Record<string, QuestionTopic> = {
     question: '서류철은 어디서 보셨습니까?'
   },
   landing: {
-    keywords: ["계단", "손짓"],
+    keywords: ["계단", "손짓", "손을 흔들"],
     question: '계단참에서 누구를 봤습니까?'
   },
   wall: {
@@ -45,7 +53,7 @@ export const subjects: Record<string, QuestionTopic> = {
     question: '라운지에서 벌어진 말다툼을 어떻게 기억하십니까?'
   },
   door: {
-    keywords: ["문틈", "301", "도어클로저", "문 앞"],
+    keywords: ["문틈", "301", "도어클로저", "문 앞", "문을 밀", "객실에 들어"],
     question: '301호 문은 어떤 상태였습니까?'
   },
   bottle: {
@@ -61,20 +69,12 @@ export const subjects: Record<string, QuestionTopic> = {
     question: '가죽 파우치에 관해 아는 게 있습니까?'
   },
   locker: {
-    keywords: ["보관함", "구명조끼", "사물함", "락커", "C-2"],
+    keywords: ["보관함", "구명조끼", "조끼함", "사물함", "락커", "C-2"],
     question: '구명조끼 보관함 쪽에 대해 아시는 게 있습니까?'
   },
   band: {
     keywords: ["반사띠", "점퍼", "작업복"],
     question: '반사띠나 점퍼의 무늬를 기억하십니까?'
-  },
-  patrol: {
-    keywords: ["순찰", "태그", "리더기", "단말기"],
-    question: '순찰이나 리더기 기록에 관해 확인하신 게 있습니까?'
-  },
-  cctv: {
-    keywords: ["CCTV", "감시", "모니터", "카메라 화면"],
-    question: '감시 영상(CCTV)에 관해 아시는 게 있습니까?'
   },
   stern: {
     keywords: ["선미", "제한선", "렌즈캡"],

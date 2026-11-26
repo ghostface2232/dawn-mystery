@@ -8,9 +8,9 @@ export function Person() {
     s = host.snapshot.value;
   if (f?.kind !== 'person' || s.people[f.id].zone !== s.purser.zone) return <p>{u.noPeople}</p>;
   const who = f.id,
-    talk = async () => {
+    talk = async (opener: HTMLElement) => {
       await run({ type: 'interview', who });
-      if (host.snapshot.value.interview) open('interview');
+      if (host.snapshot.value.interview) open('interview', opener);
     };
   return (
     <>
@@ -19,13 +19,14 @@ export function Person() {
         {s.people[who].outfit} · {s.people[who].activity}
       </p>
       <div class="actions">
-        <button onClick={talk}>{u.talk}</button>
+        <button onClick={event => talk(event.currentTarget)}>{u.talk}</button>
         <button onClick={() => run({ type: 'escort', who })}>{u.escort}</button>
         <button
           disabled={!['302', '303', '304', 'office'].includes(s.purser.zone)}
-          onClick={async () => {
+          onClick={async event => {
+            const opener = event.currentTarget;
             await run({ type: 'isolate', who });
-            await talk();
+            await talk(opener);
           }}
         >
           {u.isolate}

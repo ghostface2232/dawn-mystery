@@ -14,7 +14,7 @@ interface View {
   concealedFrom: SpotId[];
   plate?: string;
   zoom: number;
-  distantView?: { at: Point; zoom: number };
+  distantView?: { at: Point; zoom: number; origin?: Point };
   objects: Record<string, Point>;
 }
 interface Compartment {

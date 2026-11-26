@@ -9,9 +9,9 @@ export interface Controls {
   screen: Signal<Screen>;
   busy: Signal<boolean>;
   notice: Signal<string>;
-  open(s: Screen): void;
+  open(s: Screen, opener?: HTMLElement): void;
   back(): void;
-  run(c: Command): Promise<Event[]>;
+  run(c: Command, opener?: HTMLElement): Promise<Event[]>;
   record: Signal<string>;
 }
 export const Context = createContext<Controls | null>(null);

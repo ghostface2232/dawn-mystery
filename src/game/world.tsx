@@ -19,24 +19,38 @@ function Projection({ gap }: { gap: boolean }) {
 }
 
 export function World() {
-  const { open, run, record } = useUi();
+  const { open, run } = useUi();
   const s = host.snapshot.value;
   const { zone, view, plate } = sceneAt(s.purser);
   const framing = distant.value && view.distantView ? view.distantView : view;
+  const origin = distant.value ? view.distantView?.origin : undefined;
+  const framingStyle = {
+    backgroundImage: 'url(' + plate + ')',
+    backgroundPosition: framing.at.join('% ') + '%',
+    transformOrigin: origin && origin.join('% ') + '%',
+    scale: String(framing.zoom),
+  };
   const current = host.ship.find(room => room.id === s.purser.zone)!;
-  const people = (Object.keys(s.people) as CharacterId[]).filter(id => s.people[id].zone === current.id);
-  const targets = host.interactables.filter(obj => obj.zone === current.id && (obj.spot === current.id || obj.spot === s.purser.spot));
+  const overlooksLockers = current.id === 'landing' && !!view.distantView;
+  const atPillar = s.purser.spot === 'pillar';
+  const lockersOutOfSight = overlooksLockers && distant.value;
+  const isLocker = (id: string) => /^[A-D]-[1-4]$/.test(id);
+  const people = (Object.keys(s.people) as CharacterId[]).filter(id =>
+    s.people[id].zone === current.id && !(lockersOutOfSight && isLocker(s.people[id].spot)));
+  const targets = host.interactables.filter(obj => obj.zone === current.id &&
+    (obj.spot === current.id || obj.spot === s.purser.spot) && !(lockersOutOfSight && obj.id === 'lockerTrace'));
   const move = (place: Place) => run({ type: 'move', ...place });
-  const spots = current.spots.filter(spot => spot.id !== s.purser.spot && spot.id !== current.id);
+  const spots = current.spots.filter(spot =>
+    spot.id !== s.purser.spot && spot.id !== current.id && !(lockersOutOfSight && isLocker(spot.id)));
   return <>
-    <section class="scene" data-roll={host.preferences.value.roll} key={current.id + '/' + s.purser.spot}
+    <section class="scene" data-view={s.purser.spot} data-roll={host.preferences.value.roll} key={current.id + '/' + s.purser.spot}
       onPointerMove={event => {
         const strength = host.preferences.value.sensitivity / 50;
         event.currentTarget.style.setProperty('--look', ((event.clientX / innerWidth - .5) * 18 * strength) + 'px');
       }}>
-      <div class="scene-plate" style={{ backgroundImage: 'url(' + plate + ')', backgroundPosition: framing.at.join('% ') + '%', scale: String(framing.zoom) }}/>
+      <div class="scene-plate" style={framingStyle}/>
       {zone.projection && <Projection gap={s.purser.spot === '301-gap'}/>}
-      {!zone.projection && <div class="near-layer" style={{ backgroundImage: 'url(' + plate + ')', backgroundPosition: framing.at.join('% ') + '%', scale: String(framing.zoom) }}/>}
+      {!zone.projection && <div class="near-layer" style={framingStyle}/>}
       <div class="scene-shade"/>
       {people.map((id, index) => {
         const actor = s.people[id];
@@ -47,23 +61,37 @@ export function World() {
         const pose = poses.value[id] ?? (s.people[id].alertness ? 'defensive' : 'neutral');
         return <button key={id} class="figure" data-person={id} aria-label={names[id]}
           style={{ left: x + '%', top: y + '%', height: anchor.scale + 'vh', '--facing': anchor.facing }}
-          onClick={() => {
+          onClick={event => {
             host.focus.value = { kind: 'person', id, label: names[id] };
-            open('person');
+            open('person', event.currentTarget);
           }}>
           {pose === 'neutral' || pose === 'relieved' ? <img src={figures[id].plate} alt=""/> : <Portrait who={id} pose={pose}/>}
           <span>{names[id]}</span>
         </button>;
       })}
-      {view.distantView && <button class="mark" style={{ left: '18%', top: '59%' }}
-        onClick={() => { distant.value = !distant.value; }}>{distant.value ? gameText.leanIn : gameText.stepBack}</button>}
+      {view.distantView && <div class={overlooksLockers ? 'railing-choice' : undefined}>
+        {overlooksLockers && <p role="status">
+          {distant.value ? gameText.railingDistant : atPillar ? gameText.pillarView : gameText.railingView}
+        </p>}
+        <button class={overlooksLockers ? undefined : 'mark'} style={overlooksLockers ? undefined : { left: '18%', top: '59%' }}
+          onClick={() => {
+            distant.value = !distant.value;
+            if (distant.value && overlooksLockers && host.focus.value?.kind === 'object' &&
+                host.focus.value.id === 'lockerTrace') host.focus.value = null;
+          }}>
+          {overlooksLockers
+            ? distant.value ? atPillar ? gameText.pillarReturn : gameText.railingReturn : gameText.railingStepBack
+            : distant.value ? gameText.leanIn : gameText.stepBack}
+        </button>
+      </div>}
       {spots.map(spot => {
         const at = zone.spots[spot.id]!.at;
-        const locker = /^[A-D]-/.test(spot.id);
+        const locker = isLocker(spot.id);
+        const gateNote = spot.id === 'door' && current.id === 'crew-hall' && !s.vehicleOpen ? ' · ' + gameText.vehicleOpens : '';
         return <button class="mark waypoint" data-spot={spot.id} key={spot.id}
           style={{ left: at[0] + '%', top: at[1] + '%' }}
-          aria-label={spot.label} onClick={() => move({ zone: current.id, spot: spot.id })}>
-          <i/> {locker ? spot.id : spot.label}
+          aria-label={spot.label + gateNote} onClick={() => move({ zone: current.id, spot: spot.id })}>
+          <i/> {locker ? spot.id : spot.label + gateNote}
         </button>;
       })}
       {targets.map(obj => {
@@ -71,29 +99,26 @@ export function World() {
         return <button data-object={obj.id} key={obj.id} class="mark"
           onPointerEnter={() => { host.focus.value = { kind: 'object', id: obj.id, label: obj.label }; }}
           style={{ left: at[0] + '%', top: at[1] + '%' }}
-          onClick={async () => {
+          onClick={event => {
             host.focus.value = { kind: 'object', id: obj.id, label: obj.label };
-            const events = await run({ type: 'inspect', id: obj.id });
-            const inspection = events.find(event => event.type === 'inspection');
-            if (inspection && !host.snapshot.value.verdict) {
-              record.value = inspection.text;
-              open('record');
-            }
+            void run({ type: 'inspect', id: obj.id }, event.currentTarget);
           }}><i/> {obj.label}</button>;
       })}
       {current.id === 'office' && (['cctv', 'broadcast', 'report', 'wait'] as const).map((screen, i) =>
         <button class="mark" data-station={screen} style={{ left: [38, 68, 57, 86][i] + '%', top: [40, 68, 87, 45][i] + '%' }}
-          onClick={() => open(screen)}><i/> {u[screen]}</button>)}
+          onClick={event => open(screen, event.currentTarget)}><i/> {u[screen]}</button>)}
     </section>
     <div class="travel">
-      <button onClick={() => open('map')}>{u.plan}</button>
+      <button onClick={event => open('map', event.currentTarget)}>{u.plan}</button>
       <details class="scene-exit" key={current.id} style={{ left: zone.exitAt[0] + 'vw', top: zone.exitAt[1] + 'vh' }}>
         <summary>↗　{u.zones}</summary><div>
         {zone.exits.map(id => {
           const room = host.ship.find(room => room.id === id)!;
           return room.spots.filter(spot => spot.id === id || spot.concealedFrom.length).map(spot =>
             <button data-travel={spot.id === id ? id : id + '/' + spot.id}
-              onClick={() => move({ zone: id, spot: spot.id })}>{spot.label}　↗</button>);
+              onClick={() => move({ zone: id, spot: spot.id })}>
+              {spot.label}{id === 'vehicle' && !s.vehicleOpen ? ' · ' + gameText.vehicleOpens : ''}　↗
+            </button>);
         })}
       </div></details>
       {s.purser.spot !== current.id && <button data-spot={current.id} onClick={() => move({ zone: current.id, spot: current.id as SpotId })}>↶　{current.label}</button>}

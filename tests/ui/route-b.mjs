@@ -138,6 +138,7 @@ try {
     await back();
     await back();
     await back();
+    await back();
     await click('수사 수첩', false);
     await motion('.leaf', 'turn', 'page-turn');
     await page.getByLabel('첫 번째 자료').selectOption({ index: 1 });
@@ -174,6 +175,8 @@ try {
     await move('crew-hall', 'vehicle');
     await page.getByLabel('조사 위치').selectOption('truck');
     await page.locator('[data-object="box"]').click();
+    await expect(page.locator('.panel.record')).toBeVisible();
+    if (await btn('다음 발견물').count()) await click('다음 발견물');
     await shot('record');
     await click('단말 카메라');
     await click('촬영');
@@ -190,6 +193,9 @@ try {
     await move('corridor', 'lounge');
     await page.locator('[data-person="seo"]').click();
     await click('현장에서 면담');
+    await ask('00:15에 찍은 사진을 보여 주실 수 있습니까?');
+    await expect(page.locator('.transcript')).toContainText('확인하신 자료');
+    await shot('seo-photo-after');
     const table = page.getByLabel('자료 제시', { exact: true });
     await table.selectOption(await table.locator('option').filter({ hasText: '협탁 모서리' }).getAttribute('value'));
     await click('자료 제시');
@@ -199,11 +205,13 @@ try {
     await click('촬영');
     await back();
     await back();
+    await back();
     await move('landing', 'store');
     await page.locator('[data-person="jung"]').click();
     await click('현장에서 면담');
     await ask('계단참에서 누구를 봤습니까?');
     await expect(page.locator('.transcript')).toContainText('C구역');
+    await back();
     await back();
     await move('landing');
     await page.locator('[data-object="lockerTrace"]').click();

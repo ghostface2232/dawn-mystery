@@ -3,7 +3,7 @@ import { AudioHost } from '../audio/host';
 import type { Sound } from '../audio/foley';
 import type { BrainCallOptions, DialogueBrain } from '../contracts/brain';
 import type { CharacterId, Command, Event, PoseState, ZoneId } from '../contracts/sim';
-import { createBrain } from '../llm';
+import { createBrain, ScriptedBrain } from '../llm';
 import { createSimulation, loadSimulation } from '../sim';
 import { defaultPreferences, emptyNotes } from '../ui/host';
 import type { Focus, Screen, UiHost } from '../ui/host';
@@ -14,6 +14,11 @@ export const streaming = signal('');
 export const distant = signal(false);
 export const poses = signal<Partial<Record<CharacterId, PoseState>>>({});
 const live = createBrain({ proxyUrl: import.meta.env.VITE_LLM_PROXY_URL || '/api/llm' });
+const scripted = new ScriptedBrain();
+let proxyStatus = live.status();
+async function availableBrain() {
+  return (await proxyStatus).mode === 'llm' ? live : scripted;
+}
 function streamSpeech(delta: string) {
   if (!streaming.value && snapshot.value.interview) {
     hush();
@@ -23,9 +28,9 @@ function streamSpeech(delta: string) {
   streaming.value += delta;
 }
 const brain: DialogueBrain = {
-  status: live.status,
-  synthesizeScene: live.synthesizeScene,
-  interrogate: (request, options?: BrainCallOptions & { onSpeechReset?: () => void }) => {
+  status: () => proxyStatus,
+  synthesizeScene: async (request, options) => (await availableBrain()).synthesizeScene(request, options),
+  interrogate: async (request, options?: BrainCallOptions & { onSpeechReset?: () => void }) => {
     const playbackOptions = {
       ...options,
       onSpeechDelta: streamSpeech,
@@ -35,13 +40,12 @@ const brain: DialogueBrain = {
         options?.onSpeechReset?.();
       }
     };
-    return live.interrogate(request, playbackOptions);
+    return (await availableBrain()).interrogate(request, playbackOptions);
   },
 };
 let sim = createSimulation(7, brain);
 const snapshot = signal(sim.snapshot());
 const focus = signal<Focus>(null);
-const inspected = signal<string>();
 const framedTarget = signal<string | null>(null);
 export const page = signal<Screen>('title');
 let audio: AudioHost | undefined;
@@ -144,7 +148,6 @@ async function sync(events: Event[], cmd?: Command) {
       poses.value = { ...poses.value, [s.interview]: event.pose };
       speak(s.interview, event.text);
     }
-    if (event.type === 'inspection') inspected.value = event.id;
     if (event.type === 'ending') audio?.play(event.verdict.ending);
     if (event.type === 'notice' && event.id === 'opened') audio?.play('hydraulic-buzzer');
     if (event.type === 'inspection' && event.id === 'pouch' && s.people.kang.held === 'escort') audio?.play('caught');
@@ -209,9 +212,9 @@ async function execute(cmd: Command) {
 
 export const host: UiHost = {
   snapshot, focus, framedTarget, streaming, longDistanceTravel: true,
-  scenePlate() {
+  scenePlate(exhibit) {
     const plate = sceneAt(snapshot.value.purser).plate;
-    return page.value === 'record' ? exhibitPlate(sim, inspected.value) ?? plate : plate;
+    return exhibit ? exhibitPlate(sim, exhibit) ?? plate : plate;
   },
   ship: sim.ship,
   get interactables() { return sim.interactables; },
@@ -226,6 +229,7 @@ export const host: UiHost = {
   },
   screenChanged(next) {
     page.value = next;
+    if (next === 'settings') proxyStatus = live.status();
     if (next !== 'interview') hush();
     if (next === 'broadcast') audio?.play('microphone', 'ui');
     const effect = effects[next];
