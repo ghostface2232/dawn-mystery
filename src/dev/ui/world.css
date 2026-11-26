@@ -1,0 +1,60 @@
+body {
+  background: #202423;
+  color: #e8e6dd;
+}
+#root {
+  --title-scene: url('../../../references/01-cabin-301.png');
+}
+body:before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, #353a36 0, transparent 65%),
+    repeating-linear-gradient(0deg, transparent 0 59px, #ffffff05 59px 60px),
+    repeating-linear-gradient(90deg, transparent 0 59px, #ffffff05 59px 60px), #202423;
+}
+.chart,
+.surround {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(26vw, 24rem);
+  padding: 1.4em 1.6em;
+  background: #202423f2;
+  border-block: 1px solid #73776f;
+  max-height: 67vh;
+  overflow: auto;
+  pointer-events: auto;
+}
+.chart {
+  left: 5vw;
+}
+.surround {
+  right: 5vw;
+}
+.chart h2 {
+  margin: 0.5em 0 1.2em;
+}
+.chart label {
+  margin: 0.8em 0;
+}
+.chart select {
+  background: #303430;
+  color: #eeefe5;
+}
+.surround h3:first-child {
+  border: 0;
+  padding-top: 0;
+}
+.surround button {
+  margin: 0.2em 0.3em 0.2em 0;
+}
+.surround p {
+  color: #bfc2b9;
+}
+.route-line {
+  width: 35%;
+  height: 2px;
+  background: #c4ab70;
+}
