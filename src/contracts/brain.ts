@@ -11,7 +11,8 @@
 export type GameMinute = number;
 
 export type CharacterId = 'yoon' | 'seo' | 'kang' | 'moon' | 'jung' | 'lee';
-export type SpeakerId = CharacterId | 'purser';
+/** 'baek' is the victim: he speaks only in memories of the hours before 01:20. */
+export type SpeakerId = CharacterId | 'purser' | 'baek';
 
 /** How the owner came to hold a memory. Shown to the player as [목격] / [전언] / [추측] / [방송] / [메시지]. */
 export type SourceTag = 'witnessed' | 'hearsay' | 'inferred' | 'broadcast' | 'message';
