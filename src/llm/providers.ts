@@ -1,8 +1,10 @@
 import type { CompletionAdapter, CompletionRequest, Usage } from './protocol';
 import { MAX_COMPLETION_CHARS } from './protocol';
 import { readFrames } from './stream';
+import { VertexError, vertexDefaultModel, vertexThinking, vertexTransport } from './vertex';
+import type { VertexConfig } from './vertex';
 
-export type ProviderName = 'ollama' | 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'scripted';
+export type ProviderName = 'ollama' | 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'vertex' | 'scripted';
 export const openRouterDefaultModel = 'google/gemini-3.5-flash-lite';
 
 export interface ProviderConfig {
@@ -12,6 +14,7 @@ export interface ProviderConfig {
   credential?: string;
   pricing?: { inputUsdPerMillion: number; outputUsdPerMillion: number };
   attribution?: { referer?: string; title?: string };
+  vertex?: VertexConfig;
 }
 
 const defaults = {
@@ -31,6 +34,10 @@ const defaults = {
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash-lite',
     pricing: { inputUsdPerMillion: 0.10, outputUsdPerMillion: 0.40 },
+  },
+  vertex: {
+    url: 'https://aiplatform.googleapis.com/v1', model: vertexDefaultModel,
+    pricing: { inputUsdPerMillion: 0.30, outputUsdPerMillion: 2.50 },
   },
 } satisfies Record<Exclude<ProviderName, 'scripted'>, { url: string; model: string; pricing?: ProviderConfig['pricing'] }>;
 
@@ -231,7 +238,7 @@ interface GeminiPacket {
   usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
 }
 
-function gemini(model: string, credential?: string): Provider<GeminiPacket> {
+function gemini(model: string, credential?: string, thinkingConfig?: ReturnType<typeof vertexThinking>): Provider<GeminiPacket> {
   const modelPath = '/models/' + encodeURIComponent(model.replace(/^models\//, ''));
   return {
     modelPath,
@@ -240,7 +247,10 @@ function gemini(model: string, credential?: string): Provider<GeminiPacket> {
     body: ({ prompt, schema }, maxTokens) => ({
       systemInstruction: { parts: [{ text: prompt.system }] },
       contents: [{ role: 'user', parts: [{ text: prompt.data }] }],
-      generationConfig: { maxOutputTokens: maxTokens, responseMimeType: 'application/json', responseJsonSchema: schema },
+      generationConfig: {
+        maxOutputTokens: maxTokens, responseMimeType: 'application/json', responseJsonSchema: schema,
+        ...(thinkingConfig ? { thinkingConfig } : {}),
+      },
     }),
     decode: ({ candidates, usageMetadata }) => ({
       text: candidates?.[0]?.content?.parts?.filter(({ thought }) => !thought).map(({ text }) => text).join(''),
@@ -249,6 +259,15 @@ function gemini(model: string, credential?: string): Provider<GeminiPacket> {
         ((usageMetadata.candidatesTokenCount ?? 0) + (usageMetadata.thoughtsTokenCount ?? 0)),
     }),
   };
+}
+
+async function* providerFrames<T>(response: Response, vertex: boolean): AsyncGenerator<T> {
+  try {
+    yield* readFrames<T>(response);
+  } catch (error) {
+    if (vertex) throw new VertexError('Vertex AI stream could not be read');
+    throw error;
+  }
 }
 
 export function createProvider(config: ProviderConfig, fetcher: typeof fetch = fetch): CompletionAdapter {
@@ -262,15 +281,22 @@ export function createProvider(config: ProviderConfig, fetcher: typeof fetch = f
   const routed = provider === 'openrouter';
   const defaultConfig = defaults[provider];
   const model = config.model ?? defaultConfig.model;
-  const baseUrl = (routed ? defaultConfig.url : config.baseUrl ?? defaultConfig.url).replace(/\/+$/, '');
+  if (provider === 'vertex' && !config.vertex) throw new Error('Missing server configuration for Vertex AI');
+  const vertex = provider === 'vertex' && config.vertex ? vertexTransport(config.vertex, model, fetcher) : undefined;
+  const baseUrl = (routed || vertex ? defaultConfig.url : config.baseUrl ?? defaultConfig.url).replace(/\/+$/, '');
+  const defaultPricing = vertex && config.vertex?.location !== 'global'
+    ? { inputUsdPerMillion: 0.33, outputUsdPerMillion: 2.75 }
+    : 'pricing' in defaultConfig ? defaultConfig.pricing : undefined;
   const pricing = config.pricing ?? (
-    model === defaultConfig.model && baseUrl === defaultConfig.url && 'pricing' in defaultConfig
-      ? defaultConfig.pricing : undefined
+    model === defaultConfig.model && baseUrl === defaultConfig.url ? defaultPricing : undefined
   );
   const api = provider === 'openai' || provider === 'openrouter'
-    ? openai(model, config) : { ollama, anthropic, gemini }[provider](model, credential);
+    ? openai(model, config)
+    : provider === 'vertex' ? gemini(model, undefined, vertexThinking(model))
+      : { ollama, anthropic, gemini }[provider](model, credential);
   return {
     async status(signal) {
+      if (vertex) return vertex.status(signal);
       const response = await fetcher(baseUrl + api.modelPath, { headers: api.headers, signal, redirect: 'error' })
         .catch((error: unknown) => {
           if (routed) return null;
@@ -285,17 +311,19 @@ export function createProvider(config: ProviderConfig, fetcher: typeof fetch = f
       return response.ok ? { provider, model } : null;
     },
     async complete(request, signal, onDelta, deadlineAt) {
+      const body = api.body(request, request.kind === 'scene' ? 8192 : 1024);
       const send = () => fetcher(baseUrl + api.path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...api.headers },
-        body: JSON.stringify(api.body(request, request.kind === 'scene' ? 8192 : 1024)),
+        body: JSON.stringify(body),
         signal,
         redirect: 'error',
       });
-      const response = routed ? await openRouterResponse(send, signal, deadlineAt) : await send();
+      const response = vertex ? await vertex.complete(body, signal)
+        : routed ? await openRouterResponse(send, signal, deadlineAt) : await send();
       let text = '';
       const usage: Usage = {};
-      for await (const packet of readFrames<OllamaPacket & OpenAIPacket & ClaudePacket & GeminiPacket & { error?: { code?: unknown } }>(response)) {
+      for await (const packet of providerFrames<OllamaPacket & OpenAIPacket & ClaudePacket & GeminiPacket & { error?: { code?: unknown } }>(response, !!vertex)) {
         if (routed && (packet.error || packet.choices?.[0]?.finish_reason === 'error')) {
           const code = packet.error?.code;
           throw new OpenRouterError(typeof code === 'number' && Number.isInteger(code) && code >= 400 && code < 600

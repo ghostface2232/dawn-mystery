@@ -15,6 +15,30 @@ The default is `google/gemini-3.5-flash-lite`, listed at **$0.30 / 1M input toke
 - For Gemini 3 Flash models, `reasoning.effort: "minimal"` maps to Google's minimum thinking level. `reasoning.exclude: true` omits reasoning text from the chat response. Gemini 2.5 uses a reasoning token budget instead of thinking levels. [Reasoning Tokens](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)
 - The optional attribution headers are `HTTP-Referer` and `X-OpenRouter-Title`. [App Attribution](https://openrouter.ai/docs/app-attribution)
 
+## Google Cloud Vertex AI setup
+
+1. In the Google Cloud console, pick a project with billing set up and enable the **Vertex AI API** (`aiplatform.googleapis.com`). [Enabling the API](https://docs.cloud.google.com/swift/generate-text-using-the-vertex-ai-gemini-api)
+2. Under **IAM & Admin → Service Accounts**, create a service account for the game and grant it **Vertex AI User** (`roles/aiplatform.user`, called Agent Platform User in the docs) on the project. With a custom role, the permission Gemini calls need is `aiplatform.endpoints.predict`. [Access control](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control)
+3. On that service account, use **Keys → Add key → Create new key → JSON** and save the downloaded file as `secrets/.env.vertex-service-account.json` in the project. That path is ignored by Git, and the `.env.` prefix keeps the Vite dev server from serving the file. [Creating service account keys](https://docs.cloud.google.com/iam/docs/keys-create-delete)
+4. Set the values below in the project's `.env`. `GOOGLE_CLOUD_PROJECT` takes the project ID. Without `LLM_MODEL` the model is `gemini-3.5-flash-lite`. To estimate cost for another model, also set `LLM_INPUT_USD_PER_MILLION` and `LLM_OUTPUT_USD_PER_MILLION`.
+
+```dotenv
+LLM_PROVIDER=vertex
+GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
+GOOGLE_CLOUD_LOCATION=global
+GOOGLE_APPLICATION_CREDENTIALS=./secrets/.env.vertex-service-account.json
+```
+
+After `pnpm build`, `pnpm server` serves the game with Vertex AI. `pnpm llm:probe` prints the provider and model behind each reply, and `pnpm llm:eval` checks the configuration and then prints how many replies came from the model and how many from the script.
+
+### Google Cloud documentation checked on 2026-11-26
+
+- The catalog lists Gemini 3.5 Flash-Lite and 3.1 Flash-Lite alongside the Gemini 3.5–3.8 Flash models. The default, `gemini-3.5-flash-lite`, supports structured output and the global endpoint. Standard uncached text rates in USD per million tokens are **$0.30 input and $2.50 output** globally and **$0.33 input and $2.75 output** at non-global endpoints. [Model catalog](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) · [Model ID and capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite?hl=en) · [Standard pricing](https://cloud.google.com/model-garden/pricing)
+- The model path is `/v1/projects/{project}/locations/{location}/publishers/google/models/{model}`. Streaming uses POST with `:streamGenerateContent?alt=sse`. The status check posts to `:countTokens`. Global, regional, and multi-region endpoints use their documented Google hosts. [Endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations) · [Streaming REST method](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.publishers.models/streamGenerateContent) · [SSE transport](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools/deploy-enterprise-gateway) · [Count Tokens](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/count-tokens)
+- Service-account OAuth uses an RS256 JWT assertion, exchanged at `https://oauth2.googleapis.com/token` using the `cloud-platform` scope. The access token is cached in server memory and a Vertex HTTP 401 triggers one refresh and retry. [Service-account OAuth](https://developers.google.com/identity/protocols/oauth2/service-account) · [Vertex REST authorization scope](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.publishers.models/streamGenerateContent)
+- Structured JSON uses `generationConfig.responseMimeType` and `responseJsonSchema`. The default model uses `thinkingConfig.thinkingLevel: "MINIMAL"` on independent requests. [Structured output](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output?hl=en) · [Vertex v1 GenerationConfig](https://docs.cloud.google.com/java/docs/reference/google-cloud-vertexai/latest/com.google.cloud.vertexai.api.GenerationConfig.Builder) · [Thinking controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking)
+- Usage reads `promptTokenCount` for input and adds `candidatesTokenCount` and `thoughtsTokenCount` for output. The cost estimate applies per-million rates to those totals and excludes cache discounts. [Response usage metadata](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse#UsageMetadata)
+
 ## Running the battery
 
 Run `pnpm llm:eval` for all six people or `pnpm llm:eval reduced <new-file.jsonl>` for Kang and Jung. `third` rotates a deterministic third of the questions across people and stages. `sample` selects two final-stage questions per person plus evidence follow-ups. Each run uses the provider chosen by `LLM_PROVIDER`, starts a loopback proxy on a free port, prints the provider and model before the battery starts, and closes the proxy on completion. For local alternatives, use `LLM_PROVIDER=ollama` (defaults to `gemma4:31b`) or `LLM_PROVIDER=scripted` for authored dialogue. `LLM_TIMEOUT_MS` overrides the default request deadline.

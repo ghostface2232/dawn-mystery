@@ -1,6 +1,6 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { DialogueBrain, CharacterId } from '../../src/contracts/brain';
+import type { DialogueBrain, CharacterId, SceneScript } from '../../src/contracts/brain';
 import { createBrain, ScriptedBrain } from '../../src/llm';
 import { measure } from './measure';
 import { createSimulation, loadSimulation } from '../../src/sim';
@@ -20,7 +20,7 @@ const proxy = mode === 'fixture' ? {
   close: async () => {},
 } : await startProxy();
 let context: Record<string, unknown> = {};
-let scenes = 0;
+const sceneMeasurements: Promise<SceneScript>[] = [];
 const background = new ScriptedBrain();
 const brain: DialogueBrain = {
   status: mode === 'fixture'
@@ -35,11 +35,15 @@ const brain: DialogueBrain = {
     // Isolate two live scheduled scenes. Later ambient encounters do not belong
     // to the fixed battery and must not queue behind interactive questions.
     const hasRumor = request.participants.some(p => p.inclinedToShare.length);
-    if (scenes >= 2 || scenes === 1 && !hasRumor) return background.synthesizeScene(request);
-    scenes++;
-    const result = await measure(proxy, request, { ...context }, record, mode === 'fixture');
-    if (!('turns' in result)) throw new Error('Expected scene');
-    return result;
+    if (sceneMeasurements.length >= 2 || sceneMeasurements.length === 1 && !hasRumor) {
+      return background.synthesizeScene(request);
+    }
+    const measurement = measure(proxy, request, { ...context }, record, mode === 'fixture').then(result => {
+      if (!('turns' in result)) throw new Error('Expected scene');
+      return result;
+    });
+    sceneMeasurements.push(measurement);
+    return measurement;
   },
 };
 
@@ -54,12 +58,13 @@ try {
   await seed.checkpoint();
   await seed.command({ type: 'position', zone: 'office' });
   await seed.command({ type: 'broadcast', text: '구명조끼 보관함을 점검합니다.' });
-  while (scenes < 2 && seed.snapshot().now < 180) await seed.command({ type: 'wait' });
-  await seed.checkpoint();
+  while (sceneMeasurements.length < 2 && seed.snapshot().now < 180) await seed.command({ type: 'wait' });
+  if (sceneMeasurements.length < 2) throw new Error('The seed did not generate both scene conditions');
+  // The simulation starts scene generation in the background. Wait for the two measured calls before summarizing.
+  await Promise.all(sceneMeasurements);
   // Interviews begin before the broadcast so its locker probe cannot contaminate them.
   const fresh = createSimulation(7, background);
   const state: State = JSON.parse(await fresh.checkpoint());
-  if (scenes < 2) throw new Error('The seed did not generate both scene conditions');
   const ids = Object.keys(people) as CharacterId[];
   for (const [whoIndex, who] of ids.entries()) {
     if (mode === 'scenes') break;
@@ -114,7 +119,11 @@ try {
       }
     }
   }
-  summarize(output);
+  const { all } = summarize(output);
+  if (status.mode === 'llm') {
+    console.log('Dialogue answered by %s / %s: %d, scripted: %d',
+      status.provider, status.model, all.calls - all.fallbacks, all.fallbacks);
+  }
   console.log(output);
 } finally {
   await proxy.close();

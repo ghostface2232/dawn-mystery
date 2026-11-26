@@ -1,5 +1,6 @@
 import type { HandlerOptions } from './handler';
 import type { ProviderConfig } from '../src/llm/providers';
+import { readVertexConfig } from './vertex-auth';
 
 export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): ProviderConfig {
   const provider = env.LLM_PROVIDER || 'ollama';
@@ -10,9 +11,10 @@ export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): Provid
     anthropic: env.ANTHROPIC_API_KEY,
     gemini: env.GEMINI_API_KEY,
     openrouter: env.OPENROUTER_API_KEY?.trim(),
+    vertex: undefined,
   };
   if (provider !== 'ollama' && provider !== 'openai' && provider !== 'anthropic' && provider !== 'gemini' &&
-    provider !== 'openrouter' && provider !== 'scripted') {
+    provider !== 'openrouter' && provider !== 'vertex' && provider !== 'scripted') {
     throw new Error('Unknown LLM_PROVIDER');
   }
   if (provider === 'openrouter' && !credentials.openrouter) {
@@ -22,6 +24,9 @@ export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): Provid
   if (provider === 'openrouter' && model === '') {
     throw new Error('LLM_MODEL is empty. Unset it to use the OpenRouter default model');
   }
+  if (provider === 'vertex' && model !== undefined && !/^[a-z0-9][a-z0-9.-]*$/.test(model)) {
+    throw new Error('Invalid LLM_MODEL. Set a Vertex model ID or unset it to use the default');
+  }
 
   const input = env.LLM_INPUT_USD_PER_MILLION;
   const output = env.LLM_OUTPUT_USD_PER_MILLION;
@@ -30,6 +35,7 @@ export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): Provid
     model: model || undefined,
     baseUrl: env.LLM_BASE_URL || undefined,
     credential: credentials[provider],
+    ...(provider === 'vertex' ? { vertex: readVertexConfig(env) } : {}),
     ...(provider === 'openrouter' ? {
       attribution: { referer: env.OPENROUTER_HTTP_REFERER?.trim(), title: env.OPENROUTER_APP_TITLE?.trim() },
     } : {}),

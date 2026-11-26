@@ -6,6 +6,7 @@ import { promptParts, schemas, withDeadline } from '../src/llm/protocol';
 import type { CompletionAdapter } from '../src/llm/protocol';
 import { createProvider, OpenRouterError } from '../src/llm/providers';
 import type { ProviderConfig } from '../src/llm/providers';
+import { VertexError } from '../src/llm/vertex';
 
 const completePath = '/api/llm/complete';
 const statusPath = '/api/llm/status';
@@ -192,7 +193,7 @@ export function createRequestHandler(options: HandlerOptions = {}) {
           response.end();
         } catch (error) {
           if (response.destroyed) return;
-          const detail = error instanceof OpenRouterError ? error.message : undefined;
+          const detail = error instanceof OpenRouterError || error instanceof VertexError ? error.message : undefined;
           if (response.headersSent) {
             frame({ type: 'error', error: detail });
             response.end();
