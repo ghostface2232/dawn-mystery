@@ -74,6 +74,7 @@ export interface CompletionAdapter {
     request: CompletionRequest,
     signal: AbortSignal,
     onDelta?: (text: string) => void,
+    deadlineAt?: number,
   ): Promise<Completion>;
 }
 
@@ -93,12 +94,13 @@ export function capText(text: string, limit: number): string {
 export async function withDeadline<T>(
   timeoutMs: number,
   parent: AbortSignal | undefined,
-  run: (signal: AbortSignal) => Promise<T>,
+  run: (signal: AbortSignal, deadlineAt: number) => Promise<T>,
 ): Promise<T> {
   const controller = new AbortController();
   const cancel = () => controller.abort(parent?.reason);
   parent?.addEventListener('abort', cancel, { once: true });
   if (parent?.aborted) cancel();
+  const deadlineAt = performance.now() + timeoutMs;
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let rejectOnAbort: () => void = () => {};
   try {
@@ -107,7 +109,7 @@ export async function withDeadline<T>(
       rejectOnAbort = () => reject(controller.signal.reason);
       controller.signal.addEventListener('abort', rejectOnAbort, { once: true });
     });
-    return await Promise.race([aborted, run(controller.signal)]);
+    return await Promise.race([aborted, run(controller.signal, deadlineAt)]);
   } finally {
     clearTimeout(timer);
     parent?.removeEventListener('abort', cancel);

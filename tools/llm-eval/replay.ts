@@ -14,7 +14,8 @@ const selected = indices.map(value => {
 const proxy = await startProxy();
 try {
   const status = await (await fetch(proxy.proxyUrl + '/status')).json();
-  if (status.model !== proxy.model) throw new Error('Configured model unavailable');
+  if (status.provider !== proxy.provider || status.model !== proxy.model) throw new Error('Configured provider or model unavailable');
+  console.log('Dialogue provider %s, model %s', status.provider, status.model ?? '(authored dialogue)');
   writeFileSync(destination, JSON.stringify({ mode: 'replay', source, status }) + '\n', { flag: 'wx' });
   for (const { line, row } of selected) {
     const { who, startingStage, question, topic, keys } = row;

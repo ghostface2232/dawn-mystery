@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { describe, expect, it, vi } from 'vitest';
 import { schemas } from '../src/llm/protocol';
+import { providerModel, openRouterDefaultModel } from '../src/llm/providers';
 import { createRequestHandler } from './index';
 import { readProviderConfig } from './config';
 
@@ -59,6 +60,34 @@ async function request(
 }
 
 describe('proxy request handler', () => {
+  it('requires an OpenRouter credential, selects the catalog default, and rejects an explicitly empty model', () => {
+    expect(() => readProviderConfig({ LLM_PROVIDER: 'openrouter' })).toThrow(/^OPENROUTER_API_KEY is required/);
+    const env = { LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'mock-credential' };
+    expect(providerModel(readProviderConfig(env))).toBe(openRouterDefaultModel);
+    expect(() => readProviderConfig({ ...env, LLM_MODEL: ' ' })).toThrow(/^LLM_MODEL is empty/);
+    expect(readProviderConfig({
+      ...env, LLM_MODEL: ' google/gemini-3.8-flash ', OPENROUTER_HTTP_REFERER: 'https://game.invalid',
+      OPENROUTER_APP_TITLE: 'Test game',
+    })).toMatchObject({
+      model: 'google/gemini-3.8-flash', attribution: { referer: 'https://game.invalid', title: 'Test game' },
+    });
+  });
+
+  it.each([
+    [401, 'authentication failed'], [402, 'insufficient credits'], [429, 'rate limit reached'],
+    [500, 'service temporarily unavailable'], [503, 'service temporarily unavailable'],
+  ])('returns a safe OpenRouter diagnostic for HTTP %s', async (status, detail) => {
+    const provider = readProviderConfig({ LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'mock-credential' });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      error: { code: status, message: 'upstream detail with mock-credential' },
+    }, { status }));
+    const result = await request(createRequestHandler({ provider, fetch: fetcher }));
+    expect(result.status).toBe(502);
+    expect(JSON.parse(result.chunks.join('')).error).toContain('OpenRouter HTTP ' + status + ': ' + detail);
+    expect(result.chunks.join('')).not.toContain('mock-credential');
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it('gets provider configuration from the environment and forwards only server-owned selection', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
       message: { content: '{"speech":"안녕하세요"}' },

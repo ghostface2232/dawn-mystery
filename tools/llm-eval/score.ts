@@ -130,6 +130,8 @@ export function summarize(path: string, adjudication: Adjudication[] = []) {
       totalMs: distribution(items.map(r => r.metrics.latencyMs)),
       inputTokens: distribution(items.flatMap(r => r.metrics.inputTokens ?? [])),
       outputTokens: distribution(items.flatMap(r => r.metrics.outputTokens ?? [])),
+      estimatedCostUsd: items.reduce((sum, row) => sum + (row.metrics.estimatedCostUsd ?? 0), 0),
+      callsWithoutCostEstimate: items.filter(row => row.metrics.estimatedCostUsd === undefined).length,
       generatedTokensPerSecond: distribution(items.flatMap(r => {
         const tokens = r.metrics.outputTokens;
         if (!tokens || r.firstTokenMs === null || r.metrics.attempts !== 1) return [];
@@ -153,7 +155,8 @@ export function summarize(path: string, adjudication: Adjudication[] = []) {
   const projection = [120, 150].map(calls => {
     const sceneCalls = 27;
     const questions = calls - sceneCalls;
-    let input = 0, output = 0, serialSeconds = 0;
+    let input = 0, output = 0, serialSeconds = 0, estimatedCostUsd = 0;
+    let missingCost = false;
     for (const [kind, count] of [['scene', sceneCalls], ['interrogation', questions]] as const) {
       const items = rows.filter(row => row.metrics.kind === kind);
       if (!items.length || !decodeRate || !Number.isFinite(inputDensity)) return null;
@@ -163,9 +166,12 @@ export function summarize(path: string, adjudication: Adjudication[] = []) {
         output += weight * (row.metrics.outputTokens ?? (row.firstTokenMs === null ? 0 :
           decodeRate * Math.max(0, row.metrics.latencyMs - row.firstTokenMs) / 1000));
         serialSeconds += weight * row.metrics.latencyMs / 1000;
+        estimatedCostUsd += weight * (row.metrics.estimatedCostUsd ?? 0);
+        missingCost ||= row.metrics.estimatedCostUsd === undefined;
       }
     }
     return { calls, sceneCalls, questions, input, output, serialSeconds,
+      estimatedCostUsd: missingCost ? null : estimatedCostUsd,
       imputedRows: rows.filter(row => row.metrics.inputTokens === undefined || row.metrics.outputTokens === undefined).length,
       usdAtPoint15InputPoint60OutputPerMillion: (.15 * input + .60 * output) / 1e6 };
   });

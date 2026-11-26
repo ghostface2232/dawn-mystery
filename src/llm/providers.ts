@@ -2,7 +2,8 @@ import type { CompletionAdapter, CompletionRequest, Usage } from './protocol';
 import { MAX_COMPLETION_CHARS } from './protocol';
 import { readFrames } from './stream';
 
-export type ProviderName = 'ollama' | 'openai' | 'anthropic' | 'gemini';
+export type ProviderName = 'ollama' | 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'scripted';
+export const openRouterDefaultModel = 'google/gemini-3.5-flash-lite';
 
 export interface ProviderConfig {
   provider: ProviderName;
@@ -10,6 +11,7 @@ export interface ProviderConfig {
   baseUrl?: string;
   credential?: string;
   pricing?: { inputUsdPerMillion: number; outputUsdPerMillion: number };
+  attribution?: { referer?: string; title?: string };
 }
 
 const defaults = {
@@ -17,6 +19,10 @@ const defaults = {
   openai: {
     url: 'https://api.openai.com/v1', model: 'gpt-4o-mini',
     pricing: { inputUsdPerMillion: 0.15, outputUsdPerMillion: 0.60 },
+  },
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1', model: openRouterDefaultModel,
+    pricing: { inputUsdPerMillion: 0.30, outputUsdPerMillion: 2.50 },
   },
   anthropic: {
     url: 'https://api.anthropic.com/v1', model: 'claude-haiku-4-5',
@@ -26,12 +32,73 @@ const defaults = {
     url: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash-lite',
     pricing: { inputUsdPerMillion: 0.10, outputUsdPerMillion: 0.40 },
   },
-} satisfies Record<ProviderName, { url: string; model: string; pricing?: ProviderConfig['pricing'] }>;
+} satisfies Record<Exclude<ProviderName, 'scripted'>, { url: string; model: string; pricing?: ProviderConfig['pricing'] }>;
+
+export function providerModel(config: ProviderConfig): string | null {
+  return config.provider === 'scripted' ? null : config.model ?? defaults[config.provider].model;
+}
+
+export class OpenRouterError extends Error {
+  constructor(status?: number) {
+    let detail = 'request failed';
+    if (status === 401) detail = 'authentication failed. Check OPENROUTER_API_KEY';
+    if (status === 402) detail = 'insufficient credits or spending limit reached';
+    if (status === 429) detail = 'rate limit reached';
+    if (status !== undefined && status >= 500 && status < 600) detail = 'service temporarily unavailable';
+    super('OpenRouter' + (status === undefined ? '' : ' HTTP ' + status) + ': ' + detail);
+  }
+}
+
+function retryDelay(value: string | null): number {
+  if (!value) return Infinity;
+  if (/^\d+$/.test(value)) return Number(value) * 1_000;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - Date.now()) : Infinity;
+}
+
+async function openRouterResponse(
+  send: () => Promise<Response>, signal: AbortSignal, deadlineAt = Infinity,
+): Promise<Response> {
+  async function request() {
+    signal.throwIfAborted();
+    try {
+      return await send();
+    } catch {
+      signal.throwIfAborted();
+      throw new OpenRouterError();
+    }
+  }
+  let response = await request();
+  const status = response.status;
+  const delay = retryDelay(response.headers.get('Retry-After'));
+  if ((status === 402 || status === 429 || (status >= 500 && status < 600)) &&
+    delay < deadlineAt - performance.now() && delay <= 2_147_483_647) {
+    void response.body?.cancel().catch(() => {});
+    if (delay > 0) {
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          clearTimeout(timer);
+          signal.removeEventListener('abort', finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, delay);
+        signal.addEventListener('abort', finish, { once: true });
+        if (signal.aborted) finish();
+      });
+    }
+    if (performance.now() >= deadlineAt) throw new OpenRouterError(status);
+    response = await request();
+  }
+  if (response.ok) return response;
+  void response.body?.cancel().catch(() => {});
+  throw new OpenRouterError(response.status);
+}
 
 interface Packet {
   text?: string;
   inputTokens?: number;
   outputTokens?: number;
+  costUsd?: number;
 }
 
 interface Provider<T> {
@@ -78,20 +145,32 @@ function ollama(model: string): Provider<OllamaPacket> {
 }
 
 interface OpenAIPacket {
-  choices?: { delta?: { content?: string }; message?: { content?: string } }[];
-  usage?: { prompt_tokens: number; completion_tokens: number };
+  choices?: { delta?: { content?: string }; message?: { content?: string }; finish_reason?: string }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
 }
 
-function openai(model: string, credential?: string): Provider<OpenAIPacket> {
+function openai(model: string, config: ProviderConfig): Provider<OpenAIPacket> {
+  const { credential, attribution } = config;
+  const routed = config.provider === 'openrouter';
+  const [author, slug] = model.split('/');
+  const effort = /^google\/gemini-3\b.*-flash\b/.test(model) ? 'minimal'
+    : /^google\/gemini-[34]\b/.test(model) ? 'low' : undefined;
   return {
-    modelPath: '/models/' + encodeURIComponent(model),
+    modelPath: routed
+      ? '/models/' + encodeURIComponent(author ?? '') + '/' + encodeURIComponent(slug ?? '') + '/endpoints'
+      : '/models/' + encodeURIComponent(model),
     path: '/chat/completions',
-    headers: credential ? { Authorization: 'Bearer ' + credential } : {},
+    headers: {
+      ...(credential ? { Authorization: 'Bearer ' + credential } : {}),
+      ...(routed && attribution?.referer ? { 'HTTP-Referer': attribution.referer } : {}),
+      ...(routed && attribution?.title ? { 'X-OpenRouter-Title': attribution.title } : {}),
+    },
     body: (request, maxTokens) => ({
       model,
       messages: messages(request),
       stream: true,
-      stream_options: { include_usage: true },
+      ...(routed ? { provider: { require_parameters: true } } : { stream_options: { include_usage: true } }),
+      ...(routed && effort ? { reasoning: { effort, exclude: true } } : {}),
       max_completion_tokens: maxTokens,
       response_format: { type: 'json_schema', json_schema: { name: request.kind, strict: true, schema: request.schema } },
     }),
@@ -99,6 +178,7 @@ function openai(model: string, credential?: string): Provider<OpenAIPacket> {
       text: choices?.[0]?.delta?.content ?? choices?.[0]?.message?.content,
       inputTokens: usage?.prompt_tokens,
       outputTokens: usage?.completion_tokens,
+      costUsd: routed ? usage?.cost : undefined,
     }),
   };
 }
@@ -173,36 +253,54 @@ function gemini(model: string, credential?: string): Provider<GeminiPacket> {
 
 export function createProvider(config: ProviderConfig, fetcher: typeof fetch = fetch): CompletionAdapter {
   const { provider, credential } = config;
+  if (provider === 'scripted') {
+    return {
+      async status() { return null; },
+      async complete() { throw new Error('Scripted dialogue selected'); },
+    };
+  }
+  const routed = provider === 'openrouter';
   const defaultConfig = defaults[provider];
   const model = config.model ?? defaultConfig.model;
-  const baseUrl = (config.baseUrl ?? defaultConfig.url).replace(/\/+$/, '');
+  const baseUrl = (routed ? defaultConfig.url : config.baseUrl ?? defaultConfig.url).replace(/\/+$/, '');
   const pricing = config.pricing ?? (
     model === defaultConfig.model && baseUrl === defaultConfig.url && 'pricing' in defaultConfig
       ? defaultConfig.pricing : undefined
   );
-  const api = { ollama, openai, anthropic, gemini }[provider](model, credential);
+  const api = provider === 'openai' || provider === 'openrouter'
+    ? openai(model, config) : { ollama, anthropic, gemini }[provider](model, credential);
   return {
     async status(signal) {
-      const response = await fetcher(baseUrl + api.modelPath, { headers: api.headers, signal, redirect: 'error' });
-      if (!response.ok) return null;
-      if (api.installed) {
+      const response = await fetcher(baseUrl + api.modelPath, { headers: api.headers, signal, redirect: 'error' })
+        .catch((error: unknown) => {
+          if (routed) return null;
+          throw error;
+        });
+      if (!response) return null;
+      if (response.ok && api.installed) {
         if (!api.installed(await response.json())) return null;
       } else {
         await response.body?.cancel();
       }
-      return { provider, model };
+      return response.ok ? { provider, model } : null;
     },
-    async complete(request, signal, onDelta) {
-      const response = await fetcher(baseUrl + api.path, {
+    async complete(request, signal, onDelta, deadlineAt) {
+      const send = () => fetcher(baseUrl + api.path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...api.headers },
         body: JSON.stringify(api.body(request, request.kind === 'scene' ? 8192 : 1024)),
         signal,
         redirect: 'error',
       });
+      const response = routed ? await openRouterResponse(send, signal, deadlineAt) : await send();
       let text = '';
       const usage: Usage = {};
-      for await (const packet of readFrames<OllamaPacket & OpenAIPacket & ClaudePacket & GeminiPacket & { error?: unknown }>(response)) {
+      for await (const packet of readFrames<OllamaPacket & OpenAIPacket & ClaudePacket & GeminiPacket & { error?: { code?: unknown } }>(response)) {
+        if (routed && (packet.error || packet.choices?.[0]?.finish_reason === 'error')) {
+          const code = packet.error?.code;
+          throw new OpenRouterError(typeof code === 'number' && Number.isInteger(code) && code >= 400 && code < 600
+            ? code : undefined);
+        }
         if (packet.error || packet.type === 'error') throw new Error('Provider stream error');
         const decoded = api.decode(packet);
         if (typeof decoded.text === 'string' && decoded.text) {
@@ -216,8 +314,11 @@ export function createProvider(config: ProviderConfig, fetcher: typeof fetch = f
         if (decoded.outputTokens !== undefined && Number.isSafeInteger(decoded.outputTokens) && decoded.outputTokens >= 0) {
           usage.outputTokens = decoded.outputTokens;
         }
+        if (typeof decoded.costUsd === 'number' && Number.isFinite(decoded.costUsd) && decoded.costUsd >= 0) {
+          usage.estimatedCostUsd = decoded.costUsd;
+        }
       }
-      if (usage.inputTokens !== undefined && usage.outputTokens !== undefined) {
+      if (usage.estimatedCostUsd === undefined && usage.inputTokens !== undefined && usage.outputTokens !== undefined) {
         if (provider === 'ollama') usage.estimatedCostUsd = 0;
         else if (pricing) {
           usage.estimatedCostUsd =

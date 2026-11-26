@@ -4,7 +4,7 @@ import { readFrames } from '../../src/llm/stream';
 import type { startProxy } from './proxy';
 
 export async function measure(
-  proxy: Awaited<ReturnType<typeof startProxy>>,
+  proxy: Omit<Awaited<ReturnType<typeof startProxy>>, 'provider'> & { provider: string },
   request: InterrogationRequest | SceneRequest,
   trial: Record<string, unknown>,
   record: (row: object) => void,
@@ -23,7 +23,7 @@ export async function measure(
     const frames = [{ type: 'delta', text: JSON.stringify(content) }, { type: 'done' }];
     return new Response(frames.map(frame => JSON.stringify(frame)).join('\n') + '\n');
   }
-  const brain = createBrain({
+  const brain = proxy.provider === 'scripted' ? createBrain({ direct: { provider: 'scripted' } }) : createBrain({
     ...proxy, fetch: async (url, init) => {
       const response = fixture ? await fixtureResponse() : await fetch(url, init);
       const clone = response.clone();

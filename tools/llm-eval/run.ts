@@ -16,7 +16,7 @@ const output = resolve(process.argv[3] ?? 'llm-eval-' + Date.now() + '.jsonl');
 writeFileSync(output, '', { flag: 'wx' });
 const record = (data: object) => appendFileSync(output, JSON.stringify(data) + '\n');
 const proxy = mode === 'fixture' ? {
-  model: 'fixture', timeoutMs: 5000, proxyUrl: 'https://fixture.invalid',
+  provider: 'fixture', model: 'fixture', timeoutMs: 5000, proxyUrl: 'https://fixture.invalid',
   close: async () => {},
 } : await startProxy();
 let context: Record<string, unknown> = {};
@@ -46,7 +46,10 @@ const brain: DialogueBrain = {
 try {
   const status = await brain.status();
   record({ status, mode, allUnlockedAtFinalStage: false });
-  if (status.model !== proxy.model) throw new Error('Configured model unavailable: ' + JSON.stringify(status));
+  if (status.provider !== proxy.provider || status.model !== proxy.model) {
+    throw new Error('Configured provider or model unavailable: ' + proxy.provider + ' / ' + proxy.model);
+  }
+  console.log('Dialogue provider %s, model %s', status.provider, status.model ?? '(authored dialogue)');
   const seed = createSimulation(7, brain);
   await seed.checkpoint();
   await seed.command({ type: 'position', zone: 'office' });

@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { promptParts, schemas, withDeadline } from '../src/llm/protocol';
 import type { CompletionAdapter } from '../src/llm/protocol';
-import { createProvider } from '../src/llm/providers';
+import { createProvider, OpenRouterError } from '../src/llm/providers';
 import type { ProviderConfig } from '../src/llm/providers';
 
 const completePath = '/api/llm/complete';
@@ -184,19 +184,20 @@ export function createRequestHandler(options: HandlerOptions = {}) {
           response.write(JSON.stringify(body) + '\n');
         }
         try {
-          const completion = await withDeadline(timeout, controller.signal, (signal) =>
+          const completion = await withDeadline(timeout, controller.signal, (signal, deadlineAt) =>
             adapter.complete(parsed.data, signal, (text) => {
               if (!signal.aborted) frame({ type: 'delta', text });
-            }));
+            }, deadlineAt));
           frame({ type: 'done', usage: completion.usage });
           response.end();
-        } catch {
+        } catch (error) {
           if (response.destroyed) return;
+          const detail = error instanceof OpenRouterError ? error.message : undefined;
           if (response.headersSent) {
-            frame({ type: 'error' });
+            frame({ type: 'error', error: detail });
             response.end();
           } else {
-            send(response, 502, { error: 'Provider unavailable' });
+            send(response, 502, { error: detail ?? 'Provider unavailable' });
           }
         }
       } finally {

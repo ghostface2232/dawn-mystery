@@ -50,7 +50,7 @@ const llmStatus = z.object({ mode: z.literal('llm'), provider: z.string(), model
 const proxyFrame = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('delta'), text: z.string() }),
   z.strictObject({ type: z.literal('done'), usage: usageSchema.optional() }),
-  z.strictObject({ type: z.literal('error') }),
+  z.strictObject({ type: z.literal('error'), error: z.string().optional() }),
 ]);
 
 function proxy(baseUrl: string, fetcher: typeof fetch): CompletionAdapter {
@@ -72,7 +72,7 @@ function proxy(baseUrl: string, fetcher: typeof fetch): CompletionAdapter {
       let text = '';
       for await (const frame of readFrames<unknown>(response)) {
         const packet = proxyFrame.parse(frame);
-        if (packet.type === 'error') break;
+        if (packet.type === 'error') throw new Error(packet.error ?? 'Incomplete proxy response');
         if (packet.type === 'done') return { text, usage: packet.usage };
         text += packet.text;
         if (text.length > MAX_COMPLETION_CHARS) throw new Error('Completion too large');
@@ -185,7 +185,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
       }
     }
     try {
-      const result = await withDeadline(timeout, options?.signal, async (signal) => {
+      const result = await withDeadline(timeout, options?.signal, async (signal, deadlineAt) => {
         const request = { kind, prompt: makePrompt(), schema: schemas[kind] };
         for (let attempt = 0; attempt < 2; attempt++) {
           metric.attempts++;
@@ -200,7 +200,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
               }
             })
             : undefined;
-          const completion = await adapter.complete(request, signal, onDelta);
+          const completion = await adapter.complete(request, signal, onDelta, deadlineAt);
           signal.throwIfAborted();
           if (completion.usage) {
             for (const key of ['inputTokens', 'outputTokens', 'estimatedCostUsd'] as const) {

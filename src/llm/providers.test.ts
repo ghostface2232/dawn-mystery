@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createProvider } from './providers';
+import { createProvider, openRouterDefaultModel } from './providers';
 import type { ProviderConfig } from './providers';
 import { schemas } from './protocol';
 import type { CompletionRequest } from './protocol';
@@ -20,7 +20,8 @@ function ndjson(...frames: object[]) {
 
 function sse(...frames: object[]) {
   const bytes = new TextEncoder().encode(frames.map((frame) =>
-    'event: message\r\ndata: ' + JSON.stringify(frame) + '\r\n\r\n').join('') + 'data: [DONE]\r\n\r\n');
+    ': OPENROUTER PROCESSING\r\n\r\nevent: message\r\ndata: ' + JSON.stringify(frame) + '\r\n\r\n').join('') +
+    'data: [DONE]\r\n\r\n');
   return new Response(new ReadableStream({
     start(controller) {
       for (let offset = 0; offset < bytes.length; offset += 3) controller.enqueue(bytes.slice(offset, offset + 3));
@@ -130,5 +131,118 @@ describe('provider adapters', () => {
     await expect(custom.complete(request, signal)).resolves.toEqual({
       text: '안녕하세요', usage: { inputTokens: 1_000, outputTokens: 500 },
     });
+  });
+});
+
+describe('OpenRouter', () => {
+  const openRouter = { provider: 'openrouter', credential: 'mock-credential' } as const;
+  const completionUrl = 'https://openrouter.ai/api/v1/chat/completions';
+
+  it('uses the published endpoint and schema-capable routing and reads the final split SSE usage', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(sse(
+      { choices: [{ delta: { content: '안녕', reasoning: 'private reasoning' } }], usage: null },
+      { choices: [{ delta: { content: '하세요' }, finish_reason: 'stop' }] },
+      { choices: [{ delta: { content: '', role: 'assistant' }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10, cost: 0.00002,
+        completion_tokens_details: { reasoning_tokens: 2 }, cost_details: { upstream_inference_cost: 0.00001 } } },
+    ));
+    const onDelta = vi.fn();
+    await expect(createProvider(openRouter, fetcher).complete(request, signal, onDelta)).resolves.toEqual({
+      text: '안녕하세요', usage: { inputTokens: 7, outputTokens: 3, estimatedCostUsd: 0.00002 },
+    });
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(url).toBe(completionUrl);
+    expect(init?.headers).toEqual({ 'Content-Type': 'application/json', Authorization: 'Bearer mock-credential' });
+    expect(JSON.parse(init!.body as string)).toEqual({
+      model: openRouterDefaultModel,
+      messages,
+      max_completion_tokens: 1024,
+      stream: true,
+      provider: { require_parameters: true },
+      reasoning: { effort: 'minimal', exclude: true },
+      response_format: { type: 'json_schema', json_schema: { name: request.kind, strict: true, schema: request.schema } },
+    });
+    expect(onDelta.mock.calls).toEqual([['안녕'], ['하세요']]);
+  });
+
+  it('uses the configured model and attribution and estimates missing cost at configured rates', async () => {
+    const model = 'google/gemini-3.8-flash';
+    const attribution = { referer: 'https://game.invalid', title: 'Test game' };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: { id: model } }))
+      .mockResolvedValueOnce(Response.json({
+        choices: [{ message: { content: '안녕하세요' } }],
+        usage: { prompt_tokens: 7, completion_tokens: 3 },
+      }))
+      .mockResolvedValueOnce(Response.json({ usage: { cost: 0 } }));
+    const adapter = createProvider({ ...openRouter, model, pricing, attribution, baseUrl: 'https://other.invalid' }, fetcher);
+    await expect(adapter.status(signal)).resolves.toEqual({ provider: 'openrouter', model });
+    expect(fetcher.mock.calls[0]?.[0]).toBe('https://openrouter.ai/api/v1/models/' + model + '/endpoints');
+    await expect(adapter.complete(request, signal)).resolves.toMatchObject({ usage: { estimatedCostUsd: 13 / 1e6 } });
+    await expect(adapter.complete(request, signal)).resolves.toMatchObject({ usage: { estimatedCostUsd: 0 } });
+    const [url, init] = fetcher.mock.calls[1]!;
+    expect(url).toBe(completionUrl);
+    expect(init?.headers).toMatchObject({ 'HTTP-Referer': attribution.referer, 'X-OpenRouter-Title': attribution.title });
+    expect(JSON.parse(init!.body as string).model).toBe(model);
+  });
+
+  it('reports a documented mid-stream error and never retries after streaming starts', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(sse(
+      { choices: [{ delta: { content: '안녕' } }] },
+      { error: { code: 502, message: 'Upstream detail with mock-credential' },
+        choices: [{ index: 0, delta: { content: '' }, finish_reason: 'error' }] },
+    ));
+    const onDelta = vi.fn();
+    await expect(createProvider(openRouter, fetcher).complete(request, signal, onDelta))
+      .rejects.toThrow(/^OpenRouter HTTP 502: service temporarily unavailable$/);
+    expect(onDelta).toHaveBeenCalledExactlyOnceWith('안녕');
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('honors Retry-After once using the same signal and request', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '1' } }))
+        .mockResolvedValueOnce(new Response(null, { status: 503, headers: { 'Retry-After': '1' } }));
+      const pending = createProvider(openRouter, fetcher).complete(request, signal, undefined, performance.now() + 4000);
+      const result = expect(pending).rejects.toThrow(/^OpenRouter HTTP 503: service temporarily unavailable$/);
+      await vi.advanceTimersByTimeAsync(999);
+      expect(fetcher).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(1);
+      await result;
+      expect(fetcher.mock.calls).toHaveLength(2);
+      expect(fetcher.mock.calls[0]).toEqual(fetcher.mock.calls[1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('fails promptly when the retry delay exceeds the remaining deadline', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, {
+      status: 503, headers: { 'Retry-After': '60' },
+    }));
+    await expect(createProvider(openRouter, fetcher).complete(request, signal, undefined, performance.now() + 100))
+      .rejects.toThrow(/^OpenRouter HTTP 503: service temporarily unavailable$/);
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('honors an HTTP-date hint and cancels the wait when the caller disconnects', async () => {
+    vi.useFakeTimers();
+    try {
+      const controller = new AbortController();
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, {
+        status: 503, headers: { 'Retry-After': new Date(Date.now() + 2000).toUTCString() },
+      }));
+      const pending = createProvider(openRouter, fetcher).complete(request, controller.signal);
+      const result = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+      await vi.advanceTimersByTimeAsync(500);
+      controller.abort();
+      await result;
+      await vi.runAllTimersAsync();
+      expect(fetcher).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

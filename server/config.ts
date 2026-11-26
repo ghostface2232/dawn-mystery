@@ -5,21 +5,34 @@ export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): Provid
   const provider = env.LLM_PROVIDER || 'ollama';
   const credentials = {
     ollama: undefined,
+    scripted: undefined,
     openai: env.OPENAI_API_KEY,
     anthropic: env.ANTHROPIC_API_KEY,
     gemini: env.GEMINI_API_KEY,
+    openrouter: env.OPENROUTER_API_KEY?.trim(),
   };
-  if (provider !== 'ollama' && provider !== 'openai' && provider !== 'anthropic' && provider !== 'gemini') {
+  if (provider !== 'ollama' && provider !== 'openai' && provider !== 'anthropic' && provider !== 'gemini' &&
+    provider !== 'openrouter' && provider !== 'scripted') {
     throw new Error('Unknown LLM_PROVIDER');
+  }
+  if (provider === 'openrouter' && !credentials.openrouter) {
+    throw new Error('OPENROUTER_API_KEY is required when LLM_PROVIDER=openrouter');
+  }
+  const model = env.LLM_MODEL?.trim();
+  if (provider === 'openrouter' && model === '') {
+    throw new Error('LLM_MODEL is empty. Unset it to use the OpenRouter default model');
   }
 
   const input = env.LLM_INPUT_USD_PER_MILLION;
   const output = env.LLM_OUTPUT_USD_PER_MILLION;
   return {
     provider,
-    model: env.LLM_MODEL || undefined,
+    model: model || undefined,
     baseUrl: env.LLM_BASE_URL || undefined,
     credential: credentials[provider],
+    ...(provider === 'openrouter' ? {
+      attribution: { referer: env.OPENROUTER_HTTP_REFERER?.trim(), title: env.OPENROUTER_APP_TITLE?.trim() },
+    } : {}),
     pricing: input && output ? {
       inputUsdPerMillion: nonnegativeNumber(input, 'LLM_INPUT_USD_PER_MILLION'),
       outputUsdPerMillion: nonnegativeNumber(output, 'LLM_OUTPUT_USD_PER_MILLION'),
@@ -41,7 +54,7 @@ function positiveInteger(env: NodeJS.ProcessEnv, key: string): number | undefine
   return parsed;
 }
 
-export function readServerConfig(env: NodeJS.ProcessEnv = process.env): HandlerOptions {
+export function readServerConfig(env: NodeJS.ProcessEnv = process.env): HandlerOptions & { provider: ProviderConfig } {
   return {
     provider: readProviderConfig(env),
     allowedOrigins: env.LLM_ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()).filter(Boolean),

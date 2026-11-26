@@ -26,6 +26,34 @@ function reply(value: unknown) {
 }
 
 describe('createBrain', () => {
+  it.each([401, 402, 429, 500, 503])('uses authored dialogue after OpenRouter returns HTTP %s', async (status) => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ error: { code: status } }, { status }));
+    const brain = createBrain({ direct: { provider: 'openrouter', credential: 'mock-credential' }, fetch: fetcher });
+    await expect(brain.interrogate(interrogationFixture)).resolves.toEqual(
+      await new ScriptedBrain().interrogate(interrogationFixture),
+    );
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it('rejects schema violations and totals reported and estimated OpenRouter usage across calls', async () => {
+    const usage = { prompt_tokens: 1000, completion_tokens: 100 };
+    const invalid = Response.json({
+      choices: [{ message: { content: JSON.stringify({ speech: '필드가 빠졌습니다.' }) } }],
+      usage: { ...usage, cost: 0.001 },
+    });
+    const valid = () => Response.json({ choices: [{ message: { content: JSON.stringify(validReply) } }], usage });
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(invalid)
+      .mockImplementation(async () => valid());
+    const brain = createBrain({ direct: { provider: 'openrouter', credential: 'mock-credential' }, fetch: fetcher });
+    await expect(brain.interrogate(interrogationFixture)).resolves.toMatchObject({ origin: 'llm', speech: validReply.speech });
+    await expect(brain.interrogate(interrogationFixture)).resolves.toMatchObject({ origin: 'llm', speech: validReply.speech });
+    expect(brain.metrics()).toMatchObject({
+      inputTokens: 3000, outputTokens: 300, estimatedCostUsd: expect.closeTo(0.0021, 8), callsWithoutCostEstimate: 0,
+      calls: [{ attempts: 2, estimatedCostUsd: expect.closeTo(0.00155, 8) }, { attempts: 1 }],
+    });
+  });
+
   it('preserves prompt structure under injection and filters revealed facts and probes', async () => {
     const speech = '가'.repeat(MAX_INTERROGATION_CHARS + 1);
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply({
