@@ -3,11 +3,11 @@ import type { CharacterId, DialogueBrain, InterrogationRequest, SceneRequest } f
 import type { Command, Simulation } from '../contracts/sim';
 import { gossipLines } from '../content/case/gossip';
 import { cast } from '../content/case/night';
-import { subjects } from '../content/case/questions';
+import { subjects, safeQuestion } from '../content/case/questions';
 import { people, nextStage, stage } from '../content/case/people';
 import { createSimulation, loadSimulation } from './index';
 import { initial } from './state';
-import { schedule } from './encounters';
+import { addMemory, commitTurn, fallbackScene, memories, schedule } from './encounters';
 
 // Independent semantic anchors catch leaks through paraphrased stage notes as well as exact fact text.
 const sealedDetails: Record<string, RegExp> = {
@@ -102,7 +102,29 @@ describe('authored interviews', () => {
         // Put every sealed observation and quotation into player-supplied text as well.
         const guess = privateRows.map(m => m.content + ' ' + (m.quote ?? '')).join(' ') || '승선';
         await send(sim, { type: 'ask', text: guess });
-        for (const req of [...reqs, ...fixture.interviews]) {
+        addMemory(state, 'jung', {
+          speaker: 'purser', source: 'hearsay', content: guess, quote: guess,
+          parentId: null, confidence: 1, topicIds: []
+        });
+        state.now += 2;
+        state.scenes = schedule(state);
+        const later = state.scenes.find(scene => scene.request.participants.some(p => p.character.id === 'jung'))!;
+        const lines: string[] = [];
+        for (const mode of ['generated', 'scripted'] as const) {
+          const playback = loadSimulation(JSON.stringify(state), fixture);
+          const hides = { store: 'store-aisle', lounge: 'booth', dorm: 'dorm-curtain' } as const;
+          const zone = later.place.zone as keyof typeof hides;
+          await send(playback, { type: 'position', zone, spot: hides[zone] });
+          for (let i = 0; i < later.request.turnCount; i++) {
+            const events = await playback.command({ type: 'listen', scene: later.id, clarity: 'high' }, mode);
+            const heard = events.find(event => event.type === 'observation');
+            if (heard) lines.push(heard.text);
+            await playback.advance(24, mode);
+            if (!playback.snapshot().scenes.some(scene => scene.id === later.id)) break;
+          }
+        }
+        expect(lines.length).toBeGreaterThanOrEqual(4);
+        for (const req of [...reqs, ...fixture.interviews, lines]) {
           const json = JSON.stringify(req);
           for (const f of locked) {
             expect(json, id + ' ' + record.name + ' ' + f.id).not.toContain(f.id);
@@ -117,6 +139,41 @@ describe('authored interviews', () => {
       }
     });
   }
+
+  it.each([
+    ['각서랑 공구함이 뭡니까?', 'cargo'],
+    ['계약서 찍으셨습니까?', 'video'],
+    ['전자담배 피우셨습니까?', 'audio']
+  ])('recognizes %s', (utterance, topic) => {
+    expect(safeQuestion(utterance!)).toContain(subjects[topic!]!.question);
+  });
+
+  it.each([['jung', /더군/], ['seo', /합니다/], ['kang', /답니다/]] as const)(
+    'projects relay topics in the register of %s', (id, ending) => {
+      const state = initial(7);
+      for (const topicIds of [[], ['pressure'], ['locker']]) {
+        const memory = addMemory(state, id, {
+          speaker: 'purser', source: 'hearsay', content: '질문', quote: null,
+          parentId: null, confidence: 1, topicIds
+        });
+        expect(memories(state, id, []).find(row => row.id === memory.id)?.content).toMatch(ending);
+      }
+    }
+  );
+
+  it('rejects a proposed link to a memory withheld by its owner', () => {
+    const state = initial(7);
+    const scene = schedule(state)[0]!;
+    const [speaker, listener] = scene.request.participants;
+    const parent = speaker!.memories[0]!;
+    const script = fallbackScene(scene.request);
+    script.memories.push({
+      owner: listener!.character.id, speaker: speaker!.character.id, parentId: parent.id,
+      afterTurn: 0, topicIds: [], content: parent.content, quote: null, confidence: 1, source: 'hearsay'
+    });
+    commitTurn(state, scene, script);
+    expect(state.ledgers[listener!.character.id].some(row => row.parentId === parent.id)).toBe(false);
+  });
 
   it('supplies a six-turn exchange for every pairing in both moods', () => {
     for (const [i, first] of cast.entries()) {
@@ -164,8 +221,8 @@ describe('authored interviews', () => {
       { id: 'lee', keys: ['reader', 'log'], next: s => s.has('reader') && s.has('log') },
       { id: 'moon', keys: ['cap', 'edited', 'promise'], next: (s, i) => (s.has('cap') || s.has('edited')) && (i === 0 || s.has('promise')) },
       {
-        id: 'kang', keys: ['original', 'jacket', 'cam2', 'cam3', 'pouch', 'caught', 'manifest', 'box'], next: (s, i) =>
-          s.has('pouch') || s.has('caught') || s.has('original') && s.has('manifest') && s.has('box') ||
+        id: 'kang', keys: ['original', 'jacket', 'cam2', 'cam3', 'pouch', 'caught', 'manifest', 'openedBox'], next: (s, i) =>
+          s.has('pouch') || s.has('caught') || s.has('original') && s.has('manifest') && s.has('openedBox') || s.has('openedBox') && (s.has('cam2') || s.has('cam3')) ||
           i === 0 && (s.has('original') && s.has('jacket') || s.has('cam2') || s.has('cam3'))
       }
     ];
@@ -190,6 +247,18 @@ describe('authored interviews', () => {
     expect(brain.interviews.at(-1)!.revealable.map(f => f.id)).toEqual(['jung.closer-sticks']);
     expect(await sim.brainStatus()).toMatchObject({ mode: 'scripted' });
     expect(sim.interactables.find(o => o.id === 'box')?.minutes).toBe(15);
+  });
+
+  it('limits the jump-cut concession to the edit until a direct question or the cap', async () => {
+    const sim = createSimulation(7, new OfflineWitnesses());
+    await meet(sim, 'moon');
+    const edited = await photograph(sim, 'edited');
+    const conceded = await send(sim, { type: 'present', id: edited });
+    expect(conceded.find(event => event.type === 'speech')?.text).toContain('잘라 낸');
+    await send(sim, { type: 'ask', text: '타임코드는요?' });
+    expect(sim.snapshot().history.at(-1)!.text).not.toMatch(/제한선|넘어갔/);
+    await send(sim, { type: 'ask', text: '선미 제한선은요?' });
+    expect(sim.snapshot().history.at(-1)!.text).toContain('선미 제한선');
   });
 
   it('elicits the cargo remark through questions before Seo releases the photo', async () => {

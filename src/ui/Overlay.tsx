@@ -105,7 +105,7 @@ export function Overlay({
     () =>
       host.subscribe((e, heard) => {
         if (e.type === 'observation') {
-          sub.value =
+          sub.value = e.viaPhone ? e.text :
             (heard?.speaker && heard.clarity === 'high' ? names[heard.speaker] : u.unknown) +
             '　' +
             e.text +

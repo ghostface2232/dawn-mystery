@@ -1,7 +1,7 @@
 import type { CharacterId, MemoryEntry, SceneMemory, SceneParticipant, SceneRequest, SceneScript } from '../contracts/brain';
 import type { Actor, SpotId, ZoneId } from '../contracts/sim';
 import { cast, frame } from '../content/case/night';
-import { gossipLines } from '../content/case/gossip';
+import { gossipLines, rumorLine } from '../content/case/gossip';
 import { people, stage } from '../content/case/people';
 import { room } from '../content/case/ship';
 import { words } from '../content/case/evidence';
@@ -41,7 +41,7 @@ export function memories(s: State, id: CharacterId, authorizedFacts: string[]): 
     if (m.id.startsWith('seed-')) return m.topicIds.includes('public') ? [{
       ...m
     }] : [];
-    const content = m.topicIds.includes('locker') ? words.locker : m.topicIds.includes('pressure') ? words.pressureRumor : words.interviewRumor;
+    const content = rumorLine(id, m.topicIds);
     return [{
       ...m,
       content,
@@ -117,13 +117,13 @@ export function fallbackScene(req: SceneRequest): SceneScript {
     memories: []
   };
 }
-export function bindRumors(s: State, req: SceneRequest, script: SceneScript) {
+export function bindRumors(req: SceneRequest, script: SceneScript) {
   for (const p of req.participants) {
     const turn = script.turns.find(t => t.speaker === p.character.id);
     if (!turn) continue;
     for (const id of p.inclinedToShare) {
-      const original = s.ledgers[p.character.id].find(row => row.id === id);
-      if (original && !turn.text.includes(original.content)) turn.text += ' ' + original.content;
+      const projected = p.memories.find(row => row.id === id);
+      if (projected && !turn.text.includes(projected.content)) turn.text += ' ' + projected.content;
     }
   }
   return script;
@@ -155,12 +155,13 @@ export function commitTurn(s: State, scene: Scene, script: SceneScript) {
       });
     }
     for (const m of proposed) {
-      const parent = speaker.memories.some(r => r.id === m.parentId) ? s.ledgers[turn.speaker].find(r => r.id === m.parentId) : undefined;
+      if (m.parentId && !speaker.inclinedToShare.includes(m.parentId)) continue;
+      const parent = s.ledgers[turn.speaker].find(row => row.id === m.parentId);
       if (m.parentId && !parent) continue;
       addMemory(s, owner, {
         source: turn.viaPhone ? 'message' : 'hearsay',
         speaker: turn.speaker,
-        content: parent && firstSpeech && speaker.inclinedToShare.includes(parent.id) ? (parent.parentId ? words.rumorPrefix : '') + parent.content : m.content,
+        content: parent && firstSpeech ? (parent.parentId ? words.rumorPrefix : '') + parent.content : m.content,
         quote: turn.text,
         confidence: Math.max(0, Math.min(m.confidence, (parent?.confidence ?? 1) * .8)),
         parentId: parent?.id ?? null,

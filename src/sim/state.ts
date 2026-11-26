@@ -11,10 +11,11 @@ export interface Scene {
   place: Place;
   request: SceneRequest;
   played: number;
+  heardTurn?: number;
   script?: SceneScript;
 }
 export interface State {
-  version: 1;
+  version: 1 | 2;
   seed: number;
   now: number;
   seq: number;
@@ -54,7 +55,7 @@ export interface State {
 export function initial(seed: number): State {
   const tracks = nightTracks();
   return {
-    version: 1,
+    version: 2,
     seed,
     now: 80,
     seq: 0,

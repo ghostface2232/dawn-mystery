@@ -71,6 +71,7 @@ try {
       });
     });
   }
+  if (pathChoice === 'B') await page.clock.install();
   await page.goto('https://voyage.test/index.html');
   await page.evaluate(() => document.fonts.ready);
   const shot = async (name) => {
@@ -144,6 +145,8 @@ try {
       await expect(page.locator('.subtitle')).toBeVisible();
       await shot('lounge-overheard');
       await click('그늘 안쪽으로 물러서기');
+      // Each turn completes after two game minutes (24 walking ticks).
+      await page.clock.runFor(24000);
       await expect(page.locator('.subtitle')).toContainText('…', { timeout: 15000 });
       await page.locator('[data-spot=lounge]').click();
       await expect(page.locator('.subtitle')).toHaveCount(0);

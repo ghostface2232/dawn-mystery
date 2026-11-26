@@ -91,9 +91,9 @@ export class AudioHost {
       await context.resume();
       const host = new AudioHost(context, seed);
       host.onVisibility = () => smooth(host.visibility.gain, document.hidden ? 0 : 1, context.currentTime, 0.025);
-      document.addEventListener('visibilitychange', host.onVisibility);
       host.onVisibility();
       await host.loadRecordings();
+      document.addEventListener('visibilitychange', host.onVisibility);
       return host;
     } catch (error) {
       await context.close();
@@ -104,12 +104,12 @@ export class AudioHost {
   async loadRecordings() {
     const { recordedEffects } = await import('./recordings');
     await Promise.all(Object.entries(recordedEffects).map(async ([name, files]) => {
-      const decoded = await Promise.all(files.map(async file => {
+      const decoded = await Promise.allSettled(files.map(async file => {
         const response = await fetch(import.meta.env.BASE_URL + 'assets/audio/' + file);
         if (!response.ok) throw Error('Missing audio file: ' + file);
         return this.context.decodeAudioData(await response.arrayBuffer());
       }));
-      this.recordings.set(name as Effect, decoded);
+      this.recordings.set(name as Effect, decoded.flatMap(take => take.status === 'fulfilled' ? [take.value] : []));
     }));
   }
 

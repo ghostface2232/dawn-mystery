@@ -6,10 +6,11 @@ import { clock } from './host';
 export function Wait() {
   const { host, run } = useUi(),
     now = Math.floor(host.snapshot.value.now),
-    goals = Array.from({ length: Math.ceil((360 - now) / 30) }, (_, i) =>
+    rolling = Array.from({ length: Math.ceil((360 - now) / 30) }, (_, i) =>
       Math.min(360, now + (i + 1) * 30),
     ),
-    target = useSignal(goals[0] ?? 360),
+    target = useSignal(rolling[0] ?? 360),
+    goals = [...new Set([...rolling, 300, target.value])].filter(time => time >= now).sort((a, b) => a - b),
     waiting = useSignal(false);
   return (
     <>
@@ -29,13 +30,13 @@ export function Wait() {
         disabled={waiting.value}
         onClick={async () => {
           waiting.value = true;
-          const end = goals.includes(target.value) ? target.value : (goals[0] ?? 360);
+          const end = target.value;
           while (host.snapshot.value.now < end && !host.snapshot.value.verdict) {
             const before = host.snapshot.value.now;
-            const es = await run({ type: 'wait' });
+            const es = await run({ type: 'wait', until: end });
             if (host.snapshot.value.now === before || es.some((e) => e.type === 'notice')) break;
           }
-          target.value = Math.min(360, Math.floor(host.snapshot.value.now) + 30);
+          if (host.snapshot.value.now >= end) target.value = Math.min(360, end + 30);
           waiting.value = false;
         }}
       >

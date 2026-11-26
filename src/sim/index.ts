@@ -1,4 +1,4 @@
-import type { CharacterId, DialogueBrain, InterrogationRequest, SceneScript } from '../contracts/brain';
+import type { CharacterId, DialogueBrain, InterrogationRequest } from '../contracts/brain';
 import type { Command, Event, Simulation, Snapshot } from '../contracts/sim';
 import { objects, exhibits, words, reportFields, reportSlots } from '../content/case/evidence';
 import { cast } from '../content/case/night';
@@ -14,33 +14,59 @@ export function createSimulation(seed: number, brain: DialogueBrain): Simulation
 }
 export function loadSimulation(json: string, brain: DialogueBrain): Simulation {
   const s: State = JSON.parse(json);
-  if (s.version !== 1 || !Number.isFinite(s.now) || s.now < 80 || s.now > 360) throw new Error('Invalid voyage save');
+  if (![1, 2].includes(s.version) || !Number.isFinite(s.now) || s.now < 80 || s.now > 360) throw new Error('Invalid voyage save');
   // Original saves stored only the evidence that had been shown.
   s.stageIndex ??= perPerson(id => {
     const middle = nextStage(id, 0, s.shown[id], 0, false);
     return nextStage(id, middle, s.shown[id], 0, false);
   });
+  if (s.version === 1) migrateLegacyEvidence(s);
   return engine(s, brain, false);
 }
+
+function migrateLegacyEvidence(s: State) {
+  s.version = 2;
+  for (const item of s.notebook.entries) {
+    if (s.proof[item.id]?.includes('box') && item.text === exhibits.openedBox) {
+      s.proof[item.id] = s.proof[item.id]!.map(tag => tag === 'box' ? 'openedBox' : tag);
+    }
+  }
+  for (const scene of s.scenes) {
+    if (!scene.script) continue;
+    // Older saves may already have a raw player quotation bound to an unplayed line.
+    for (const turn of scene.script.turns.slice(scene.played)) {
+      const speaker = scene.request.participants.find(participant => participant.character.id === turn.speaker);
+      for (const id of speaker?.inclinedToShare ?? []) {
+        const raw = s.ledgers[turn.speaker].find(memory => memory.id === id)?.content;
+        const projected = speaker?.memories.find(memory => memory.id === id)?.content;
+        if (raw && projected && raw !== projected && !projected.includes(raw)) {
+          turn.text = turn.text.replaceAll(raw, projected);
+        }
+      }
+    }
+  }
+  if (s.shown.kang.includes('box')) {
+    const awake = nextStage('kang', 0, s.shown.kang, 0, false);
+    s.stageIndex.kang = Math.min(s.stageIndex.kang, nextStage('kang', awake, s.shown.kang, 0, false));
+  }
+}
 function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
-  const pending = new Map<string, Promise<SceneScript>>();
+  const pending = new Set<string>();
   let playback: 'generated' | 'scripted' = 'generated';
   function scriptFor(scene: Scene) {
-    if (playback === 'scripted' && scene.played === 0) {
-      scene.script = bindRumors(s, scene.request, fallbackScene(scene.request));
+    if (!scene.script || playback === 'scripted' && scene.played === 0 && scene.heardTurn === undefined) {
+      scene.script = bindRumors(scene.request, fallbackScene(scene.request));
       pending.delete(scene.id);
     }
-    return scene.script ?? pending.get(scene.id);
+    return scene.script;
   }
-  const prepare = (scene: Scene) => {
-    if (!scene.script) pending.set(scene.id, brain.synthesizeScene(structuredClone(scene.request)).then(script => {
-      if (pending.has(scene.id)) {
-        scene.script = bindRumors(s, scene.request, structuredClone(script));
-        pending.delete(scene.id);
-      }
-      return scene.script ?? script;
-    }));
-  };
+  function prepare(scene: Scene) {
+    if (scene.script) return;
+    pending.add(scene.id);
+    void brain.synthesizeScene(structuredClone(scene.request)).then(script => {
+      if (pending.delete(scene.id)) scene.script = bindRumors(scene.request, structuredClone(script));
+    }, () => pending.delete(scene.id));
+  }
   if (fresh) s.scenes = schedule(s);
   s.scenes.forEach(prepare);
   const player = () => place(s, 'purser');
@@ -73,7 +99,6 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
     }
     if (plan.step === 1) {
       move(s, 'kang', 'landing');
-      s.cam2.push(s.now);
     }
     if (plan.step === 2) move(s, 'kang', 'landing', 'C-2', words.retrieve);
     if (plan.step <= 2 && sees(s, 'kang')) {
@@ -85,6 +110,7 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
       };
       return;
     }
+    if (plan.step === 1) s.cam2.push(s.now);
     if (plan.step === 2) {
       if (s.pouch !== 'C-2') {
         s.trip = null;
@@ -112,7 +138,6 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
         return;
       }
       move(s, 'kang', 'passage-starboard', 'passage-starboard', words.dispose);
-      s.cam3.push(s.now);
     }
     if (plan.step >= 3 && plan.step <= 4 && sees(s, 'kang') && s.pouch === 'carried') {
       move(s, 'kang', 'landing', 'C-2', words.retrieve);
@@ -121,6 +146,7 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
       s.trip = { ...plan, step: 5, at: s.now + 2 };
       return;
     }
+    if (plan.step === 3) s.cam3.push(s.now);
     if (plan.step === 4) s.pouch = 'overboard';
     if (plan.step >= 4) {
       move(s, 'kang', 'dorm');
@@ -159,14 +185,15 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
       }
       if (s.trip && s.now >= s.trip.at) trip(events);
       for (const sc of [...s.scenes]) {
-        if (sc.place.zone === player().zone || s.now < sc.request.now + 2 * (sc.played + 1)) continue;
-        const script = await scriptFor(sc);
-        if (script && sc.played < script.turns.length) commitTurn(s, sc, script);
-        if (!script || sc.played >= script.turns.length) s.scenes = s.scenes.filter(x => x !== sc);
+        if (s.now < sc.request.now + 2 * (sc.played + 1)) continue;
+        const script = scriptFor(sc);
+        if (sc.played < script.turns.length) commitTurn(s, sc, script);
+        if (sc.played >= script.turns.length) s.scenes = s.scenes.filter(x => x !== sc);
       }
       if (s.now % 30 === 0) {
         s.scenes = schedule(s);
         s.scenes.forEach(prepare);
+        await Promise.resolve();
       }
       if (waiting && (s.cam2.at(-1) === s.now || s.cam3.at(-1) === s.now || s.now % 30 === 0 && s.scenes.some(sc => room(sc.place.zone).spots.find(x => x.id === sc.place.spot)?.camera))) {
         const camera = s.cam3.at(-1) === s.now ? 3 : s.cam2.at(-1) === s.now ? 2 : s.scenes.map(sc => room(sc.place.zone).spots.find(x => x.id === sc.place.spot)?.camera).find(Boolean);
@@ -207,10 +234,14 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
   function acknowledgeEvidence(id: CharacterId, events: Event[]) {
     const previousStage = s.stageIndex[id];
     const reached = nextStage(id, previousStage, s.shown[id], 0, false);
-    if (reached === previousStage) return;
+    const capAfterEdit = id === 'moon' && reached === 1 && previousStage === 1
+      && s.shown.moon.includes('cap') && !s.statements.some(row => s.facts[row.id]?.includes('moon.crossed-stern-line'));
+    if (reached === previousStage && !capAfterEdit) return;
     s.stageIndex[id] = reached;
     const testimony = people[id].stages[reached]!;
-    const line = reached === 1 && people[id].stages.length === 3 ? testimony.facts[0]!.text : testimony.claims[0]!;
+    const admitsFact = reached === 1 && people[id].stages.length === 3
+      && (id !== 'moon' || s.shown.moon.includes('cap'));
+    const line = admitsFact ? testimony.facts[0]!.text : testimony.claims[0]!;
     const statement = { id: 'a' + ++s.seq, t: s.now, speaker: id, text: line };
     s.statements.push(statement);
     s.facts[statement.id] = testimony.facts.filter(f => f.text === line).map(f => f.id);
@@ -358,6 +389,7 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
       case 'inspect': {
         const obj = objects.find(o => o.id === c.id);
         if (!obj || obj.zone !== p.zone || obj.spot !== p.spot && obj.spot !== p.zone) return denied();
+        if (obj.id === 'cutPadlock' && !canCutPadlock()) return denied();
         events.push(...await elapse(obj.minutes));
         if (s.verdict) break;
         let key = obj.id,
@@ -371,7 +403,9 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
           } else if (s.disturbed) key = 'disturbed';
           description = exhibits[key] ?? description;
         }
-        if (key === 'box' && s.truckOpened) description = exhibits.openedBox!; else if (key === 'box' && s.pouch === 'recovered') {
+        if (key === 'box' && s.truckOpened) {
+          description = exhibits.openedBox!;
+        } else if (key === 'box' && s.pouch === 'recovered') {
           description = exhibits.matchedKey!;
           s.truckOpened = true;
         }
@@ -379,6 +413,11 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
           s.pouch = 'recovered';
           s.available.push('pouch');
           expose('pouch', exhibits.pouch!, events);
+        }
+        if (key === 'cutPadlock') {
+          s.truckOpened = true;
+          key = 'box';
+          description = exhibits.openedBox!;
         }
         if (key === 'reader') s.patrol.push(s.now);
         if (key === 'log') description += [...s.patrol].map(t => ' / ' + Math.floor(t / 60).toString().padStart(2, '0') + ':' + Math.floor(t % 60).toString().padStart(2, '0')).join('');
@@ -390,7 +429,9 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
         const at = s.displays[c.id];
         const visibleObject = ['stain', 'watch', 'table', 'cap'].includes(c.id) && objects.some(o => o.id === c.id && o.zone === p.zone && o.spot === p.spot);
         if (!visibleObject && !s.available.includes(c.id) && (!at || at.zone !== p.zone || at.spot !== p.spot)) return denied();
-        entry(s, 'photo', (c.id === 'box' && s.truckOpened ? exhibits.openedBox : undefined) ?? exhibits[c.id] ?? objects.find(o => o.id === c.id)?.description ?? words.normal, [c.id]);
+        const proof = c.id === 'box' && s.truckOpened ? 'openedBox' : c.id;
+        const text = exhibits[proof] ?? objects.find(object => object.id === proof)?.description ?? words.normal;
+        entry(s, 'photo', text, [proof]);
         break;
       }
       case 'cctv': {
@@ -411,7 +452,11 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
             outfit: blurred ? words.unknown : f.outfit
           }];
         });
-        const key = c.camera === 3 && Math.floor(c.t) === 36 ? 'ambiguous' : c.camera === 2 && s.cam2.some(t => c.t >= t && c.t < t + 2) ? 'cam2' : c.camera === 3 && s.cam3.some(t => c.t >= t && c.t < t + 2) ? 'cam3' : 'footage';
+        let key = 'footage';
+        if (c.camera === 3 && Math.floor(c.t) === 36) key = 'ambiguous';
+        const crossing = frames.find(frame => frame.actor === 'kang');
+        if (c.camera === 2 && crossing?.spot === 'landing' && s.cam2.some(t => c.t >= t && c.t < t + 2)) key = 'cam2';
+        if (c.camera === 3 && crossing?.spot === 'passage-starboard' && s.cam3.some(t => c.t >= t && c.t < t + 2)) key = 'cam3';
         const text = exhibits[key] ?? (frames.length ? words.normal : words.empty);
         events.push({
           type: 'footage',
@@ -428,27 +473,28 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
         const sc = s.scenes.find(x => x.id === c.scene);
         if (!sc) return denied();
         if (c.type === 'listen' && sc.place.zone !== p.zone) return denied();
-        const script = await scriptFor(sc);
-        if (!script) return denied();
-        const count = c.type === 'listen' ? sc.played + 1 : c.played;
-        if (!Number.isInteger(count) || count < sc.played || count > script.turns.length) return denied();
-        if (c.type === 'listen') {
-          const turn = script.turns[sc.played]!,
-            text = c.clarity === 'high' ? turn.text : turn.text.split(/\s+/u).filter(w => w.length > 1).slice(0, 1).join('') || words.muffled;
-          entry(s, 'overheard', text, [], turn.speaker);
-          events.push({
-            type: 'observation',
-            id: sc.id,
-            text
-          });
+        const script = scriptFor(sc);
+        if (c.type === 'interrupt') {
+          if (c.played !== sc.played) return denied();
+          s.scenes = s.scenes.filter(scene => scene !== sc);
+          break;
         }
-        while (sc.played < count) commitTurn(s, sc, script);
-        if (c.type === 'interrupt' || sc.played === script.turns.length) s.scenes = s.scenes.filter(x => x !== sc);
+        if (sc.heardTurn === sc.played) break;
+        sc.heardTurn = sc.played;
+        const turn = script.turns[sc.played]!;
+        if (turn.viaPhone) {
+          events.push({ type: 'observation', id: sc.id, text: words.typing, viaPhone: true });
+          break;
+        }
+        const text = c.clarity === 'high' ? turn.text : turn.text.split(/\s+/u).find(word => word.length > 1) ?? words.muffled;
+        entry(s, 'overheard', text, [], turn.speaker);
+        events.push({ type: 'observation', id: sc.id, text, viaPhone: false });
         break;
       }
       case 'wait':
         if (p.zone !== 'office') return denied();
-        events.push(...await elapse(30, true));
+        if (c.until !== undefined && (!Number.isFinite(c.until) || c.until < s.now)) return denied();
+        events.push(...await elapse(Math.min(30, (c.until ?? s.now + 30) - s.now), true));
         break;
       case 'pin':
         if (c.from === c.to || !Object.hasOwn(s.proof, c.from) || !Object.hasOwn(s.proof, c.to)) return denied();
@@ -471,7 +517,20 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
   }
   // Serialize mutations across provider awaits without tying the clock to their latency.
   let previous = Promise.resolve();
-  let before: string | null = null;
+  let before: State | null = null;
+  function canCutPadlock() {
+    const recorded = Object.values(s.proof).flat();
+    return s.now >= 300 && s.pouch === 'overboard' && !s.truckOpened && recorded.includes('box') && recorded.includes('manifest');
+  }
+  function save() {
+    const boundary = before ?? s;
+    for (const scene of boundary.scenes) {
+      if (scene.script) continue;
+      const live = s.scenes.find(active => active.id === scene.id);
+      scene.script = live ? scriptFor(live) : bindRumors(scene.request, fallbackScene(scene.request));
+    }
+    return JSON.stringify(boundary);
+  }
   function option(id: string) {
     return {
       id,
@@ -480,7 +539,7 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
   }
   function queue(fn: () => Promise<Event[]>) {
     const result = previous.then(async () => {
-      before = JSON.stringify(s);
+      before = structuredClone(s);
       try {
         return structuredClone(await fn());
       } finally {
@@ -493,19 +552,10 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
   }
   return {
     ship: structuredClone(ship),
-    interactables: objects.map(({
-      id,
-      label,
-      zone,
-      spot,
-      minutes
-    }) => ({
-      id,
-      label,
-      zone,
-      spot,
-      minutes
-    })),
+    get interactables() {
+      return objects.filter(object => object.id !== 'cutPadlock' || canCutPadlock())
+        .map(({ id, label, zone, spot, minutes }) => ({ id, label, zone, spot, minutes }));
+    },
     reportSlots: structuredClone(reportSlots),
     reportFields: structuredClone(reportFields),
     brainStatus: () => brain.status(),
@@ -543,14 +593,7 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
     }),
     search: q => structuredClone(s.notebook.entries.filter(n => n.text.includes(q))),
     voyage: () => s.verdict ? voyage(s) : null,
-    save: () => before ?? JSON.stringify(s),
-    checkpoint: () => {
-      const saved = previous.then(async () => {
-        await Promise.all(pending.values());
-        return JSON.stringify(s);
-      });
-      previous = saved.then(() => { }, () => { });
-      return saved;
-    }
+    save,
+    checkpoint: async () => save()
   };
 }

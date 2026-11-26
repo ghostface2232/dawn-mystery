@@ -450,7 +450,7 @@
           ],
           "concealedFrom": [],
           "zoom": 1,
-          "objects": {}
+          "objects": { "lockerTrace": [45, 73] }
         },
         "rail-hide": {
           "at": [
@@ -1139,6 +1139,7 @@
           "concealedFrom": [],
           "zoom": 1.18,
           "objects": {
+            "cutPadlock": [68, 64],
             "box": [
               63,
               60

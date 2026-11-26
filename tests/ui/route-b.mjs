@@ -187,9 +187,32 @@ try {
     await click('촬영');
     await back();
     await back();
-    await move('corridor', 'lounge', 'landing');
-    await page.getByLabel('조사 위치').selectOption('C-2');
-    await page.locator('[data-object="C-2"]').click();
+    await move('corridor', 'lounge');
+    await page.locator('[data-person="seo"]').click();
+    await click('현장에서 면담');
+    const table = page.getByLabel('자료 제시', { exact: true });
+    await table.selectOption(await table.locator('option').filter({ hasText: '협탁 모서리' }).getAttribute('value'));
+    await click('자료 제시');
+    await ask('계약서 찍으셨습니까?');
+    await expect(page.locator('.transcript')).toContainText('원본 사진');
+    await click('단말 카메라');
+    await click('촬영');
+    await back();
+    await back();
+    await move('landing', 'store');
+    await page.locator('[data-person="jung"]').click();
+    await click('현장에서 면담');
+    await ask('계단참에서 누구를 봤습니까?');
+    await expect(page.locator('.transcript')).toContainText('C구역');
+    await back();
+    await move('landing');
+    await page.locator('[data-object="lockerTrace"]').click();
+    const trace = await page.locator('.record').innerText();
+    const locker = trace.match(/[A-D]-[1-4]/u)?.[0];
+    if (!locker) throw Error('Landing inspection gave no locker lead.');
+    await back();
+    await page.getByLabel('조사 위치').selectOption(locker);
+    await page.locator('[data-object="' + locker + '"]').click();
     await click('단말 카메라');
     await click('촬영');
     await back();
@@ -230,7 +253,7 @@ try {
     ['evidence1', pathChoice === 'B' ? '광각 원본' : '가죽 모서리'],
     [
       'evidence2',
-      pathChoice === 'B' ? '공구함' : pathChoice === 'A' ? '협탁 모서리' : '꺼내는 장면',
+      pathChoice === 'B' ? '공구함' : pathChoice === 'A' ? '계약서 사진 구석' : '꺼내는 장면',
     ],
   ]) {
     const field = page.locator('[data-field="' + key + '"]');

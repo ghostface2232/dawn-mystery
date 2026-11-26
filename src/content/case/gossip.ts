@@ -1,3 +1,4 @@
+import { words } from './evidence';
 import type { CharacterId } from '../../contracts/brain';
 
 interface GossipVoice {
@@ -69,7 +70,7 @@ const exchanges: Exchange[] = [
         closing: "그 말 내뱉고 제가 어디로 갔는지는 다들 보지도 못했잖아요."
       },
       jung: {
-        calm: "들었지. 그렇다고 끝에 한마디만 뚝 떼어 옮기진 않으마.",
+        calm: "들었소. 그렇다고 끝에 한마디만 뚝 떼어 옮기진 않겠소.",
         guarded: "그러니 여기 앉아서 바로잡아요. 내가 누구 입에서 들었는지 짚어 줄 테니.",
         followup: "라운지 고함은 남한테 들은 게 아니라 내 두 귀로 들었네.",
         closing: "나도 딱 거기까지여. 뒤를 밟아 본 건 아니거든."
@@ -102,8 +103,8 @@ const exchanges: Exchange[] = [
       },
       kang: {
         calm: "그건 좀 정확하게 적어 주십시오.",
-        guarded: "서명 얘기는 남들 오가는 데서 꺼내지 마십시오.",
-        followup: "한 칸에 묶어 적으면 나중에 짐 책임까지 제가 다 떠안게 됩니다.",
+        guarded: "서류 얘기는 화주 쪽하고 정리하실 일입니다.",
+        followup: "운송인하고 화주 칸이 섞이면 정산이 꼬입니다.",
         closing: "선적 명부에 누가 뭐라고 올려놨는지부터 확인하시죠."
       }
     }
@@ -161,8 +162,8 @@ const exchanges: Exchange[] = [
       kang: {
         calm: "그 렌즈, 이쪽 겨눈 겁니까?",
         guarded: "남의 얼굴 함부로 찍어 올리지 마십시오.",
-        followup: "화면 모서리로 스쳐 지나가는 사람도 다 찍힙니까?",
-        closing: "누군지 보이지도 않으면 함부로 이름 붙이지 마십시오."
+        followup: "화물차나 짐칸까지 같이 찍히는 건 반갑지 않습니다.",
+        closing: "얼굴이나 차량 번호가 잡히지 않게만 해 주십시오."
       },
       moon: {
         calm: "아니에요, 방금 찍은 컷 재생해 보는 중이에요.",
@@ -192,7 +193,7 @@ const exchanges: Exchange[] = [
     voices: {
       kang: {
         calm: "방수문 열리면 안내부터 나옵니까?",
-        guarded: "열쇠 하나면 열 수 있다는 말도 있던데요.",
+        guarded: "입항 준비 전엔 차 상태만 잠깐 보러 내려가는 것도 안 됩니까?",
         followup: "하역할 때 운전석에 타는 것도 지시 떨어질 때까지 기다려야 합니까?",
         closing: "차부터 빼라는 말 나오면 바로 알려 주십시오."
       },
@@ -224,15 +225,15 @@ const exchanges: Exchange[] = [
     voices: {
       moon: {
         calm: "근무복 반사띠, 어두운 데서 불빛 받으면 노출이 확 날아가겠어요.",
-        guarded: "감시 화면 뭉개진 걸 제 탓으로 돌리시면 안 돼요.",
-        followup: "저 구형 모니터로 보면 줄 사이 검은 틈이 통째로 날아가 버릴걸요.",
-        closing: "누가 입었는지 따지기 전에 반사띠 무늬부터 제대로 봐야겠어요."
+        guarded: "어두운 갑판에서 찍으면 반사광 때문에 화면이 하얗게 날아가곤 해요.",
+        followup: "밤에는 조끼나 근무복 반사띠만 번쩍 떠서 실루엣이 뭉개지거든요.",
+        closing: "그래서 야간 촬영할 땐 노출부터 확 낮춰 두고 찍어요."
       },
       lee: {
         calm: "제 근무복 등엔 가로로 줄 하나예요. 밤에 잘 보이라고 붙인 거거든요.",
-        guarded: "저도 마찬가지예요. 번진 줄 하나만 보고 제 이름 갖다 붙이면 진짜 곤란하죠.",
+        guarded: "밤에 잘 보이라고 붙인 건데, 어두울 땐 빛만 번쩍 보일 때가 많죠.",
         followup: "제 옷은 지금 바로 등 돌려 보여 드려도 확인됩니다.",
-        closing: "번져 보이는 건 저 낡은 모니터 탓이지, 제 근무복 무늬가 바뀐 게 아니잖아요."
+        closing: "저도 밤 당직 설 땐 가로 한 줄짜리 근무복부터 챙겨 입습니다."
       }
     }
   },
@@ -248,7 +249,7 @@ const exchanges: Exchange[] = [
         calm: "감사합니다, 갑판장님. 당직 정리되면 바로 마실게요.",
         guarded: "갑판장님, 제 근무 얘기는 지금 말고 나중에 하시죠.",
         followup: "지금은 보고 올릴 게 먼저라서요. 따뜻한 건 정말 감사합니다.",
-        closing: "하선하고 나면 컵은 제가 챙겨서 돌려드릴게요."
+        closing: "다 마시고 빈 컵은 제가 치워 놓겠습니다. 감사합니다, 갑판장님."
       }
     }
   }
@@ -264,4 +265,16 @@ export function gossipLines(id: CharacterId, partners: CharacterId[], guarded: b
     ...voices.map(voice => voice.followup),
     ...voices.map(voice => voice.closing)
   ];
+}
+
+const relayLines = {
+  jung: ['사무장이 그날 밤 행적을 묻고 다닌다더군.', '사무장이 말이 앞뒤가 맞는지 따져 물었다더군.', '사무장이 보관함 쪽을 살핀다더군.'],
+  kang: ['사무장이 행적을 묻고 다닌답니다.', '사무장이 진술을 따져 물었답니다.', '사무장이 보관함을 살핀답니다.'],
+  seo: ['사무장님이 당시 행적을 확인 중이라고 합니다.', '사무장님이 진술의 모순을 지적하셨다고 합니다.', '사무장님이 보관함 주변을 확인 중이라고 합니다.'],
+};
+
+export function rumorLine(speaker: CharacterId, topics: string[]) {
+  const lines = speaker === 'jung' || speaker === 'kang' || speaker === 'seo' ? relayLines[speaker] :
+    [words.interviewRumor, words.pressureRumor, words.locker];
+  return lines[topics.includes('locker') ? 2 : topics.includes('pressure') ? 1 : 0]!;
 }

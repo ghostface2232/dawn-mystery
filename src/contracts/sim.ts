@@ -326,6 +326,7 @@ export interface PromiseCommand {
 export interface WaitCommand {
   /** Selects this operation. */
   type: 'wait';
+  until?: GameMinute;
 }
 
 /** Send one question during an interview for two game minutes. */
@@ -475,6 +476,7 @@ export interface InspectionEvent extends TextEvent {
 export interface ObservationEvent extends TextEvent {
   /** Identifies the purser's observation. */
   type: 'observation';
+  viaPhone: boolean;
 }
 
 /** Emitted for a spoken interview reply or an immediate reaction to presented evidence. */
@@ -572,6 +574,6 @@ export interface Simulation {
   voyage(): VoyageLog | null;
   /** Serialize the last completed input. */
   save(): string;
-  /** Wait for pending commands and scene scripts before serialization. */
+  /** Capture the last completed command and materialize outstanding scenes. */
   checkpoint(): Promise<string>;
 }

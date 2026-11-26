@@ -2,11 +2,10 @@ import type { Report, Verdict } from '../contracts/sim';
 import { answerKey, conductKey } from '../content/case/evidence';
 import { cast } from '../content/case/night';
 const pairs: Record<string, string[]> = {
-  pouch: ['seoPhoto', 'table', 'stain', 'watch', 'jacket', 'manifest', 'box', 'original', 'caught', 'seo-account', 'kang-account', 'seo.pouch-on-table', 'kang.pushed-baek', 'kang.hid-pouch'],
-  original: ['box'],
+  pouch: ['seoPhoto', 'table', 'stain', 'watch', 'jacket', 'manifest', 'openedBox', 'original', 'caught', 'seo-account', 'kang-account', 'seo.pouch-on-table', 'kang.pushed-baek', 'kang.hid-pouch'],
+  original: ['openedBox'],
   caught: ['disturbed', 'cam2', 'jacket', 'original', 'kang-account', 'kang.pushed-baek', 'kang.hid-pouch'],
-  disturbed: ['cam2', 'cam3'],
-  cam2: ['cam3']
+  openedBox: ['cam2', 'cam3']
 };
 export function judge(r: Report, proof: Record<string, string[]>): Verdict {
   const [a, b] = r.evidence,

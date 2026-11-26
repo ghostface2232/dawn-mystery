@@ -17,11 +17,13 @@ class Brain implements DialogueBrain {
   }
   async interrogate(req: InterrogationRequest) {
     this.interviews.push(req);
+    const topic = req.topics.find(hint => hint.keywords.some(keyword => req.playerUtterance.includes(keyword)));
+    const speech = topic?.scriptedLine ?? req.revealable[0]?.text ?? req.character.claims[0]!;
     return {
       origin: 'scripted' as const,
-      speech: req.revealable[0]?.text ?? req.character.claims[0]!,
+      speech,
       poseState: 'neutral' as const,
-      revealedFactIds: [...req.revealable.map(f => f.id), 'forged'],
+      revealedFactIds: [...req.revealable.filter(fact => fact.text === speech).map(fact => fact.id), 'forged'],
       detectedProbeIds: req.playerUtterance.includes('보관함') ? ['locker', 'locker', 'forged'] : ['forged']
     };
   }
@@ -144,6 +146,18 @@ function bot(seed = 7, brain = new Brain(), saved?: string) {
     const speech = events.find(e => e.type === 'speech')!;
     if (!('id' in speech)) throw new Error('Missing reply');
     expect(speech.text).toBe(privateAccount(who));
+    const questions: Record<CharacterId, string[]> = {
+      kang: ['화물은요?', '술병은요?', '휴대폰은요?', '파우치는요?'],
+      lee: ['자정에는요?'],
+      seo: ['누명은요?'],
+      moon: ['선미 제한선은요?', '협찬은요?'],
+      yoon: ['시신은요?', '누명은요?'],
+      jung: ['차량 갑판은요?']
+    };
+    for (const text of questions[who]) {
+      const followup = await cmd({ type: 'ask', text });
+      expect(followup.find(event => event.type === 'speech')?.text).not.toBe(speech.text);
+    }
     await cmd({
       type: 'underline',
       id: speech.id
@@ -169,6 +183,110 @@ function bot(seed = 7, brain = new Brain(), saved?: string) {
   };
 }
 describe('headless voyage', () => {
+  it('waits only to the selected minute', async () => {
+    const b = bot();
+    await b.pos('office');
+    await b.cmd({ type: 'wait', until: 83 });
+    expect(b.sim.snapshot().now).toBe(83);
+  });
+
+  it('materializes pending scenes without waiting for the provider', async () => {
+    class Pending extends Brain {
+      override synthesizeScene(): Promise<SceneScript> {
+        return new Promise(() => {});
+      }
+    }
+    const b = bot(7, new Pending());
+    const saved = await b.sim.checkpoint();
+    expect(JSON.parse(saved).scenes.every((scene: { script?: SceneScript }) => scene.script)).toBe(true);
+    expect(b.sim.save()).toBe(saved);
+  }, 500);
+
+  it('saves the last completed command during an outstanding interview', async () => {
+    let started!: () => void;
+    const active = new Promise<void>(resolve => { started = resolve; });
+    let finish!: () => void;
+    const release = new Promise<void>(resolve => { finish = resolve; });
+    class DelayedInterview extends Brain {
+      override async interrogate(req: InterrogationRequest) {
+        started();
+        await release;
+        return super.interrogate(req);
+      }
+    }
+    const b = bot(7, new DelayedInterview());
+    await b.talk('lee');
+    const before = b.sim.save();
+    const question = b.cmd({ type: 'ask', text: '순찰은요?' });
+    await active;
+    try {
+      expect(await b.sim.checkpoint()).toBe(before);
+    } finally {
+      finish();
+      await question;
+    }
+  }, 500);
+
+  it('migrates legacy box photos according to the contents actually documented', async () => {
+    const b = bot();
+    const legacy = JSON.parse(b.sim.save());
+    legacy.version = 1;
+    legacy.shown.kang = ['original', 'manifest', 'box'];
+    legacy.stageIndex.kang = 2;
+    legacy.notebook.entries.push(
+      { id: 'locked', kind: 'photo', text: '철제 공구함', t: 300 },
+      { id: 'verified', kind: 'photo', text: exhibits.openedBox, t: 320 }
+    );
+    legacy.proof.locked = ['box'];
+    legacy.proof.verified = ['box'];
+    const saved = JSON.parse(bot(7, new Brain(), JSON.stringify(legacy)).sim.save());
+    expect(saved.proof.locked).toEqual(['box']);
+    expect(saved.proof.verified).toEqual(['openedBox']);
+    expect(saved.stageIndex.kang).toBeLessThan(2);
+  });
+
+  it('does not grant a locker approach for a vending stop', async () => {
+    const b = bot();
+    await b.bait();
+    await b.pos('landing');
+    await b.sim.advance(24 * 12);
+    const vending = JSON.parse(b.sim.save()).tracks.kang.find((row: {spot: string}) => row.spot === 'vending');
+    await b.pos('office');
+    const events = await b.cmd({ type: 'cctv', camera: 2, t: vending.t });
+    expect(events.find(event => event.type === 'footage')?.text).not.toBe(exhibits.cam2);
+  });
+
+  it('listening cannot advance the completion clock or repeat a line', async () => {
+    const b = bot();
+    const sc = b.sim.snapshot().scenes[0]!;
+    await b.pos(sc.place.zone, sc.place.zone === 'store' ? 'store-aisle' : sc.place.zone === 'lounge' ? 'booth' : 'dorm-curtain');
+    await b.cmd({ type: 'listen', scene: sc.id, clarity: 'high' });
+    expect(b.sim.snapshot().scenes.find(scene => scene.id === sc.id)?.played).toBe(0);
+    expect(await b.sim.command({ type: 'listen', scene: sc.id, clarity: 'high' })).toEqual([]);
+    const resumed = bot(7, new Brain(), await b.sim.checkpoint());
+    expect(await resumed.sim.command({ type: 'listen', scene: sc.id, clarity: 'high' })).toEqual([]);
+    await resumed.sim.advance(24);
+    await b.sim.advance(24);
+    expect(b.sim.snapshot().scenes.find(scene => scene.id === sc.id)?.played).toBe(1);
+    expect(await resumed.sim.checkpoint()).toBe(await b.sim.checkpoint());
+  });
+
+  it('keeps phone text out of audible observations', async () => {
+    class Phone extends Brain {
+      override async synthesizeScene(req: SceneRequest) {
+        const script = await super.synthesizeScene(req);
+        script.turns[0]!.viaPhone = true;
+        return script;
+      }
+    }
+    const b = bot(7, new Phone());
+    const sc = b.sim.snapshot().scenes[0]!;
+    await b.pos(sc.place.zone, sc.place.zone === 'store' ? 'store-aisle' : sc.place.zone === 'lounge' ? 'booth' : 'dorm-curtain');
+    const events = await b.cmd({ type: 'listen', scene: sc.id, clarity: 'high' });
+    expect(events).not.toContainEqual(expect.objectContaining({ type: 'observation', text: b.brain.scenes[0]!.participants[0]!.scriptedLines[0] }));
+    expect(b.sim.snapshot().notebook.entries).toHaveLength(0);
+  });
+
   it('solves A using the consented 00:15 photograph and the recovered pouch', async () => {
     const b = bot();
     const table = await b.inspect('table');
@@ -181,8 +299,15 @@ describe('headless voyage', () => {
       type: 'ask',
       text: '사진'
     });
-    const photograph = await b.photo('seoPhoto'),
-      pouch = await b.inspect('C-2');
+    const photograph = await b.photo('seoPhoto');
+    await b.account('seo');
+    await b.talk('jung');
+    const directions = await b.cmd({ type: 'ask', text: '계단참은요?' });
+    expect(directions.find(event => event.type === 'speech')?.text).toContain('C구역');
+    await b.inspect('lockerTrace');
+    const trace = b.sim.snapshot().notebook.entries.at(-1)!.text;
+    const locker = trace.match(/[A-D]-[1-4]/u)![0];
+    const pouch = await b.inspect(locker);
     await b.account('kang', pouch);
     await b.otherAccounts();
     await b.account('moon', await b.inspect('cap'));
@@ -209,6 +334,8 @@ describe('headless voyage', () => {
       text: '원본'
     });
     const video = await b.photo('original');
+    await b.account('moon');
+    await b.inspect('jacket');
     await b.otherAccounts();
     await b.account('seo', await b.inspect('table'));
     const manifest = await b.inspect('manifest');
@@ -271,7 +398,7 @@ describe('headless voyage', () => {
     expect(tracks.some(f => f.t >= 80 && f.spot === 'vending')).toBe(true);
     expect(tracks.some(f => f.t >= 80 && f.spot === 'C-2')).toBe(false);
   });
-  it('accepts independent evidence after a rumor triggers disposal', async () => {
+  it('requires the cut padlock to establish motive after disposal', async () => {
     const b = bot();
     await b.talk('jung');
     await b.cmd({
@@ -279,18 +406,35 @@ describe('headless voyage', () => {
       text: '보관함 점검 소식 들으셨어요?'
     });
     await b.pos('office');
-    let crossing:number|null=null;
-    while(crossing===null && b.sim.snapshot().now<260){
-      const events=await b.cmd({type:'wait'});
-      if(events.some(e=>e.type==='notice' && e.camera===3))crossing=b.sim.snapshot().now;
+    let crossing: number | undefined;
+    while (crossing === undefined && b.sim.snapshot().now < 260) {
+      const events = await b.cmd({ type: 'wait' });
+      if (events.some(event => event.type === 'notice' && event.camera === 3)) crossing = b.sim.snapshot().now;
     }
-    expect(crossing).not.toBeNull();
-    await b.cmd({type:'cctv',camera:3,t:crossing!});
+    expect(crossing).toBeDefined();
+    await b.cmd({ type: 'cctv', camera: 3, t: crossing! });
     const record = b.sim.snapshot().notebook.entries.at(-1)!;
     const disturbance = await b.inspect('C-2');
     expect(b.sim.search(exhibits.disturbed!)).toHaveLength(1);
     expect(record.text).toBe(exhibits.cam3);
-    expect((await b.report(record.id, disturbance)).ending).toBe('perfect');
+    const fallback = bot(7, new Brain(), await b.sim.checkpoint());
+    expect((await b.report(record.id, disturbance)).ending).toBe('insufficient');
+    await fallback.otherAccounts();
+    await fallback.account('seo', await fallback.inspect('table'));
+    await fallback.account('moon', await fallback.inspect('cap'));
+    await fallback.pos('office');
+    await fallback.sim.advance((300 - fallback.sim.snapshot().now) * 12);
+    const locked = await fallback.inspect('box');
+    expect(fallback.sim.interactables.some(obj => obj.id === 'cutPadlock')).toBe(false);
+    const manifest = await fallback.inspect('manifest');
+    const beforeCut = fallback.sim.snapshot().now;
+    const contents = await fallback.inspect('cutPadlock');
+    expect(fallback.sim.snapshot().now).toBe(beforeCut + 10);
+    await fallback.talk('kang');
+    for (const id of [record.id, manifest, locked]) await fallback.cmd({ type: 'present', id });
+    expect(JSON.parse(fallback.sim.save()).stageIndex.kang).toBe(1);
+    await fallback.account('kang', contents);
+    expect((await fallback.report(record.id, contents)).ending).toBe('perfect');
     expect(b.sim.voyage()!.pouch).toBe('overboard');
     expect(b.sim.voyage()!.ledgers.kang.some(m => m.topicIds.includes('locker') && m.parentId)).toBe(true);
   });
@@ -314,6 +458,7 @@ describe('headless voyage', () => {
   it('only commits the first two turns of an interrupted scene', async () => {
     const b = bot();
     const sc = b.sim.snapshot().scenes[0]!;
+    await b.sim.advance(48);
     await b.cmd({
       type: 'interrupt',
       scene: sc.id,
@@ -321,7 +466,7 @@ describe('headless voyage', () => {
     });
     await b.report('', '');
     const records = Object.values(b.sim.voyage()!.ledgers).flat().filter(m => m.id.startsWith('m'));
-    expect(records).toHaveLength(2);
+    expect(records.filter(row => sc.participants.includes(row.speaker as CharacterId))).toHaveLength(2);
   });
   it('preserves the walking ratio across repeated one-second ticks',async()=>{
     const a=bot(), b=bot();
@@ -368,7 +513,7 @@ describe('headless voyage', () => {
     const hide = sc.place.zone === 'store' ? 'store-aisle' : sc.place.zone === 'lounge' ? 'booth' : 'dorm-curtain';
     await b.pos(sc.place.zone, hide);
     await b.sim.advance(24, 'scripted');
-    expect(b.sim.snapshot().scenes.find(x => x.id === sc.id)?.played).toBe(0);
+    expect(b.sim.snapshot().scenes.find(x => x.id === sc.id)?.played).toBe(1);
     const event = await b.sim.command({
       type: 'listen',
       scene: sc.id,

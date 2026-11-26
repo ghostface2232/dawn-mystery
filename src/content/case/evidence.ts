@@ -9,7 +9,7 @@ export const objects: ObjectData[] = [
   {
     id: 'stain',
     label: '소주병과 카펫',
-    description: '굳은 핏자국 위로 술이 덮여 가장자리가 번졌다. 젖은 얼룩의 중심은 병 입구와 어긋나 있다.',
+    description: '먼저 스며든 핏자국 위로 술이 덮여 가장자리가 번졌다. 젖은 얼룩의 중심은 병 입구와 어긋나 있다.',
     zone: '301',
     spot: 'bedside',
     minutes: 10
@@ -94,6 +94,22 @@ export const objects: ObjectData[] = [
     spot: 'crew-end',
     minutes: 10
   },
+  {
+    id: 'cutPadlock',
+    label: '자물쇠 절단 요청',
+    description: '명부와 현장 사진을 대조한 뒤 갑판원에게 자물쇠 절단을 요청했다.',
+    zone: 'vehicle',
+    spot: 'truck',
+    minutes: 10
+  },
+  {
+    id: 'lockerTrace',
+    label: '기둥 뒤 걸쇠와 바닥 살피기',
+    description: 'C구역 두 번째 함(C-2)의 걸쇠만 끝까지 물리지 않았다. 그 아래 먼지에 반달 모양으로 쓸린 자국이 있다.',
+    zone: 'landing',
+    spot: 'landing',
+    minutes: 2
+  },
   ...lockers.map(id => ({
     id, label: id + ' 구명조끼함', description: '구명조끼가 가지런히 놓여 있다.',
     zone: 'landing' as const, spot: id, minutes: 10
@@ -123,6 +139,7 @@ export const words = {
   dispose: '난간으로 이동',
   searchTruck: '차량 확인',
   rules: ['직접 알지 못하는 세부 사항은 모른다고 답한다.', '들은 말은 출처와 함께 전한다.'],
+  typing: '휴대폰 화면을 두드린다.',
   muffled: '웅성거림',
   unknownQuestion: '기억과 별개인 질문입니다.',
   introductions: ['상황', '말씀', '처음', '이야기', '진술', '안녕'],
@@ -145,17 +162,59 @@ export const evidenceGroups = [
   { id: 'door', label: '문틈과 도어클로저', objectTags: ['gap', 'closer'] },
   { id: 'video', label: '광각 촬영 원본', objectTags: ['cap', 'edited', 'original', 'ambiguous', 'jacket'] },
   { id: 'locker', label: '보관함의 갈색 파우치', objectTags: ['C-2', 'pouch', 'disturbed', 'caught', 'cam2', 'cam3'] },
-  { id: 'cargo', label: '적재 명부와 공구함', objectTags: ['manifest', 'box'] }
+  { id: 'cargo', label: '적재 명부와 공구함', objectTags: ['manifest', 'box', 'openedBox'] }
 ];
 const options: Record<string, Option[]> = {
-  victim: [{ id: 'baek', label: '백상철' }, { id: 'lee', label: '이준' }],
-  time: [{ id: 'window', label: '00:15~00:45' }, { id: 'early', label: '00:00 이전' }],
-  place: [{ id: '301', label: '301호' }, { id: 'lounge', label: '라운지' }],
-  cause: [{ id: 'impact', label: '몸싸움 중 협탁 추돌' }, { id: 'fall', label: '단독 낙상' }],
+  victim: [
+    { id: 'baek', label: '백상철' },
+    { id: 'lee', label: '이준' },
+    { id: 'kang', label: '강태오' },
+    { id: 'jung', label: '정만수' },
+    { id: 'seo', label: '서유진' }
+  ],
+  time: [
+    { id: 'window', label: '00:15~00:45' },
+    { id: 'early', label: '00:00 이전' },
+    { id: 'before', label: '00:00~00:15' },
+    { id: 'late', label: '00:45~01:10' },
+    { id: 'discovery', label: '01:10 이후' }
+  ],
+  place: [
+    { id: '301', label: '301호' },
+    { id: 'lounge', label: '라운지' },
+    { id: 'stern', label: '선미 갑판' },
+    { id: 'store', label: '선내 편의점' },
+    { id: 'landing', label: '2층 계단참' }
+  ],
+  cause: [
+    { id: 'impact', label: '몸싸움 중 협탁 추돌' },
+    { id: 'fall', label: '단독 낙상' },
+    { id: 'stairs', label: '계단 추락' },
+    { id: 'strike', label: '둔기에 의한 타격' },
+    { id: 'poison', label: '급성 중독' }
+  ],
   culprit: [{ id: 'kang', label: '강태오' }, { id: 'yoon', label: '윤세라' }, { id: 'lee', label: '이준' }, { id: 'seo', label: '서유진' }, { id: 'moon', label: '문하린' }, { id: 'jung', label: '정만수' }],
-  removed: [{ id: 'both', label: '휴대폰과 가죽 파우치' }, { id: 'phone', label: '휴대폰만' }],
-  staging: [{ id: 'drunk', label: '만취 낙상' }, { id: 'none', label: '위장 없음' }],
-  motive: [{ id: 'threat', label: '미신고 비자금 적발 시 책임 전가 협박' }, { id: 'land', label: '부지 계약 분쟁' }]
+  removed: [
+    { id: 'both', label: '휴대폰과 가죽 파우치' },
+    { id: 'phone', label: '휴대폰만' },
+    { id: 'none', label: '없음' },
+    { id: 'paper', label: '계약서만' },
+    { id: 'watch', label: '손목시계와 지갑' }
+  ],
+  staging: [
+    { id: 'drunk', label: '만취 낙상' },
+    { id: 'none', label: '위장 없음' },
+    { id: 'theft', label: '객실 절도' },
+    { id: 'assault', label: '외부인 습격' },
+    { id: 'self', label: '자해 사고' }
+  ],
+  motive: [
+    { id: 'threat', label: '미신고 비자금 적발 시 책임 전가 협박' },
+    { id: 'land', label: '부지 계약 분쟁' },
+    { id: 'none', label: '해당 없음' },
+    { id: 'debt', label: '개인 채무 분쟁' },
+    { id: 'revenge', label: '부당 해고에 대한 보복' }
+  ]
 };
 export const conduct: Record<string, string> = {
   yoon: '계약서를 찾으러 들어갔다 시신을 보고 도주',
@@ -169,16 +228,29 @@ export const reportSlots: Record<string, Option[]> = Object.fromEntries(Object.e
 export const conductKey: Record<string, string> = {
   jung: 'account-0', seo: 'account-1', moon: 'account-2', lee: 'account-3', yoon: 'account-4', kang: 'account-5'
 };
-reportSlots.conduct = Object.entries(conductKey).map(([character, id]) => ({ id, label: conduct[character]! }));
+const alternateConduct: Record<string, string[]> = {
+  kang: ['다인실에서 취침', '미신고 화물의 소유권을 두고 말다툼', '자판기에서 음료를 사고 바로 복귀', '하역 지시를 받고 차량 갑판에서 대기'],
+  seo: ['결재를 마친 뒤 바로 퇴실', '부지 계약서를 회수해 보관', '대표의 지시로 휴대폰 보관', '화물 명부에 운송 품목 추가'],
+  moon: ['공개 갑판에서 야경만 촬영', '승객 간 다툼을 몰래 생중계', '의뢰를 받고 화물차 번호 촬영', '홍보팀에 무편집 영상 전송'],
+  yoon: ['라운지 언쟁 후 객실에서 취침', '문틈으로 쓰러진 사람을 보고 신고', '계약서를 가지고 선미로 도주', '부지 대금을 받으러 가서 몸싸움'],
+  lee: ['리더기 고장으로 태그 없이 순찰', '화물 하역 준비로 순찰 교대', '당직 중 객실 절도를 보고 묵인', '근무복을 빌려주고 복도에서 대기'],
+  jung: ['차량 갑판 출입을 대신 주선', '계단참에서 행인을 보고 뒤따라감', '약을 구하러 301호 방문', '구명조끼 점검에 동행']
+};
+for (const [character, alternatives] of Object.entries(alternateConduct)) {
+  reportSlots['conduct.' + character] = [
+    ...alternatives.map((label, index) => ({ id: character + '-' + index, label })),
+    { id: conductKey[character]!, label: conduct[character]! }
+  ].sort((left, right) => left.label.localeCompare(right.label, 'ko'));
+}
 const prompts: Record<string, { label: string; description: string }> = {
   victim: { label: '피해자', description: '숨진 사람을 고르세요.' },
   time: { label: '사망 시간대', description: '서로 다른 목격으로 좁혀진 시간대를 고르세요.' },
   place: { label: '사망 장소', description: '치명상을 입은 장소를 고르세요.' },
   cause: { label: '직접 사인', description: '치명상을 입은 경위를 고르세요.' },
   culprit: { label: '피의자', description: '사건을 일으킨 사람을 고르세요.' },
-  removed: { label: '사라진 물건', description: '사건 뒤 현장에서 없어진 소지품을 고르세요.' },
-  staging: { label: '현장 위장', description: '현장을 무엇처럼 꾸몄는지 고르세요.' },
-  motive: { label: '동기', description: '몸싸움으로 이어진 사정을 고르세요.' },
+  removed: { label: '사라진 물건', description: '현장에서 사라진 소지품이 있는지 고르세요.' },
+  staging: { label: '현장 위장', description: '현장 위장 여부를 고르세요.' },
+  motive: { label: '동기', description: '사건으로 이어진 사정을 고르세요.' },
   evidence1: { label: '근거 자료 1', description: '수첩에서 첫 번째 근거 자료를 고르세요.' },
   evidence2: { label: '근거 자료 2', description: '첫 자료를 뒷받침하는 다른 자료를 고르세요.' }
 };
@@ -186,7 +258,7 @@ export const reportFields: ReportField[] = [
   ...Object.entries(prompts).map(([id, prompt]) => ({ id, ...prompt, target: id.startsWith('evidence') ? 'evidence' as const : 'answer' as const, options: reportSlots[id] ?? [] })),
   ...reportSlots.culprit!.map(person => ({
     id: 'conduct.' + person.id, label: person.label + '의 행적', target: 'conduct' as const, character: person.id as CharacterId,
-    description: '그날 밤 이 사람이 실제로 한 일을 고르세요.', options: reportSlots.conduct!
+    description: '그날 밤 이 사람이 실제로 한 일을 고르세요.', options: reportSlots['conduct.' + person.id]!
   }))
 ];
 export const answerKey = { victim: 'baek', time: 'window', place: '301', cause: 'impact', culprit: 'kang', removed: 'both', staging: 'drunk', motive: 'threat' };

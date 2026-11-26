@@ -4,6 +4,7 @@ export interface CaseFact {
   id: string;
   text: string;
   topic: string;
+  onlyWhenAsked?: boolean;
 }
 
 /** Alternatives are ORed; all evidence within one alternative must be present. */

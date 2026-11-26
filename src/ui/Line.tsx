@@ -32,13 +32,17 @@ export function Line({ row, newReply, pose }: { row: Statement; newReply: boolea
   }, []);
   const parts = sentences(row.text);
   const marked = host.snapshot.value.notebook.entries.filter((e) => e.statementId === row.id);
-  async function clip(sentence: string) {
+  async function clip(sentence: string, start: number) {
     const events = await run({ type: 'underline', id: row.id });
     if (events.some((e) => e.type === 'notice')) return;
     const entry = host.snapshot.value.notebook.entries.at(-1);
     if (entry?.statementId === row.id) {
       const notes = host.notes.value;
-      host.notes.value = { ...notes, clips: { ...notes.clips, [entry.id]: sentence.trim() } };
+      host.notes.value = {
+        ...notes,
+        clips: { ...notes.clips, [entry.id]: sentence.trim() },
+        clipStarts: { ...notes.clipStarts, [entry.id]: start + sentence.indexOf(sentence.trim()) }
+      };
     }
   }
   let offset = 0;
@@ -53,14 +57,15 @@ export function Line({ row, newReply, pose }: { row: Statement; newReply: boolea
           offset += sentence.length;
           const display = sentence.slice(0, Math.max(0, length.value - start));
           const clipped = marked.some(
-            (e) => (host.notes.value.clips[e.id] ?? e.text) === sentence.trim(),
+            (e) => (host.notes.value.clips[e.id] ?? e.text) === sentence.trim()
+              && (host.notes.value.clipStarts?.[e.id] ?? row.text.indexOf(sentence.trim())) === start + sentence.indexOf(sentence.trim()),
           );
           return (
             display && (
               <button
                 class={clipped ? 'quote underlined' : 'quote'}
                 disabled={clipped || length.value < offset}
-                onClick={() => clip(sentence)}
+                onClick={() => clip(sentence, start)}
               >
                 {display}
               </button>

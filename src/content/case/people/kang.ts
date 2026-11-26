@@ -43,7 +43,7 @@ export const kang: Person = {
     cargo: "신고한 짐은 건축 자재입니다. 적재 명부 보시면 나옵니다.",
     broadcast: "선내 방송은 배 탄 사람 다 듣습니다. 저 혼자 들은 게 아닙니다.",
     accused: "일감 받아먹고 산다고 사람까지 해칩니까. 근거가 있으면 내놓으시죠.",
-    unknown: "못 본 건 못 봤습니다. 색깔 같은 건 모릅니다.",
+    unknown: "못 본 건 못 봤습니다. 그런 자잘한 건 모릅니다.",
     default: "배차 때문에 탔습니다. 더 물으실 거 있습니까."
   },
   stages: [
@@ -71,13 +71,15 @@ export const kang: Person = {
         { evidence: ["cam3"] },
         { evidence: ["pouch"] },
         { evidence: ["caught"] },
-        { evidence: ["original", "manifest", "box"] }
+        { evidence: ["original", "manifest", "openedBox"] },
+        { evidence: ["cam2", "openedBox"] },
+        { evidence: ["cam3", "openedBox"] }
       ],
       name: "awake",
       pose: "evasive",
       alertPose: "angry",
       mood: "말을 한마디씩 거둬들인다",
-      tense: "점퍼 옷깃을 만지작거리며 대답을 늦춘다",
+      tense: "평상복 소매를 만지작거리며 대답을 늦춘다",
       claims: [
         "밤새 잤다는 말은 거두겠습니다.",
         "잠깐 다인실 밖으로 나갔다 왔습니다."
@@ -94,11 +96,11 @@ export const kang: Person = {
         }
       ],
       answers: {
-        band: "제 방한 점퍼 맞습니다. 언제 걸쳤는지는 다시 생각해 보겠습니다.",
+        band: "작업용 방한 점퍼는 제 물건입니다. 추우면 가끔 걸치긴 하지만 그걸로 뭘 단정하시려는 겁니까.",
         dawn: "돌아다닌 걸 숨겼습니다. 그건 인정합니다.",
         cctv: "안 나왔다는 말은 거짓말이었습니다. 거기까지만 적으시죠.",
         boarding: "차 싣고 다인실로 올라간 것까진 사실입니다.",
-        locker: "조끼함 앞을 지나간 것하고 열어 본 건 다른 얘기입니다.",
+        locker: "계단참을 지나다니면 누구나 조끼함 앞을 지납니다. 제가 거기 손댈 이유가 없습니다.",
         accused: "밤새 잤다고 둘러댄 건 잘못했습니다. 그렇다고 그 말 하나로 제가 범인이 됩니까."
       }
     },
@@ -106,7 +108,9 @@ export const kang: Person = {
       unlock: [
         { evidence: ["pouch"] },
         { evidence: ["caught"] },
-        { evidence: ["original", "manifest", "box"] }
+        { evidence: ["original", "manifest", "openedBox"] },
+        { evidence: ["cam2", "openedBox"] },
+        { evidence: ["cam3", "openedBox"] }
       ],
       name: "confession",
       pose: "broken",

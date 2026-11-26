@@ -10,12 +10,16 @@ export const subjects: Record<string, QuestionTopic> = {
     keywords: ["종이컵", "커피"],
     question: '커피나 종이컵에 관해 기억나는 게 있습니까?'
   },
+  video: {
+    keywords: ["원본", "사진", "영상", "촬영", "편집", "편집본", "찍", "타임코드"],
+    question: '촬영한 사진이나 영상에 관해 설명해 주시겠습니까?'
+  },
   paper: {
-    keywords: ["결재철", "서류철"],
+    keywords: ["결재", "계약서", "계약", "서류"],
     question: '서류철은 어디서 보셨습니까?'
   },
   landing: {
-    keywords: ["계단참", "손짓"],
+    keywords: ["계단", "손짓"],
     question: '계단참에서 누구를 봤습니까?'
   },
   wall: {
@@ -74,20 +78,16 @@ export const subjects: Record<string, QuestionTopic> = {
     keywords: ["CCTV", "감시", "모니터", "카메라 화면"],
     question: '감시 영상(CCTV)에 관해 아시는 게 있습니까?'
   },
-  video: {
-    keywords: ["원본", "사진", "영상", "촬영", "편집", "편집본"],
-    question: '촬영한 사진이나 영상에 관해 설명해 주시겠습니까?'
-  },
   stern: {
-    keywords: ["선미", "제한선", "렌즈캡", "타임코드"],
+    keywords: ["선미", "제한선", "렌즈캡"],
     question: '선미 쪽 사정을 아는 대로 말씀해 주세요.'
   },
   cargo: {
-    keywords: ["화물", "차량", "트럭", "방수문"],
+    keywords: ["화물", "차량", "트럭", "방수문", "공구함", "각서", "장부", "열쇠", "협박", "비자금", "동기"],
     question: '화물이나 차량 갑판 얘기를 들으셨습니까?'
   },
   audio: {
-    keywords: ['음성', '녹음', '현장음'],
+    keywords: ['음성', '녹음', '현장음', '담배'],
     question: '현장음에 관해 설명해 주시겠습니까?'
   },
   sponsor: {

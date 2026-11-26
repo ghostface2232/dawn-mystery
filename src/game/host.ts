@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { AudioHost } from '../audio/host';
 import type { Sound } from '../audio/foley';
-import type { DialogueBrain } from '../contracts/brain';
+import type { BrainCallOptions, DialogueBrain } from '../contracts/brain';
 import type { CharacterId, Command, Event, PoseState, ZoneId } from '../contracts/sim';
 import { createBrain } from '../llm';
 import { createSimulation, loadSimulation } from '../sim';
@@ -25,7 +25,18 @@ function streamSpeech(delta: string) {
 const brain: DialogueBrain = {
   status: live.status,
   synthesizeScene: live.synthesizeScene,
-  interrogate: request => live.interrogate(request, { onSpeechDelta: streamSpeech }),
+  interrogate: (request, options?: BrainCallOptions & { onSpeechReset?: () => void }) => {
+    const playbackOptions = {
+      ...options,
+      onSpeechDelta: streamSpeech,
+      onSpeechReset() {
+        streaming.value = '';
+        hush();
+        options?.onSpeechReset?.();
+      }
+    };
+    return live.interrogate(request, playbackOptions);
+  },
 };
 let sim = createSimulation(7, brain);
 const snapshot = signal(sim.snapshot());
@@ -37,7 +48,7 @@ let audio: AudioHost | undefined;
 let voice: CharacterId | undefined;
 let voiceTimer = 0;
 let heardScene: string | undefined;
-let nextTurn = 0;
+
 let pendingInputs = 0;
 let previous: Promise<unknown> = Promise.resolve();
 function serialize<T>(work: () => Promise<T>) {
@@ -54,6 +65,10 @@ document.addEventListener('click', () => {
   }).catch(console.warn);
 }, { once: true, capture: true });
 
+function watching() {
+  return page.value === 'hud' && !distant.value;
+}
+
 function perception() {
   const { purser, people } = sim.snapshot();
   const { view } = sceneAt(purser);
@@ -62,7 +77,7 @@ function perception() {
     visible[who] = people[who].zone === purser.zone && !view.concealedFrom.includes(people[who].spot);
   }
   return sim.command({
-    type: 'perception', watching: page.value === 'hud', visible,
+    type: 'perception', watching: watching(), visible,
     noise: view.concealedFrom.length ? 0 : .2,
   });
 }
@@ -114,17 +129,16 @@ async function sync(events: Event[], cmd?: Command) {
   if (old.purser.zone !== s.purser.zone || old.purser.spot !== s.purser.spot) {
     distant.value = false;
     focus.value = null;
-    nextTurn = 0;
     audio?.footsteps(s.purser.zone === 'corridor' ? 'carpet' : 'steel', 'purser', 2);
   }
   soundscape();
   for (const event of events) {
     let heard: { speaker: CharacterId; clarity: 'low' | 'high' } | undefined;
-    if (event.type === 'observation' && cmd?.type === 'listen') {
+    if (event.type === 'observation' && !event.viaPhone && cmd?.type === 'listen') {
       const speaker = s.notebook.entries.at(-1)?.speaker as CharacterId;
       heard = { speaker, clarity: cmd.clarity };
       const clarity = cmd.clarity === 'high' ? .95 : .22;
-      nextTurn = performance.now() + speak(speaker, event.text, event.id, clarity) + 800;
+      speak(speaker, event.text, event.id, clarity);
     }
     if (event.type === 'speech' && s.interview) {
       poses.value = { ...poses.value, [s.interview]: event.pose };
@@ -172,14 +186,14 @@ async function execute(cmd: Command) {
       }
     }
     for (const zone of route(snapshot.value.purser.zone, cmd.zone).slice(0, -1)) {
-      await sim.command({ type: 'perception', visible: {} });
+      await sim.command({ type: 'perception', watching: watching(), visible: {} });
       await sync(await sim.command({ type: 'move', zone }));
       if (snapshot.value.verdict) return [];
     }
   }
   // Actors can change spots midway through a charged action. During that span
   // the simulation checks concealment against each new position itself.
-  await sim.command({ type: 'perception', visible: {} });
+  await sim.command({ type: 'perception', watching: watching(), visible: {} });
   if (cmd.type === 'inspect') {
     if (cmd.id === 'reader') audio?.play('reader');
     if (cmd.id === 'closer' || cmd.id === 'gap') audio?.play('stiff-closer');
@@ -199,7 +213,9 @@ export const host: UiHost = {
     const plate = sceneAt(snapshot.value.purser).plate;
     return page.value === 'record' ? exhibitPlate(sim, inspected.value) ?? plate : plate;
   },
-  ship: sim.ship, interactables: sim.interactables, reportFields: sim.reportFields,
+  ship: sim.ship,
+  get interactables() { return sim.interactables; },
+  reportFields: sim.reportFields,
   preferences: signal({ ...defaultPreferences }), notes: signal(emptyNotes()),
   brainStatus: () => sim.brainStatus(), voyage: () => sim.voyage(),
   subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -225,6 +241,7 @@ export const host: UiHost = {
     const raw = localStorage.getItem(storage);
     if (!raw) return false;
     const data = JSON.parse(raw);
+    hush();
     sim = loadSimulation(data.state, brain);
     host.notes.value = { ...emptyNotes(), ...data.notes };
     host.preferences.value = { ...defaultPreferences, ...data.preferences };
@@ -242,7 +259,6 @@ export const host: UiHost = {
     distant.value = false;
     focus.value = null;
     snapshot.value = sim.snapshot();
-    nextTurn = 0;
     soundscape();
   },
 };
@@ -254,11 +270,11 @@ const tick = window.setInterval(async () => {
   try {
     await serialize(async () => {
       if (page.value !== 'hud' || snapshot.value.verdict) return;
-      await sim.command({ type: 'perception', visible: {} });
+      await sim.command({ type: 'perception', watching: watching(), visible: {} });
       await sync(await sim.advance(1));
       const s = snapshot.value;
       const scene = s.scenes.find(scene => scene.place.zone === s.purser.zone);
-      if (scene && performance.now() >= nextTurn && page.value === 'hud') {
+      if (scene && page.value === 'hud') {
         const clear = !distant.value && sceneAt(s.purser).view.concealedFrom.includes(scene.place.spot);
         await execute({ type: 'listen', scene: scene.id, clarity: clear ? 'high' : 'low' });
       }

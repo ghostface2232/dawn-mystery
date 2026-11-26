@@ -42,7 +42,7 @@ export function stage(id: CharacterId, n: number, alert: number, question?: stri
     subjects[topic]!.keywords.some(word => question?.toLowerCase().includes(word.toLowerCase()));
 
   const facts = stages.reverse().flatMap(record => record.facts).filter(fact =>
-    !retracted.has(fact.id) && (!current.onlyWhenAsked || relevant(fact.topic))
+    !retracted.has(fact.id) && (!(current.onlyWhenAsked || fact.onlyWhenAsked) || relevant(fact.topic))
   );
   const answers: Record<string, string> = { ...person.answers, ...person.relationships };
   for (const fact of [...facts].reverse()) answers[fact.topic] = fact.text;

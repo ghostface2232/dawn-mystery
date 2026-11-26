@@ -50,6 +50,7 @@ export interface Preferences {
 export interface Notes {
   photos?: Record<string, string>;
   clips: Record<string, string>;
+  clipStarts?: Record<string, number>;
   tags: Record<string, LinkTag>;
   relations: Record<string, 'confirm' | 'conflict'>;
   draft: Record<string, string>;
@@ -97,7 +98,14 @@ export const defaultPreferences: Preferences = {
   subSize: 100,
 };
 export function notebookEntries(entries: Entry[], notes: Notes): Entry[] {
-  return entries.map((e) => (notes.clips[e.id] ? { ...e, text: notes.clips[e.id]! } : e));
+  return entries.map(entry => {
+    const sentence = notes.clips[entry.id]?.trim();
+    if (!sentence) return entry;
+    const start = notes.clipStarts?.[entry.id] ?? entry.text.indexOf(sentence);
+    if (start < 0 || !entry.text.startsWith(sentence, start)) return entry;
+    const text = entry.text.slice(0, start) + '【' + sentence + '】' + entry.text.slice(start + sentence.length);
+    return { ...entry, text };
+  });
 }
 export function sentences(text: string) {
   return Array.from(

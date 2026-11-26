@@ -29,7 +29,7 @@ const observations: Record<CharacterId, Observation[]> = {
     },
     {
       t: 12,
-      content: "벽 너머 옆방에서 무슨 소리가 들렸지만 말뜻까지는 알아듣지 못했다."
+      content: "옆방에서 의자 다리 같은 게 벽에 툭 부딪혔다. 그 뒤엔 엔진 소리뿐이었다."
     },
     {
       t: 44,
@@ -280,20 +280,20 @@ const observations: Record<CharacterId, Observation[]> = {
     },
     {
       t: 35,
-      content: "침상에 누워 눈을 붙이려 했다. 여기서 선미 쪽 소리가 어땠는지까지 분간할 수는 없는 노릇이었다."
+      content: "침상 커튼을 닫고 누워 잠깐 눈을 붙였다. 누가 드나들었는지까지 살필 새는 없었다."
     },
     {
       t: 67,
       content: "편의점으로 나와 커피와 멀미약을 챙겼다."
     },
     {
-      t: 67,
-      content: "놀란 승객에게 301호 문은 끝까지 밀어야 닫힌다고 일러 줬다.",
-      fact: "jung.closer-sticks"
-    },
-    {
       t: 68,
       content: "편의점 앞에서 계단참을 오르던 이준에게 손을 들어 보였다. 급히 올라가는 길인지 걸음이 꽤 빨랐다."
+    },
+    {
+      t: 76,
+      content: "소식을 듣고 놀란 승객에게 301호 문은 끝까지 밀어야 닫힌다고 일러 줬다.",
+      fact: "jung.closer-sticks"
     },
     {
       t: 78,
