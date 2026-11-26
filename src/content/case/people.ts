@@ -18,8 +18,8 @@ export const followups = {
 };
 export const pressureTerms = ['거짓말', '앞뒤가', '모순', '솔직히', '숨기지'];
 export const probes: Probe[] = [
-  { id: 'locker', description: '보관함 수색 또는 사라진 파우치를 언급함' },
-  { id: 'pressure', description: '진술의 모순을 지적하거나 책임을 추궁함' }
+  { id: 'locker', description: '보관함 수색이나 사라진 파우치를 언급한다. 수색할 뜻이 없다는 말도 언급에 포함한다.' },
+  { id: 'pressure', description: '진술의 모순이나 책임을 추궁한다. 증언이나 물증을 들어 기존 답을 고수할지 따지는 경우도 포함한다.' }
 ];
 
 /** Each accepted interaction can advance at most one boundary, including direct decisive proof. */
@@ -64,12 +64,15 @@ export function stage(id: CharacterId, n: number, alert: number, question?: stri
       revealsFactIds: facts.filter(fact => fact.text === line).map(fact => fact.id)
     });
   }
-  const revealable = facts.map(({id, text}) => ({id, text}));
+  const revealable = facts.map(({ id, text, anchors }) => ({ id, text, anchors }));
 
+  const samples = n === 0 ? person.voice.samples : current.claims;
+  const account = n === 0 ? [person.openingConcern] : current.claims;
+  const relationships = Object.keys(person.relationships).map(key => answers[key]);
   const character: CharacterSheet = {
     id, name: person.name, age: person.age, role: person.role,
-    voice: [person.voice.register, person.voice.length, person.voice.habit, ...person.voice.samples].join(' '),
-    publicStory: [person.aboard, ...(n === person.stages.length - 1 ? [person.goal, person.fear] : [person.openingConcern]), ...Object.values(person.relationships)].join(' '),
+    voice: [person.voice.register, person.voice.length, person.voice.habit, ...samples].join(' '),
+    publicStory: [person.aboard, ...relationships, ...account].join(' '),
     claims: current.claims, deflections: Object.entries(current.deflections).map(([subject, line]) => subject + ' — ' + line),
     mood: alert ? current.tense : current.mood
   };

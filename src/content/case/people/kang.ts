@@ -91,6 +91,7 @@ export const kang: Person = {
       facts: [
         {
           id: "kang.left-dorm",
+          anchors: [["다인실밖"], ["나갔", "나왔", "걸었"]],
           text: "안 잔 시간이 있었습니다. 잠깐 다인실 밖에 나왔습니다.",
           topic: "midnight"
         }
@@ -115,10 +116,10 @@ export const kang: Person = {
       name: "confession",
       pose: "broken",
       alertPose: "nervous",
-      mood: "거친 두 손을 무릎 위에 펴고 앉는다",
-      tense: "가족 얘기가 닿자 목이 메어 말을 잇지 못한다",
+      mood: "더는 부인하지 않는다. 두 손을 펴고 자기가 한 일을 말한다",
+      tense: "목이 메어도 자신이 밀친 일을 인정한다",
       claims: [
-        "백 대표를 제가 밀었습니다.",
+        "백 대표를 제가 밀었습니다. 그 바람에 돌아가셨습니다. 죽일 생각은 없었습니다.",
         "현장도 제 손으로 손댔습니다."
       ],
       deflections: {
@@ -128,36 +129,43 @@ export const kang: Person = {
       facts: [
         {
           id: "kang.pushed-baek",
+          anchors: [["멱살"], ["밀쳤", "밀었"], ["협탁", "뒤통수"]],
           text: "멱살을 쥐고 밀쳤습니다. 대표가 그대로 뒤로 넘어지면서 협탁 모서리에 뒤통수를 찧었어요.",
           topic: "accused"
         },
         {
           id: "kang.coerced",
+          anchors: [["트럭", "보증금"], ["압류", "털"], ["총대", "책임"]],
           text: "검문에서 걸리면 제가 짐에 몰래 끼워 빼돌린 걸로 총대 메라고 했습니다. 안 그러면 각서로 당장 트럭 압류하고 집 보증금까지 털겠다고요.",
           topic: "cargo"
         },
         {
           id: "kang.staged-bottle",
+          anchors: [["소주병", "술병"], ["바닥"], ["굴렸", "굴려"]],
           text: "정신이 나가서… 술 마시다 넘어진 것처럼 보이려고 테이블 위 소주병을 바닥에 굴렸습니다.",
           topic: "bottle"
         },
         {
           id: "kang.threw-phone",
+          anchors: [["전화기", "휴대폰"], ["난간", "바다"], ["던졌", "던져"]],
           text: "호출 문자 흔적을 없애야 해서 전화기를 집어 들고 우현 난간 밖으로 던졌습니다.",
           topic: "phone"
         },
         {
           id: "kang.hid-pouch",
+          anchors: [["파우치"], ["C-2", "씨투"], ["넣었", "숨겼"]],
           text: "각서랑 열쇠 든 가죽 파우치는 C-2 구명조끼 밑바닥에 쑤셔 넣었습니다.",
           topic: "pouch"
         },
         {
           id: "kang.used-stairs",
+          anchors: [["우현"], ["계단"], ["301"], ["올라"]],
           text: "대표 문자 받고 우현 바깥 계단으로 301호에 올라갔습니다.",
           topic: "door"
         }
       ],
       answers: {
+        baek: "일감 끊길까 봐 시키는 대로 살았습니다. 그날 제가 밀친 사람은 백 대표입니다.",
         midnight: "열두 시가 넘어도 눈이 안 감겼습니다. 열여덟 분쯤 문자를 확인했어요.",
         band: "등에 X자 반사띠 달린 제 점퍼 맞습니다. 바깥 계단이 추워서 걸치고 올라갔습니다.",
         cctv: "화질이 뭉개져서 못 알아볼 거라고 생각했습니다. 화면 끝을 스친 건 접니다.",

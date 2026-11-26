@@ -12,7 +12,7 @@ export function Settings() {
     host
       .brainStatus()
       .then((s) => {
-        if (active) status.value = s.mode === 'llm' ? u.live : u.scripted;
+        if (active) status.value = [s.mode === 'llm' ? u.live : u.scripted, s.model].filter(Boolean).join(' · ');
       })
       .catch(() => (status.value = u.error));
     return () => {

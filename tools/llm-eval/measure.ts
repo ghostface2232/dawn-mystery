@@ -1,5 +1,5 @@
 import type { InterrogationRequest, SceneRequest } from '../../src/contracts/brain';
-import { createBrain } from '../../src/llm';
+import { createBrain, ScriptedBrain } from '../../src/llm';
 import { readFrames } from '../../src/llm/stream';
 import type { startProxy } from './proxy';
 
@@ -8,15 +8,24 @@ export async function measure(
   request: InterrogationRequest | SceneRequest,
   trial: Record<string, unknown>,
   record: (row: object) => void,
+  fixture = false,
 ) {
   const attempts: string[] = [];
   const drains: Promise<void>[] = [];
   const start = performance.now();
   let firstTokenMs: number | null = null;
   let firstSpeechMs: number | null = null;
+  async function fixtureResponse() {
+    const scripted = new ScriptedBrain();
+    const { origin, ...content } = 'character' in request
+      ? await scripted.interrogate(request)
+      : await scripted.synthesizeScene(request);
+    const frames = [{ type: 'delta', text: JSON.stringify(content) }, { type: 'done' }];
+    return new Response(frames.map(frame => JSON.stringify(frame)).join('\n') + '\n');
+  }
   const brain = createBrain({
     ...proxy, fetch: async (url, init) => {
-      const response = await fetch(url, init);
+      const response = fixture ? await fixtureResponse() : await fetch(url, init);
       const clone = response.clone();
       const attemptIndex = attempts.push('') - 1;
       drains.push((async () => {

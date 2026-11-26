@@ -67,3 +67,26 @@ it('asks whether items were removed or the scene was staged', () => {
   expect(prompts.staging).toContain('여부');
   expect(prompts.motive).not.toContain('몸싸움');
 });
+
+it.each(Object.keys(people) as CharacterId[])('%s uses its current account throughout the final sheet', id => {
+  const person = people[id];
+  const last = person.stages.at(-1)!;
+  const sheet = stage(id, person.stages.length - 1, 1).character;
+  expect(sheet.claims).toEqual(last.claims);
+  expect(sheet.deflections).toEqual(Object.entries(last.deflections).map(([subject, line]) => subject + ' — ' + line));
+  if (person.stages.length > 1) {
+    expect(sheet.publicStory).toContain(last.claims[0]);
+    expect(sheet.voice).toContain(last.claims[0]);
+    for (const previous of person.stages.slice(0, -1)) {
+      for (const claim of previous.claims) expect(JSON.stringify(sheet)).not.toContain(claim);
+    }
+  }
+});
+
+it('has Kang own the fatal shove and distinguish it from intent in both moods', () => {
+  for (const alert of [0, 2]) {
+    const { character } = stage('kang', 2, alert);
+    expect(character.claims.join(' ')).toMatch(/제가 밀었습니다.*죽일 생각은 없었습니다/);
+    expect(character.mood).toMatch(/부인하지|인정/);
+  }
+});

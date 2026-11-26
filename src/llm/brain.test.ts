@@ -28,7 +28,7 @@ function reply(value: unknown) {
 describe('createBrain', () => {
   it('preserves prompt structure under injection and filters revealed facts and probes', async () => {
     const speech = '가'.repeat(MAX_INTERROGATION_CHARS + 1);
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply({
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply({
       ...validReply,
       speech,
       revealedFactIds: ['hidden', 'lamp', 'lamp'],
@@ -56,8 +56,8 @@ describe('createBrain', () => {
       ...validReply, revealedFactIds: [], speech: speech.slice(0, MAX_INTERROGATION_CHARS), origin: 'llm',
     });
     expect(brain.metrics()).toMatchObject({
-      inputTokens: 10, outputTokens: 5, estimatedCostUsd: 0, callsWithoutCostEstimate: 0,
-      calls: [{ kind: 'interrogation', origin: 'llm', attempts: 1, latencyMs: expect.any(Number) }],
+      inputTokens: 20, outputTokens: 10, estimatedCostUsd: 0, callsWithoutCostEstimate: 0,
+      calls: [{ kind: 'interrogation', origin: 'llm', attempts: 2, latencyMs: expect.any(Number) }],
     });
   });
 
@@ -69,6 +69,50 @@ describe('createBrain', () => {
   ])('credits only the complete disclosed testimony: %s', async (speech, expected) => {
     const brain = createBrain({ fetch: async () => reply({ ...validReply, speech }) });
     expect((await brain.interrogate(interrogationFixture)).revealedFactIds).toEqual(expected);
+  });
+
+  it.each([
+    '다인실 밖으로 나갔을 리가 없습니다.',
+    '“다인실 밖으로 나갔다”는 말은 거짓입니다.',
+    '다인실 밖으로 나갔을까요?',
+    '다인실 밖은 못 봤습니다. 갑판에서 걸었습니다.',
+  ])('withholds credit for unasserted or disconnected anchors: %s', async speech => {
+    const request = {
+      ...interrogationFixture,
+      revealable: [{ id: 'lamp', text: '다인실 밖에 나왔습니다.', anchors: [['다인실밖'], ['나갔', '걸었']] }],
+    };
+    const brain = createBrain({ fetch: async () => reply({ ...validReply, speech }) });
+    expect((await brain.interrogate(request)).revealedFactIds).toEqual([]);
+  });
+
+  it('retries an unsupported tag and accepts an anchored paraphrase from the correction', async () => {
+    const request = {
+      ...interrogationFixture,
+      revealable: [{ id: 'lamp', text: '휴게실에 불이 켜졌다.', anchors: [['휴게실'], ['불'], ['켜져', '켜졌']] }],
+    };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(reply({ ...validReply, speech: '휴게실에 갔습니다.' }))
+      .mockResolvedValueOnce(reply({ ...validReply, speech: '제가 본 휴게실은 불이 켜져 있었어요.' }));
+    const brain = createBrain({ fetch: fetcher });
+    const result = await brain.interrogate(request);
+    expect(result.revealedFactIds).toEqual(['lamp']);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1]![1]!.body).toContain('Omit unsupported IDs');
+  });
+
+  it('accepts the current lie but rejects a time borrowed from the previous speaker', async () => {
+    const request = structuredClone(sceneFixture);
+    request.participants[0]!.character.claims = ['00:15에 방을 나왔어요.'];
+    request.participants[1]!.character.claims = ['자정에 3층 리더기에 카드 찍었어요.'];
+    const first = { ...validTurn, text: '00:15입니다.' };
+    const second = { speaker: 'seo', text: '그때 3층 리더기에 카드 찍었어요.', viaPhone: false };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(reply({ turns: [first, second], memories: [] }))
+      .mockResolvedValueOnce(reply({ turns: [first, { ...second, text: request.participants[1]!.character.claims[0] }], memories: [] }));
+    const result = await createBrain({ fetch: fetcher }).synthesizeScene(request);
+    expect(result.origin).toBe('llm');
+    expect(result.turns[1]!.text).toContain('자정');
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('returns turns and memories from one scene call and caps speech and topic ids', async () => {
@@ -87,6 +131,8 @@ describe('createBrain', () => {
   });
 
   it.each([
+    ['unsupported time', { turns: [{ ...validTurn, text: '00:15에 봤어요.' }], memories: [] }],
+    ['unsupported object', { turns: [{ ...validTurn, text: '망치를 봤어요.' }], memories: [] }],
     ['nonparticipant turn', { turns: [{ ...validTurn, speaker: 'kang' }], memories: [] }],
     ['nonparticipant owner', { turns: [validTurn], memories: [{ ...validMemory, owner: 'kang' }] }],
     ['nonparticipant memory speaker', { turns: [validTurn], memories: [{ ...validMemory, speaker: 'kang' }] }],

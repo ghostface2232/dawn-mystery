@@ -81,3 +81,19 @@ pnpm llm:probe
 ```
 
 The checked-in commands now use Node 24's native TypeScript support and a relative-import resolver. Typecheck, all 92 tests, the production build and archive integrity checks passed.
+
+
+## Offline follow-up on the accepted simulation findings
+
+The 48 accepted interviews in `final.jsonl` were replayed through the current brain with the original purser input, authorized fact anchors and frozen model completions. Human fact labels came from `final-review.json`. Both measurements score the same displayed speech.
+
+| Recorded metric | Previous validator | Current validator |
+| --- | ---: | ---: |
+| Fact false positives | 0/97 | 0/97 |
+| Fact false negatives | 3/7 | 1/7 |
+| Probe precision against original question | 13/13 (100%) | 13/13 (100%) |
+| Probe recall against original question | 13/23 (56.5%) | 13/23 (56.5%) |
+
+The two regained tags belong to Kang’s paraphrased admissions that he left the dorm. The remaining admission had an empty ID array. The corrective retry was exercised with a fixture. The recordings contain no completion generated in response to that correction.
+
+On the subset for which Gemma actually received the original question, the old prompt produced 8/8 probe precision and 8/11 recall (72.7%). The revised prompt explicitly includes negated mentions and challenges based on witnesses or evidence. A new live run is required to measure its recall against the 85% target. The 280-call offline fixture exercises all six characters and both scene conditions. It cannot assess the new prompt’s model behavior, confession consistency, scene fallback rate or live latency.

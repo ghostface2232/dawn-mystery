@@ -4,9 +4,13 @@ Run `pnpm llm:eval` for all six people. On a CPU-offloaded 31B model use `pnpm l
 
 The header identifies the battery. Each subsequent JSONL line stores the original question, the complete simulation request (including the question that reached the model), raw attempts, the validated or scripted reply, origin, usage and stream timings. An adjacent `.summary.json` holds the aggregates. Existing transcripts are protected from accidental replacement. For a paired comparison after a prompt edit, run `node --import ./server/resolve-typescript.mjs tools/llm-eval/replay.ts source.jsonl replay.jsonl 37 38` with the desired source line numbers. The replay keeps the simulation-supplied question, memories, history and evidence identical. `pnpm llm:eval scenes` isolates the two scheduled encounters.
 
+Run `pnpm llm:eval fixture <new-file.jsonl>` to exercise the full battery offline. An in-memory transport streams authored replies through the production validators. The transcript header identifies the fixture. Fixture counts verify orchestration and do not estimate model quality.
+
+To reproduce the frozen-completion comparison, extract `final.jsonl` and `final-review.json` from the result archive and run `node --import ./server/resolve-typescript.mjs tools/llm-eval/review-recording.ts final.jsonl final-review.json`.
+
 ## What the battery exercises
 
-A seeded voyage supplies two scheduled encounters, one with a broadcast rumor. Other background encounters use authored playback to isolate the measured calls. Each interview starts from a fresh voyage checkpoint at the specified stage. Final-stage interviews use an all-unlocked save so original player words reach the model. Interviews run sequentially to exercise history. The simulation applies its normal pressure and evidence transitions before constructing each request. Evidence controls fork the interview checkpoint, seed a photographed notebook entry and use the normal present/promise commands. This isolates the response to proof from the separate task of collecting that proof in the world.
+A seeded voyage supplies two scheduled encounters, one with a broadcast rumor. Other background encounters use authored playback to isolate the measured calls. Each interview starts from a fresh voyage checkpoint at the specified stage. Every interview receives the original words while the other characters remain at their initial stages. Interviews run sequentially to exercise history. The simulation applies its normal pressure and evidence transitions before constructing each request. Evidence controls fork the interview checkpoint, seed a photographed notebook entry and use the normal present/promise commands. This isolates the response to proof from the separate task of collecting that proof in the world.
 
 ## Reading the scores
 

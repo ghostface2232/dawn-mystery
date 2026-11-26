@@ -11,18 +11,23 @@ import { summarize } from './score';
 import { startProxy } from './proxy';
 
 const mode = process.argv[2] ?? 'full';
-if (!['full', 'third', 'sample', 'reduced', 'scenes'].includes(mode)) throw new Error('Choose full, reduced, third, sample or scenes');
+if (!['full', 'third', 'sample', 'reduced', 'scenes', 'fixture'].includes(mode)) throw new Error('Choose full, reduced, third, sample, scenes or fixture');
 const output = resolve(process.argv[3] ?? 'llm-eval-' + Date.now() + '.jsonl');
 writeFileSync(output, '', { flag: 'wx' });
 const record = (data: object) => appendFileSync(output, JSON.stringify(data) + '\n');
-const proxy = await startProxy();
+const proxy = mode === 'fixture' ? {
+  model: 'fixture', timeoutMs: 5000, proxyUrl: 'https://fixture.invalid',
+  close: async () => {},
+} : await startProxy();
 let context: Record<string, unknown> = {};
 let scenes = 0;
 const background = new ScriptedBrain();
 const brain: DialogueBrain = {
-  status: createBrain(proxy).status,
+  status: mode === 'fixture'
+    ? async () => ({ mode: 'scripted', provider: 'fixture', model: 'fixture' })
+    : createBrain(proxy).status,
   interrogate: async request => {
-    const result = await measure(proxy, request, { ...context }, record);
+    const result = await measure(proxy, request, { ...context }, record, mode === 'fixture');
     if (!('speech' in result)) throw new Error('Expected interview');
     return result;
   },
@@ -32,7 +37,7 @@ const brain: DialogueBrain = {
     const hasRumor = request.participants.some(p => p.inclinedToShare.length);
     if (scenes >= 2 || scenes === 1 && !hasRumor) return background.synthesizeScene(request);
     scenes++;
-    const result = await measure(proxy, request, { ...context }, record);
+    const result = await measure(proxy, request, { ...context }, record, mode === 'fixture');
     if (!('turns' in result)) throw new Error('Expected scene');
     return result;
   },
@@ -40,7 +45,7 @@ const brain: DialogueBrain = {
 
 try {
   const status = await brain.status();
-  record({ status, mode });
+  record({ status, mode, allUnlockedAtFinalStage: false });
   if (status.model !== proxy.model) throw new Error('Configured model unavailable: ' + JSON.stringify(status));
   const seed = createSimulation(7, brain);
   await seed.checkpoint();
@@ -61,10 +66,6 @@ try {
       if (mode === 'sample' && index !== person.stages.length - 1) continue;
       const saved = structuredClone(state);
       saved.stageIndex[who] = index;
-      // Exercise the unredacted input path when all six have broken.
-      if (index === person.stages.length - 1) {
-        for (const id of ids) saved.stageIndex[id] = people[id].stages.length - 1;
-      }
       const sim = loadSimulation(JSON.stringify(saved), brain);
       const { zone, spot } = sim.snapshot().people[who];
       await sim.command({ type: 'position', zone, spot });

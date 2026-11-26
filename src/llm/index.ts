@@ -11,6 +11,7 @@ import { interrogationPrompt, scenePrompt } from './prompts';
 import { createProvider } from './providers';
 import type { ProviderConfig } from './providers';
 import { ScriptedBrain, scriptedStatus } from './scripted';
+import { groundedTurns } from './scene-grounding';
 import { readFrames, speechParser } from './stream';
 
 export { ScriptedBrain };
@@ -95,17 +96,31 @@ function allowedIds(ids: string[], allowed: { id: string }[]): string[] {
   return [...new Set(ids.filter((id) => allowedIds.has(id)))];
 }
 
-function validateInterrogation(text: string, request: InterrogationRequest): InterrogationResponse | undefined {
+function carriesAnchors(speech: string, anchors?: string[][]) {
+  if (!anchors?.length) return false;
+  const normalized = speech.normalize('NFKC').replace(/\s+/gu, '').toLowerCase();
+  // An overlapping phrase in a quotation, denial or question is insufficient.
+  if (/[“”"'‘’?]|아니|아닙|않|거짓|없|안했|안갔|안나|못했|다는말|다고들|다고요|라던|모릅|모르/.test(normalized)) return false;
+  return normalized.split(/[.!…]/u).some(sentence =>
+    anchors.every(group => group.some(anchor => sentence.includes(anchor.toLowerCase()))));
+}
+
+function validateInterrogation(text: string, request: InterrogationRequest, retryAvailable: boolean): InterrogationResponse | undefined {
   const parsed = interrogationOutput.safeParse(parseJson(text));
   if (!parsed.success || !parsed.data.speech.trim()) return;
   const speech = capText(parsed.data.speech, MAX_INTERROGATION_CHARS);
-  // A quoted confession followed by a denial must not unlock physical evidence.
-  const disclosed = request.revealable.filter(fact => speech.trim() === fact.text.trim() ||
-    request.topics.some(topic => topic.revealsFactIds.includes(fact.id) && speech.trim() === topic.scriptedLine.trim()));
+  const disclosed = request.revealable.filter(fact =>
+    speech.trim() === fact.text.trim() ||
+    request.topics.some(topic => topic.revealsFactIds.includes(fact.id) && speech.trim() === topic.scriptedLine.trim()) ||
+    carriesAnchors(speech, fact.anchors)
+  );
+  const tagged = allowedIds(parsed.data.revealedFactIds, request.revealable);
+  const revealedFactIds = allowedIds(tagged, disclosed);
+  if (retryAvailable && tagged.length !== revealedFactIds.length) return;
   return {
     ...parsed.data,
     speech,
-    revealedFactIds: allowedIds(parsed.data.revealedFactIds, disclosed),
+    revealedFactIds,
     detectedProbeIds: allowedIds(parsed.data.detectedProbeIds, request.probes),
     origin: 'llm',
   };
@@ -120,6 +135,7 @@ function validateScene(text: string, request: SceneRequest): SceneScript | undef
   const participants = new Map(request.participants.map((participant) => [participant.character.id, participant]));
   const topics = new Set(request.participants.flatMap(({ memories }) => memories.flatMap(({ topicIds }) => topicIds)));
   if (turns.some(({ speaker, text }) => !participants.has(speaker) || !text.trim())) return;
+  if (!groundedTurns(turns, request)) return;
   for (const memory of memories) {
     const speaker = participants.get(memory.speaker);
     if (!speaker || !participants.has(memory.owner) ||
@@ -152,7 +168,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
   async function run<T extends InterrogationResponse | SceneScript>(
     kind: CompletionRequest['kind'],
     makePrompt: () => CompletionRequest['prompt'],
-    validate: (text: string) => T | undefined,
+    validate: (text: string, retryAvailable: boolean) => T | undefined,
     fallback: () => Promise<T>,
     options?: BrainCallOptions,
   ): Promise<T> {
@@ -192,9 +208,12 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
               if (value !== undefined) metric[key] = (metric[key] ?? 0) + value;
             }
           }
-          const validated = validate(completion.text);
+          const validated = validate(completion.text, attempt === 0);
           if (validated) return validated;
           retract();
+          request.prompt.system += kind === 'interrogation'
+            ? '\nCorrect the response. Return valid JSON and tag only authorized facts explicitly asserted in the displayed speech. Omit unsupported IDs.'
+            : '\nCorrect the scene. Draw each concrete detail and its timing from one account belonging to the speaker.';
         }
       });
       if (result) {
@@ -222,7 +241,7 @@ export function createBrain(config: BrainConfig = {}): MeasuredBrain {
       return { ...scriptedStatus };
     },
     interrogate: (request, options) => run('interrogation', () => interrogationPrompt(request),
-      (text) => validateInterrogation(text, request), () => scripted.interrogate(request), options),
+      (text, retryAvailable) => validateInterrogation(text, request, retryAvailable), () => scripted.interrogate(request), options),
     synthesizeScene: (request, options) => run('scene', () => scenePrompt(request),
       (text) => validateScene(text, request), () => scripted.synthesizeScene(request), options),
     metrics() {

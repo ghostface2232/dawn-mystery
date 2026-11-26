@@ -67,11 +67,13 @@ export const jung: Person = {
       facts: [
         {
           id: "jung.kang-asked-deck-time",
+          anchors: [["강기사", "강태오"], ["차량갑판"], ["언제", "시각", "시간"], ["물", "묻"]],
           text: "출항 전 열 시 오십 분쯤이었나. 강 기사가 날 붙잡고 차량 갑판 언제 여냐고 묻더구먼.",
           topic: "cargo"
         },
         {
           id: "jung.closer-sticks",
+          anchors: [["도어클로저", "301호"], ["삼센티", "3cm", "3센티"], ["남", "덜"]],
           text: "301호 문은 손으로 끝까지 꾹 밀어야 닫혀요. 그냥 놓아 버리면 도어클로저가 뻑뻑해서 한 삼 센티 남기고 딱 서 버리거든.",
           topic: "door"
         }

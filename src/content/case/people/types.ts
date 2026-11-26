@@ -1,6 +1,7 @@
 import type { CharacterId, PoseState } from '../../../contracts/brain';
 
 export interface CaseFact {
+  anchors: string[][];
   id: string;
   text: string;
   topic: string;

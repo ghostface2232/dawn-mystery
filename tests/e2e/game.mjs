@@ -102,7 +102,7 @@ try {
   if (pathChoice === 'B') {
     await shot('title');
     await click('설정');
-    await expect(page.locator('.settings strong')).toHaveText('실시간 응답');
+    await expect(page.locator('.settings strong')).toHaveText('실시간 응답 · harbor');
     await back();
   }
   await click('승선하기', false);

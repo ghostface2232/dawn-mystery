@@ -1,5 +1,3 @@
-import { words } from './evidence';
-
 interface QuestionTopic {
   keywords: string[];
   question: string;
@@ -23,7 +21,7 @@ export const subjects: Record<string, QuestionTopic> = {
     question: '계단참에서 누구를 봤습니까?'
   },
   wall: {
-    keywords: ["벽", "옆방"],
+    keywords: ["벽 너머", "벽에서", "벽 너머로", "옆방"],
     question: '옆방에서 들은 게 있습니까?'
   },
   unknown: {
@@ -139,11 +137,3 @@ export const subjects: Record<string, QuestionTopic> = {
     question: '그때 상황을 말씀해 주세요.'
   }
 };
-
-/** Only neutral authored questions cross the boundary while a secret is still sealed. */
-export function safeQuestion(utterance: string) {
-  const normalized = utterance.normalize('NFKC').toLowerCase();
-  const matches = Object.values(subjects).filter(topic => topic.keywords.some(word => normalized.includes(word.toLowerCase())));
-  if (matches.length) return matches.map(topic => topic.question).join(' ');
-  return words.introductions.some(word => utterance.includes(word)) ? words.safeQuestion : words.unknownQuestion;
-}

@@ -449,7 +449,12 @@ describe('headless voyage', () => {
       if (id !== 'jung') {
         const req = b.brain.interviews.at(-1)!;
         expect(req.revealable).toEqual([]);
-        expect(JSON.stringify(req)).not.toContain(privateAccount(id));
+        const { playerUtterance, history, ...system } = req;
+        expect(playerUtterance).toBe(privateAccount(id));
+        expect(JSON.stringify(system)).not.toContain(privateAccount(id));
+        const saved = JSON.parse(b.sim.save());
+        expect(saved.stageIndex[id]).toBe(0);
+        expect(saved.facts[b.sim.snapshot().history.at(-1)!.id]).toEqual([]);
       }
       expect(b.sim.snapshot().people[id].alertness).toBeLessThanOrEqual(1);
     }

@@ -3,7 +3,7 @@ import type { CharacterId, DialogueBrain, InterrogationRequest, SceneRequest } f
 import type { Command, Simulation } from '../contracts/sim';
 import { gossipLines } from '../content/case/gossip';
 import { cast } from '../content/case/night';
-import { subjects, safeQuestion } from '../content/case/questions';
+import { subjects } from '../content/case/questions';
 import { people, nextStage, stage } from '../content/case/people';
 import { createSimulation, loadSimulation } from './index';
 import { initial } from './state';
@@ -102,6 +102,11 @@ describe('authored interviews', () => {
         // Put every sealed observation and quotation into player-supplied text as well.
         const guess = privateRows.map(m => m.content + ' ' + (m.quote ?? '')).join(' ') || '승선';
         await send(sim, { type: 'ask', text: guess });
+        expect(fixture.interviews[0]!.playerUtterance).toBe(guess);
+        const history = sim.snapshot().history.map(({ speaker, text }) => ({ speaker, text }));
+        const followup = '  그 말씀을 다시 설명해 주세요.  ';
+        await send(sim, { type: 'ask', text: followup });
+        expect(fixture.interviews[1]).toMatchObject({ playerUtterance: followup, history });
         addMemory(state, 'jung', {
           speaker: 'purser', source: 'hearsay', content: guess, quote: guess,
           parentId: null, confidence: 1, topicIds: []
@@ -124,7 +129,7 @@ describe('authored interviews', () => {
           }
         }
         expect(lines.length).toBeGreaterThanOrEqual(4);
-        for (const req of [...reqs, ...fixture.interviews, lines]) {
+        for (const req of [...reqs, ...fixture.interviews.map(({ playerUtterance, history, ...system }) => system), lines]) {
           const json = JSON.stringify(req);
           for (const f of locked) {
             expect(json, id + ' ' + record.name + ' ' + f.id).not.toContain(f.id);
@@ -145,7 +150,7 @@ describe('authored interviews', () => {
     ['계약서 찍으셨습니까?', 'video'],
     ['전자담배 피우셨습니까?', 'audio']
   ])('recognizes %s', (utterance, topic) => {
-    expect(safeQuestion(utterance!)).toContain(subjects[topic!]!.question);
+    expect(subjects[topic!]!.keywords.some(keyword => utterance!.includes(keyword))).toBe(true);
   });
 
   it.each([['jung', /더군/], ['seo', /합니다/], ['kang', /답니다/]] as const)(
@@ -198,11 +203,40 @@ describe('authored interviews', () => {
           expect(ids.has(fact.id)).toBe(false);
           ids.add(fact.id);
           const view = stage(id, index, 0, subjects[fact.topic]!.question);
-          expect(view.revealable).toContainEqual({ id: fact.id, text: fact.text });
+          expect(view.revealable).toContainEqual({ id: fact.id, text: fact.text, anchors: fact.anchors });
           expect(view.topics.find(topic => topic.id === fact.topic)?.revealsFactIds).toContain(fact.id);
         }
       }
     }
+  });
+
+  it('keeps a guessed confession in dialogue only, including an unscripted answer', async () => {
+    const guess = people.kang.stages.at(-1)!.facts[0]!.text;
+    async function ask(text: string) {
+      const brain = new OfflineWitnesses();
+      const record = brain.interrogate.bind(brain);
+      brain.interrogate = async request => ({
+        ...await record(request),
+        speech: '정 선생님 말씀이 제 기억과는 좀 다르네요.',
+        revealedFactIds: ['kang.pushed-baek'],
+      });
+      const sim = createSimulation(7, brain);
+      await meet(sim, 'kang');
+      await send(sim, { type: 'ask', text });
+      const state = JSON.parse(sim.save());
+      expect(state.stageIndex.kang).toBe(0);
+      expect(state.facts[sim.snapshot().history.at(-1)!.id]).toEqual([]);
+      expect(state.ledgers.kang.at(-1).quote).toBe(text);
+      await send(sim, { type: 'ask', text: '그 말씀이 무슨 뜻입니까?' });
+      expect(brain.interviews[1]!.history).toEqual([
+        { speaker: 'purser', text },
+        { speaker: 'kang', text: '정 선생님 말씀이 제 기억과는 좀 다르네요.' },
+      ]);
+      const { playerUtterance, history, ...system } = brain.interviews[0]!;
+      expect(playerUtterance).toBe(text);
+      return system;
+    }
+    expect(await ask(guess)).toEqual(await ask('기억나는 게 있습니까?'));
   });
 
   it('advances one boundary per input and accepts only the relevant proof combinations', () => {

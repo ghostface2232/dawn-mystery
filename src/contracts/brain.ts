@@ -57,6 +57,8 @@ export interface CharacterSheet {
 
 /** A fact the character is allowed to disclose at the current stage. */
 export interface RevealableFact {
+  /** All anchor groups must match, with alternatives within each group. */
+  anchors?: string[][];
   id: string;
   text: string;
 }

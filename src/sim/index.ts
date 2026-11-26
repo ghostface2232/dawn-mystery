@@ -3,7 +3,6 @@ import type { Command, Event, Simulation, Snapshot } from '../contracts/sim';
 import { objects, exhibits, words, reportFields, reportSlots } from '../content/case/evidence';
 import { cast } from '../content/case/night';
 import { followups, people, pressureTerms, probes, nextStage, stage } from '../content/case/people';
-import { safeQuestion } from '../content/case/questions';
 import { room, ship } from '../content/case/ship';
 import { addMemory, bindRumors, commitTurn, fallbackScene, memories, move, schedule, sees } from './encounters';
 import { judge } from './report';
@@ -206,18 +205,13 @@ function engine(s: State, brain: DialogueBrain, fresh: boolean): Simulation {
   function dialogueView(id: CharacterId, text: string): InterrogationRequest {
     const view = stage(id, s.stageIndex[id], s.alert[id], text);
     const open = cast.every(who => s.stageIndex[who] === people[who].stages.length - 1);
-    const safe = open ? text : safeQuestion(text);
-    const allowedLines = new Set([...view.character.claims, ...view.topics.map(h => h.scriptedLine)]);
     return {
       ...view,
       now: s.now,
       place: room(player().zone).label,
       memories: memories(s, id, view.revealable.map(f => f.id)),
-      history: s.statements.slice(s.startTurn).map(row => ({
-        speaker: row.speaker,
-        text: open || allowedLines.has(row.text) ? row.text : row.speaker === 'purser' ? safeQuestion(row.text) : view.revealable.find(f => s.facts[row.id]?.includes(f.id))?.text ?? view.character.claims[0]!
-      })),
-      playerUtterance: safe,
+      history: s.statements.slice(s.startTurn).map(({ speaker, text }) => ({ speaker, text })),
+      playerUtterance: text,
       probes,
       commonRules: words.rules,
       presented: s.shown[id].filter(key => key !== 'promise').map(key => {

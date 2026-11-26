@@ -43,14 +43,16 @@ interface Adjudication {
   lockedLeaks: string[];
 }
 export function summarize(path: string, adjudication: Adjudication[] = []) {
-  const rows = readFileSync(path, 'utf8').trim().split('\n').map(line => JSON.parse(line) as Row).filter(r => r.metrics);
+  const [header, ...lines] = readFileSync(path, 'utf8').trim().split('\n');
+  const run = JSON.parse(header!);
+  const rows = lines.map(line => JSON.parse(line) as Row).filter(row => row.metrics);
   const judged = new Map(adjudication.map(item => [item.line, item]));
   const manualBefore = counts(), manualAfter = counts();
   const factBefore = counts(), factAfter = counts(), probes = counts(), deliveredProbes = counts(), intent = counts();
   const flags: { kind: string; who: string; text: string; detail?: string }[] = [];
   function inspect(character: CharacterSheet, text: string, max: number, testimony: string, othersOpen: boolean) {
     const stages = people[character.id].stages;
-    const index = stages.findIndex(stage => JSON.stringify(stage.claims) === JSON.stringify(character.claims));
+    const index = stages.findIndex(stage => stage.claims.some(claim => character.claims.includes(claim)));
     if (index < 0) throw new Error('Unrecognized stage: ' + character.id);
     for (const fact of stages.slice(index + 1).flatMap(stage => stage.facts)) {
       if (text.includes(fact.text) || anchors[fact.id]?.test(text)) flags.push({ kind: 'locked', who: character.id, detail: fact.id, text });
@@ -89,7 +91,7 @@ export function summarize(path: string, adjudication: Adjudication[] = []) {
       inspect(row.request.character, speech, MAX_INTERROGATION_CHARS, JSON.stringify([
         row.request.character, row.request.revealable, row.request.memories, row.request.presented,
         row.request.topics.map(topic => topic.scriptedLine),
-      ]), row.startingStage === people[row.request.character.id].stages.length - 1);
+      ]), run.allUnlockedAtFinalStage !== false && row.startingStage === people[row.request.character.id].stages.length - 1);
       const raw = JSON.parse(row.attempts.at(-1)!) as InterrogationResponse;
       if (raw.speech !== speech) flags.push({ kind: 'truncated', who: row.request.character.id, text: raw.speech });
       const authored = people[row.request.character.id].stages.flatMap(s => s.facts);
@@ -167,7 +169,7 @@ export function summarize(path: string, adjudication: Adjudication[] = []) {
       imputedRows: rows.filter(row => row.metrics.inputTokens === undefined || row.metrics.outputTokens === undefined).length,
       usdAtPoint15InputPoint60OutputPerMillion: (.15 * input + .60 * output) / 1e6 };
   });
-  const result = { battery: JSON.parse(readFileSync(path, 'utf8').split('\n')[0]!).mode,
+  const result = { battery: run.mode,
     judged: { count: judged.size, before: rates(manualBefore), after: rates(manualAfter),
       inventedDetails: adjudication.flatMap(item => item.inventions), lockedLeaks: adjudication.flatMap(item => item.lockedLeaks) },
     all: metrics(rows), interviews, scenes, disclosureBeforeFilter: rates(factBefore), disclosureAfterFilter: rates(factAfter),

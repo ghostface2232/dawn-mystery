@@ -89,6 +89,7 @@ export const moon: Person = {
       facts: [
         {
           id: "moon.crossed-stern-line",
+          anchors: [["선미"], ["제한선", "표시선"], ["넘어", "넘었"]],
           text: "선미 제한선 안으로 넘어갔어요. 난간이 자꾸 프레임을 가로막아서 베스트 앵글 잡으려다 그랬어요.",
           onlyWhenAsked: true,
           topic: "stern"
@@ -111,7 +112,7 @@ export const moon: Person = {
       mood: "체념한 듯 녹화 파일을 열어 준다",
       tense: "오디오가 흘러나오기 직전 손끝을 멈칫한다",
       claims: [
-        "점프컷 없는 무편집 원본이에요.",
+        "제가 제한선을 넘어 촬영했고 불리한 소리를 잘라 냈어요. 이건 점프컷 없는 무편집 원본이에요.",
         "등판은 찍혔어도 얼굴까지 잡힌 건 아니에요."
       ],
       deflections: {
@@ -121,21 +122,25 @@ export const moon: Person = {
       facts: [
         {
           id: "moon.released-original",
+          anchors: [["원본"], ["무편집", "편집없는"], ["드릴", "드리", "줄게"]],
           text: "약속하신 거예요? 무편집 원본 드릴게요. 타임코드 00:36에 딱 멈춰 보세요.",
           topic: "video"
         },
         {
           id: "moon.crossed-bands",
+          anchors: [["반사띠"], ["교차", "엇갈", "X자"]],
           text: "우현 난간 쪽 등판에 반사띠 두 줄이 엇갈려요. 4K 원본에선 X자가 칼같이 보이죠.",
           topic: "band"
         },
         {
           id: "moon.smoked",
+          anchors: [["전자담배"], ["피운", "피웠"]],
           text: "금연 구역에서 전자담배 피운 소리까지 마이크에 그대로 들어갔어요.",
           topic: "audio"
         },
         {
           id: "moon.criticised-sponsor",
+          anchors: [["곰팡내", "곰팡이냄새"], ["제목소리", "제가"]],
           text: "“배에서 곰팡내 나는데 이걸 무슨 럭셔리 크루즈라고...” 제 목소리예요. 이게 본사로 가면 위약금 물 판이라 잘라 냈어요.",
           topic: "sponsor"
         }
