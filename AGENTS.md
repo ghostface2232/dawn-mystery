@@ -119,6 +119,9 @@ These came from the owner in their own words. Do not reopen them.
   맞냐는 거야". Numbered sets are drawn whole and uniform by the image model (lockers 201–208,
   life-jacket boxes A-1 to D-4) with the clue's number as one of them. Evidence props are present
   but not spotlit.
+- **Objects carry no colour of their own.** Asked whether to keep a green soju bottle and an orange
+  life jacket, the owner answered "무채색으로 바꿔". Colour is left to lights and case marks: the
+  reader's red light, a phone's glow, blood, the yellow crossing bands on Kang's jacket.
 - **Every screen is an object in the purser's world.** "그냥 문서 앱 같아서 진짜 실감나게
   뜯어고쳐". Return of the Obra Dinn and Professor Layton are references for structure and craft
   only, never for their art.
