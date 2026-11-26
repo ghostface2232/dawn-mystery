@@ -105,13 +105,23 @@ function carriesAnchors(speech: string, anchors?: string[][]) {
     anchors.every(group => group.some(anchor => sentence.includes(anchor.toLowerCase()))));
 }
 
+// The complete authored words, spoken as the character's own statement rather than quoted or disowned.
+function statesAuthored(speech: string, authored: string) {
+  const text = authored.trim();
+  const start = text ? speech.indexOf(text) : -1;
+  if (start < 0) return false;
+  const before = speech.slice(0, start).trimEnd();
+  const after = speech.slice(start + text.length).trimStart();
+  return !/[“"'‘]$/u.test(before) && !/^(?:[”"'’]|이?라[는고던]|다는|는\s*말)/u.test(after);
+}
+
 function validateInterrogation(text: string, request: InterrogationRequest, retryAvailable: boolean): InterrogationResponse | undefined {
   const parsed = interrogationOutput.safeParse(parseJson(text));
   if (!parsed.success || !parsed.data.speech.trim()) return;
   const speech = capText(parsed.data.speech, MAX_INTERROGATION_CHARS);
   const disclosed = request.revealable.filter(fact =>
-    speech.trim() === fact.text.trim() ||
-    request.topics.some(topic => topic.revealsFactIds.includes(fact.id) && speech.trim() === topic.scriptedLine.trim()) ||
+    statesAuthored(speech, fact.text) ||
+    request.topics.some(topic => topic.revealsFactIds.includes(fact.id) && statesAuthored(speech, topic.scriptedLine)) ||
     carriesAnchors(speech, fact.anchors)
   );
   const tagged = allowedIds(parsed.data.revealedFactIds, request.revealable);

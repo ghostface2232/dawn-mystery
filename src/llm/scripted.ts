@@ -1,10 +1,21 @@
 import type {
   BrainStatus, DialogueBrain, InterrogationRequest, InterrogationResponse, SceneMemory, SceneRequest, SceneScript,
+  TopicHint,
 } from '../contracts/brain';
 import { capText, MAX_INTERROGATION_CHARS, MAX_SCENE_LINE_CHARS, sceneTurnCount } from './protocol';
 
 function normalize(text: string): string {
   return text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/** The authored topic the purser's words fall under: the first one, in order, with a keyword in the utterance. */
+export function matchTopic({ playerUtterance, topics }: InterrogationRequest): TopicHint | undefined {
+  const utterance = normalize(playerUtterance);
+  return topics.find(({ keywords }) =>
+    keywords.some((keyword) => {
+      const normalized = normalize(keyword);
+      return normalized.length > 0 && utterance.includes(normalized);
+    }));
 }
 
 export const scriptedStatus: BrainStatus = { mode: 'scripted', provider: 'scripted', model: null };
@@ -15,13 +26,7 @@ export class ScriptedBrain implements DialogueBrain {
   }
 
   async interrogate(request: InterrogationRequest): Promise<InterrogationResponse> {
-    const utterance = normalize(request.playerUtterance);
-    const hint = request.topics.find(({ keywords }) =>
-      keywords.some((keyword) => {
-        const normalized = normalize(keyword);
-        return normalized.length > 0 && utterance.includes(normalized);
-      }))
-      ?? request.topics.find(({ keywords }) => keywords.length === 0);
+    const hint = matchTopic(request) ?? request.topics.find(({ keywords }) => keywords.length === 0);
     const revealable = new Set(request.revealable.map(({ id }) => id));
     return {
       speech: capText(hint?.scriptedLine ?? request.character.publicStory, MAX_INTERROGATION_CHARS),

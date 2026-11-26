@@ -74,7 +74,8 @@ describe('createBrain', () => {
     expect(messages[1].content.split('\n')).toHaveLength(1);
     expect(JSON.parse(messages[1].content)).toMatchObject({
       character: interrogationFixture.character,
-      memories: interrogationFixture.memories,
+      memories: [{ ...interrogationFixture.memories[0], t: '01:30' }],
+      now: '01:40',
       history: interrogationFixture.history,
       playerUtterance: utterance,
       commonRules: interrogationFixture.commonRules,
@@ -89,11 +90,26 @@ describe('createBrain', () => {
     });
   });
 
+  it('tells the model which authored subject the question falls under and which fact it asks for', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(validReply));
+    const brain = createBrain({ fetch: fetcher });
+    await brain.interrogate(interrogationFixture);
+    await brain.interrogate({ ...interrogationFixture, revealable: [] });
+    await brain.interrogate({ ...interrogationFixture, playerUtterance: '날씨가 어떻습니까?' });
+    const [asked, locked, offTopic] = fetcher.mock.calls.map(([, init]) =>
+      JSON.parse(JSON.parse(init!.body as string).messages[1].content));
+    expect(asked.subject).toEqual({ authoredLine: '휴게실 불이 켜져 있었어요.', requestedFactIds: ['lamp'] });
+    expect(locked.subject).toEqual({ authoredLine: '휴게실 불이 켜져 있었어요.', requestedFactIds: [] });
+    expect(offTopic).not.toHaveProperty('subject');
+  });
+
   it.each([
     ['같은 장소에 있었습니다.', []],
     ['휴게실의 불이 켜져 있었다. 라는 말은 거짓입니다.', []],
     [interrogationFixture.revealable[0]!.text, ['lamp']],
     [interrogationFixture.topics[1]!.scriptedLine, ['lamp']],
+    ['네, 말씀드릴게요. ' + interrogationFixture.revealable[0]!.text + ' 그게 전부예요.', ['lamp']],
+    ['“' + interrogationFixture.revealable[0]!.text + '”라고 누가 그러더군요.', []],
   ])('credits only the complete disclosed testimony: %s', async (speech, expected) => {
     const brain = createBrain({ fetch: async () => reply({ ...validReply, speech }) });
     expect((await brain.interrogate(interrogationFixture)).revealedFactIds).toEqual(expected);
