@@ -34,6 +34,10 @@ Edit only the paths your brief gives you. `src/sim` and `src/llm` never import e
 
 - Code, identifiers, comments and docs in English. Every string a player can read is Korean and lives in `src/content`, never inline in logic or components.
 - Comments say only what the code cannot: intent, constraints, non-obvious decisions.
+- Write code to be read: conventional formatting (two-space indent, spaces around operators, one
+  statement per line), descriptive names, named fields rather than positional tuples, one concept per
+  module. Dense one-line code and single-letter aliases are rejected in review. This holds for
+  TypeScript, GLSL and Blender Python alike. Leave code you touch in that shape.
 - Game time is `GameMinute` (see `src/contracts/brain.ts`): minutes since 00:00, pre-midnight negative.
 - The simulation is the authority. World, UI and audio render its state and send it inputs; they never decide truth.
 - Seeded randomness only (pass a seed); no `Math.random()` or wall-clock time in `src/sim`.
