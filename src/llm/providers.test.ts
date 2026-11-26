@@ -94,6 +94,20 @@ describe('provider adapters', () => {
     });
   });
 
+  it('asks current Claude models for adaptive thinking at low effort with room to think', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(sse({ type: 'message_delta', usage: { output_tokens: 1 } }));
+    const adapter = createProvider({ provider: 'anthropic', credential: 'example' }, fetcher);
+    await adapter.complete(request, signal, vi.fn());
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(url).toBe('https://api.anthropic.com/v1/messages');
+    expect(JSON.parse(init!.body as string)).toMatchObject({
+      model: 'claude-haiku-5-5',
+      max_tokens: 1024 + 4096,
+      thinking: { type: 'adaptive' },
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: request.schema } },
+    });
+  });
+
   it('uses Gemini SSE with JSON schema and includes thinking in metered output', async () => {
     const { headers, body } = await complete('gemini', sse(
       { candidates: [{ content: { parts: [{ text: 'private reasoning', thought: true }, { text: '안녕' }] } }] },

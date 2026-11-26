@@ -28,8 +28,8 @@ const defaults = {
     pricing: { inputUsdPerMillion: 0.30, outputUsdPerMillion: 2.50 },
   },
   anthropic: {
-    url: 'https://api.anthropic.com/v1', model: 'claude-haiku-4-5',
-    pricing: { inputUsdPerMillion: 1, outputUsdPerMillion: 5 },
+    url: 'https://api.anthropic.com/v1', model: 'claude-haiku-5-5',
+    pricing: { inputUsdPerMillion: 0.10, outputUsdPerMillion: 0.50 },
   },
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash-lite',
@@ -206,7 +206,13 @@ interface ClaudePacket {
   usage?: ClaudeUsage;
 }
 
+// Claude 4.6 and later take adaptive thinking with an effort level. Earlier models reject both.
+const claudeAdaptiveThinking = /^claude-[a-z]+-(?:[5-9]|4-[6-9])\b/;
+// Thinking is metered against max_tokens, so it needs room above the visible reply.
+const claudeThinkingHeadroomTokens = 4096;
+
 function anthropic(model: string, credential?: string): Provider<ClaudePacket> {
+  const thinks = claudeAdaptiveThinking.test(model);
   return {
     modelPath: '/models/' + encodeURIComponent(model),
     path: '/messages',
@@ -215,9 +221,10 @@ function anthropic(model: string, credential?: string): Provider<ClaudePacket> {
       model,
       system: prompt.system,
       messages: [{ role: 'user', content: prompt.data }],
-      max_tokens: maxTokens,
+      max_tokens: thinks ? maxTokens + claudeThinkingHeadroomTokens : maxTokens,
       stream: true,
-      output_config: { format: { type: 'json_schema', schema } },
+      ...(thinks ? { thinking: { type: 'adaptive' } } : {}),
+      output_config: { ...(thinks ? { effort: 'low' } : {}), format: { type: 'json_schema', schema } },
     }),
     decode: (packet) => {
       const usage = packet.message?.usage ?? packet.usage;
