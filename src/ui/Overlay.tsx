@@ -23,6 +23,7 @@ import { Settings } from './Settings';
 import './overlay.css';
 import './objects.css';
 import './paper/paper.css';
+import './paper/file.css';
 import { InkFilters } from './paper/Ink';
 
 const headings = { ...u, hud: u.case, map: u.plan };

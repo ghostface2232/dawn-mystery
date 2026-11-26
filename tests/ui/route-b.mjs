@@ -142,11 +142,16 @@ try {
     await back();
     await click('수사 수첩', false);
     await motion('.leaf', 'turn', 'page-turn');
+    await click('연결 기록');
     await page.getByLabel('첫 번째 자료').selectOption({ index: 1 });
     await page.getByLabel('두 번째 자료').selectOption({ index: 1 });
     await click('자료 연결');
     await expect(page.locator('aside article')).toHaveCount(1);
+    await page.waitForTimeout(800);
+    await shot('notebook-links');
+    await click('수사 수첩');
     await page.locator('.source-tag select').first().selectOption('physical');
+    await page.waitForTimeout(800);
     await shot('notebook');
     await back();
     await move('landing', 'crew-hall', 'office');

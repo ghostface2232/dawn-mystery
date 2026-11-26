@@ -1,0 +1,354 @@
+/*
+ * The purser's clip file: one landscape sheet at a time, held by a fastener
+ * along the top edge, so pages flip up and over. The sheet, the pressboard
+ * under it and the fastener are drawn here; a painted plate will replace the
+ * pressboard and desk later, with the sheet mapped onto its blank area.
+ */
+
+.overlay .panel:is(.notebook, .map) {
+  /* Until the painted desk plate exists, the file is held up in front of the room. */
+  --plate: var(--location);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .55' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .35 0 0 0 0 .31 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='12'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .33 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='900' height='700' filter='url(%23m)'/%3E%3C/svg%3E");
+  --board-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .9' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .7 0 0 0 0 .68 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.overlay .panel:is(.notebook, .map)::before {
+  inset: -4%;
+  filter: blur(11px) brightness(.3) grayscale(1);
+}
+
+/* --- The sheet ----------------------------------------------------------- */
+
+.overlay .panel:is(.notebook, .map) .object-body {
+  position: absolute;
+  inset: 8% 16.5% 5.5% 6.5%;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  font-family: Batang, serif;
+  font-size: 1.16em;
+  color: var(--ink);
+  background-color: #e3e1d8;
+  background-image:
+    var(--paper-grain),
+    var(--paper-mottle),
+    radial-gradient(ellipse 34% 26% at 86% 92%, rgb(96 90 76 / 13%), transparent 100%),
+    radial-gradient(ellipse 22% 30% at 4% 30%, rgb(96 90 76 / 9%), transparent 100%),
+    linear-gradient(177deg, #f0eee7, #e4e2d9 55%, #d5d3c9);
+  background-size: 480px 480px, 100% 100%, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  border-radius: 2px 3px 4px 3px;
+  /* The edges of the sheets beneath, then the shadow the stack throws. */
+  box-shadow:
+    1px 2px 0 -1px #cfcdc3,
+    2px 5px 0 -2px #c2c0b6,
+    3px 8px 0 -3px #b1afa5,
+    4px 11px 0 -4px #9f9d93,
+    8px 20px 26px rgb(0 0 0 / 50%);
+}
+
+/* Pressboard backing, a little larger than the sheet. */
+.overlay .panel:is(.notebook, .map) .object-body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4.2% -2% -3.4% -2%;
+  background: var(--board-grain), linear-gradient(170deg, #34342f, #1f1f1c);
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    inset 0 2px 3px rgb(255 255 255 / 9%),
+    14px 28px 46px rgb(0 0 0 / 62%);
+}
+
+/* The fastener: a pressed-steel bar across the top with two prongs folded flat. */
+.overlay .panel:is(.notebook, .map) .object-body::after {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  inset: auto;
+  filter: none;
+  left: 50%;
+  top: -2.3%;
+  width: 24%;
+  height: 5.4%;
+  transform: translateX(-50%);
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at 16% 50%, #151513 0 12%, rgb(255 255 255 / 30%) 13% 17%, transparent 18%),
+    radial-gradient(circle at 84% 50%, #151513 0 12%, rgb(255 255 255 / 30%) 13% 17%, transparent 18%),
+    linear-gradient(90deg, transparent 22%, rgb(0 0 0 / 28%) 23% 24%, transparent 25% 75%, rgb(0 0 0 / 28%) 76% 77%, transparent 78%),
+    linear-gradient(180deg, #d9d9d4, #9c9c96 38%, #6f6f6a 62%, #b4b4ae);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    inset 0 -1px 0 rgb(0 0 0 / 45%),
+    var(--shadow-x) calc(var(--shadow-y) + 2px) 7px rgb(0 0 0 / 55%);
+}
+
+.overlay .notebook .leaf {
+  position: absolute;
+  inset: 0;
+  animation: none;
+}
+
+.overlay .notebook .sheet-body,
+.overlay .panel.map .object-body > .deck-plan {
+  position: absolute;
+  inset: 9% 4.5% 5% 5%;
+  height: auto;
+  margin: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 22%) transparent;
+  padding-right: .7em;
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .82em;
+  font-weight: 700;
+  letter-spacing: .32em;
+  padding-bottom: .5em;
+  margin-bottom: 1.1em;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sheet-head span:last-child {
+  letter-spacing: .05em;
+  font-weight: 400;
+}
+
+/* --- Flipping over the top ------------------------------------------------ */
+
+/* The sheet being lifted away: it rises toward the eye and goes over the fastener. */
+.overlay .notebook .leaf::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: var(--paper-grain), linear-gradient(177deg, #efede6, #dedcd3 60%, #cfcdc3);
+  box-shadow: 0 18px 28px rgb(0 0 0 / 38%);
+  transform-origin: 50% 0;
+  animation: turn .62s cubic-bezier(.42, .04, .22, 1) both;
+}
+
+.notebook .deck-plan::after,
+.notebook .contents-page::after {
+  display: none;
+}
+
+@keyframes turn {
+  from {
+    transform: perspective(1700px) rotateX(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+
+  60% {
+    filter: brightness(.74);
+    opacity: 1;
+  }
+
+  to {
+    transform: perspective(1700px) rotateX(104deg);
+    opacity: 0;
+    filter: brightness(.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay .notebook .leaf::after {
+    display: none;
+  }
+}
+
+/* --- Index tabs down the right-hand edge ---------------------------------- */
+
+.overlay .notebook .book-tabs {
+  left: 100% !important;
+  top: 7% !important;
+  font-size: 1.08em;
+}
+
+/* --- Clipped entries: one wide column -------------------------------------- */
+
+.overlay .notebook .entries {
+  overflow: visible;
+  max-height: none;
+}
+
+.overlay .notebook .entries article {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 1.6em;
+  align-items: start;
+  margin: 0 0 1.7em;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+.overlay .notebook .entries .snapshot {
+  float: none;
+  width: 13.5em;
+  margin: .5em 0 0 .3em;
+}
+
+.entry-text {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.entry-text > small {
+  display: block;
+  font-size: .72em;
+  letter-spacing: .1em;
+  margin-bottom: .15em;
+}
+
+.entry-text > p {
+  margin: 0;
+}
+
+.entry-text > p.hand {
+  font-size: 2.15em;
+  line-height: 1.14;
+}
+
+.entry-text > p.printed {
+  font-size: .98em;
+  line-height: 1.6;
+}
+
+.overlay .notebook .entries article.slip {
+  padding: .8em 1.1em;
+  margin-right: 14%;
+  transform: rotate(.35deg);
+}
+
+.overlay .notebook .source-tag {
+  grid-column: 3;
+  align-self: center;
+  font-size: 1.5em;
+}
+
+.empty-page {
+  font-size: 2em;
+  margin: 1.2em 0;
+}
+
+.overlay .notebook .portrait {
+  float: right;
+  width: 11em;
+  height: 12.5em;
+  margin: 0 0 1em 2em;
+}
+
+.overlay .notebook .archive article {
+  margin: 0 0 1em;
+  border: 0;
+}
+
+.overlay .notebook .archive article p {
+  margin: 0;
+  font-size: 1.85em;
+  line-height: 1.15;
+}
+
+.overlay .notebook :is(.archive, .filters-fold, .links-page > details) > summary {
+  font-size: .8em;
+  letter-spacing: .14em;
+  cursor: pointer;
+  margin: .2em 0 .8em;
+}
+
+/* --- The plan page --------------------------------------------------------- */
+
+.overlay .notebook .sheet-body .deck-plan {
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  animation: none;
+}
+
+.deck-plan figcaption {
+  display: none;
+}
+
+.overlay .deck-index {
+  margin-top: .9em;
+  column-gap: 6%;
+}
+
+.overlay .deck-strip b {
+  font-size: .74em;
+}
+
+.overlay .deck-strip button {
+  font: 1.55em/1.1 Pen, cursive;
+  color: var(--ink);
+}
+
+.deck-plan figcaption,
+.deck-index .deck-strip:nth-child(odd) {
+  padding-left: 0;
+}
+
+/* --- Contents ---------------------------------------------------------------- */
+
+.overlay .contents-page {
+  animation: none;
+  columns: 2;
+  column-gap: 10%;
+}
+
+.contents-page ol {
+  margin: 0 0 1.4em;
+  padding-left: 1.6em;
+  font-size: 1.1em;
+}
+
+.contents-page li {
+  margin: .25em 0;
+}
+
+.overlay .contents-page button {
+  display: inline;
+  font-size: 1.9em;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0 .2em;
+}
+
+.contents-page h3 {
+  font-size: .82em;
+  letter-spacing: .3em;
+  margin: 0 0 .6em;
+}
+
+/* --- Pinned pairs -------------------------------------------------------------- */
+
+.thread-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.2em 7%;
+  margin-top: 1.2em;
+}
+
+.overlay .notebook .thread-pair p.slip {
+  font-size: 1.75em;
+  margin: .55em 0;
+}
+
+.overlay .notebook .thread-pair > small {
+  font-size: 1.45em;
+}

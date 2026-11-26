@@ -227,10 +227,12 @@ try {
       await focusBack(btn('현장에서 면담'), back);
       await focusBack(page.locator('[data-person=moon]'), back);
       await click('수사 수첩', false);
+      await click('연결 기록');
       await page.getByLabel('첫 번째 자료').selectOption({ index: 1 });
       await page.getByLabel('두 번째 자료').selectOption({ index: 1 });
       await click('자료 연결');
       await expect(page.locator('aside article')).toHaveCount(1);
+      await click('수사 수첩');
       await page.locator('.source-tag select').first().selectOption('physical');
       await shot('notebook');
       await back();
