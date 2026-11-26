@@ -10,3 +10,10 @@ The ferry architecture, fittings, furniture, bedding, printed ship motif and mar
 | Rough Linen, bedding and curtain maps | [Poly Haven](https://polyhaven.com/a/rough_linen) | [CC0](https://polyhaven.com/license) |
 | Carpet 012, deck carpet maps | [ambientCG](https://ambientcg.com/view?id=Carpet012) | [CC0](https://docs.ambientcg.com/license/) |
 | Metal 009, brushed hardware maps | [ambientCG](https://ambientcg.com/view?id=Metal009) | [CC0](https://docs.ambientcg.com/license/) |
+
+## Fonts
+
+| Asset | Source | License |
+| --- | --- | --- |
+| `fonts/NanumPenScript-Regular.ttf` | https://github.com/google/fonts/tree/main/ofl/nanumpenscript | SIL Open Font License 1.1 (`fonts/NanumPenScript-OFL.txt`) |
+| `fonts/GowunBatang-Regular.ttf`, `fonts/GowunBatang-Bold.ttf` | https://github.com/google/fonts/tree/main/ofl/gowunbatang | SIL Open Font License 1.1 (`fonts/GowunBatang-OFL.txt`) |
