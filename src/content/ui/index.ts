@@ -1,4 +1,17 @@
 export const u = {
+  deposition: {
+    victim: '피해자는', time: '이며 사망 추정 시각은', place: '이다. 현장은', cause: '이며 사인은',
+    culprit: '으로 판단한다. 피의자는', removed: '이다. 사라진 물건은', staging: '이며 현장은',
+    motive: '으로 위장되었다. 동기는',
+  },
+  asRecorded: '으로 기록한다.',
+  plan: '갑판 배치도',
+  contents: '차례',
+  tuning: '영상 수신 중…',
+  noSignal: '신호 없음',
+  jog: '조그 다이얼',
+  unstamped: '미분류',
+  signed: '사무장 서명',
   title: '새벽호',
   route: '여수항 — 제주항',
   crossing: '야간 여객선',
@@ -109,6 +122,10 @@ export const u = {
   distant: '멀리서 듣기',
   interrupt: '끼어들기',
   unknown: '알 수 없는 목소리',
+  keys: [
+    ['E', '현장 상호작용'], ['N', '수사 수첩'], ['C', '단말 카메라'],
+    ['Esc', '닫기 · 일시정지'], ['Tab', '다음 항목'], ['Enter', '선택'],
+  ],
   helpText:
     'E 현장 상호작용 · N 수첩 · C 카메라 · Esc 닫기 또는 일시정지. Tab으로 항목을 옮기고 Enter로 선택합니다.',
   idle: '현장을 살피세요.',

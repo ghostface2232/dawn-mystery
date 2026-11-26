@@ -3,23 +3,20 @@ import { signal } from '@preact/signals';
 import { createSimulation, loadSimulation } from '../../sim';
 import { ScriptedBrain } from '../../llm/scripted';
 import type {
-  Camera,
   CharacterId,
   Command,
   Event,
-  FootageEvent,
   SpotId,
   ZoneId,
 } from '../../contracts/sim';
-import { u, names, cameras } from '../../content/ui';
+import { locationPlate } from '../../ui/scenes';
+import { u, names } from '../../content/ui';
 import { Overlay } from '../../ui/Overlay';
 import { useUi } from '../../ui/context';
-import { clock, defaultPreferences, emptyNotes } from '../../ui/host';
+import { defaultPreferences, emptyNotes } from '../../ui/host';
 import type { Focus, Screen, UiHost } from '../../ui/host';
 import './world.css';
 import originalStill from '../../../references/04-stern-4k.png';
-const originalImage = new Image();
-originalImage.src = originalStill;
 const brain = new ScriptedBrain();
 let sim = createSimulation(7, brain),
   page: Screen = 'title';
@@ -100,64 +97,48 @@ const host: UiHost = {
     sync([]);
     defaultFocus();
   },
-  mountFrame(slot, channel, time, footage) {
+  mountFrame(slot, channel, _time, footage) {
     const canvas = document.createElement('canvas');
     canvas.width = 960;
     canvas.height = 420;
     slot.append(canvas);
-    draw(canvas, channel, time, footage);
-    return () => canvas.remove();
+    const context = canvas.getContext('2d');
+    const still = new Image();
+    function message(text: string) {
+      if (!context) return;
+      context.fillStyle = '#191a19';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#d5d5cc';
+      context.font = '24px Galmuri';
+      context.fillText(text, 38, 220);
+    }
+    message(u.tuning);
+    still.onerror = () => message(u.noSignal);
+    still.onload = () => {
+      if (!context) return;
+      const crop = channel === 'original' ? .13 : 0;
+      context.drawImage(still, 0, crop * still.height, still.width,
+        still.height * (1 - crop * 2), 0, 0, canvas.width, canvas.height);
+      if (footage?.frames.length) {
+        context.fillStyle = '#111b';
+        context.fillRect(0, 319, 960, 101);
+        context.fillStyle = '#ededeb';
+        context.font = '20px Pretendard';
+        footage.frames.forEach((frame, index) => {
+          const speaker = frame.actor ? names[frame.actor] : u.unknown;
+          context.fillText(speaker + ' · ' + frame.outfit, 24, 350 + index * 25);
+        });
+      }
+    };
+    const plate = typeof channel === 'number' ? 'cam-' + channel : locationPlate(snapshot.value.purser.zone);
+    still.src = channel === 'original' ? originalStill : '/assets/ui/' + plate + '.webp';
+    return () => {
+      still.onload = null;
+      still.onerror = null;
+      canvas.remove();
+    };
   },
 };
-function draw(
-  canvas: HTMLCanvasElement,
-  channel: Camera | 'device' | 'original',
-  time: number,
-  footage?: FootageEvent,
-) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  if (channel === 'original' && originalImage.complete && originalImage.naturalWidth) {
-    const w = originalImage.naturalWidth,
-      h = originalImage.naturalHeight;
-    ctx.drawImage(originalImage, 0, h * 0.13, w, h * 0.75, 0, 0, 960, 420);
-    return;
-  }
-  ctx.clearRect(0, 0, 960, 420);
-  ctx.fillStyle = '#202626';
-  ctx.fillRect(0, 0, 960, 420);
-  ctx.strokeStyle = '#394040';
-  ctx.beginPath();
-  for (let i = 0; i < 960; i += 40) {
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, 420);
-  }
-  for (let i = 0; i < 420; i += 40) {
-    ctx.moveTo(0, i);
-    ctx.lineTo(960, i);
-  }
-  ctx.stroke();
-  ctx.fillStyle = '#c8ceca';
-  ctx.font = '22px sans-serif';
-  ctx.textAlign = 'center';
-  const s = snapshot.value;
-  ctx.fillText(
-    typeof channel === 'number'
-      ? cameras[channel - 1]!
-      : channel === 'original'
-        ? u.footage
-        : sim.ship.find((z) => z.id === s.purser.zone)!.label,
-    480,
-    145,
-  );
-  const rows =
-    footage?.frames.map((f) => (f.actor ? names[f.actor] : u.unknown) + ' · ' + f.outfit) ?? [];
-  rows.forEach((line, i) => ctx.fillText(line, 480, 195 + i * 30));
-  if (channel === 'original') {
-    ctx.fillStyle = '#debb62';
-    ctx.fillText(s.possessions.find((x) => x.id === 'original')?.label ?? clock(time), 480, 245);
-  }
-}
 function World() {
   const { run, open, record } = useUi(),
     s = snapshot.value,
@@ -172,7 +153,7 @@ function World() {
   const move = (zone: ZoneId, spot?: SpotId) => run({ type: 'move', zone, spot });
   return (
     <>
-      <section class="chart">
+      <section class="chart"><button class="map-trigger" onClick={() => open('map')}>{u.plan}</button>
         <small>
           {u.crossing}　/　{u.snapshot}
         </small>
@@ -258,7 +239,7 @@ function World() {
           <>
             <h3>{u.devices}</h3>
             {(['cctv', 'broadcast', 'wait', 'report'] as const).map((k) => (
-              <button onClick={() => open(k)}>{u[k]}</button>
+              <button data-station={k} onClick={() => open(k)}>{u[k]}</button>
             ))}
           </>
         )}

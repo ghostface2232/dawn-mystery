@@ -18,6 +18,7 @@ export type Screen =
   | 'hud'
   | 'person'
   | 'interview'
+  | 'map'
   | 'notebook'
   | 'camera'
   | 'footage'
@@ -47,6 +48,7 @@ export interface Preferences {
   subSize: number;
 }
 export interface Notes {
+  photos?: Record<string, string>;
   clips: Record<string, string>;
   tags: Record<string, LinkTag>;
   relations: Record<string, 'confirm' | 'conflict'>;

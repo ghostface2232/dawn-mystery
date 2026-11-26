@@ -1,0 +1,29 @@
+{
+  "generator": "Codex built-in image generation",
+  "common": "Landscape 16:9 high resolution. Original Korean maritime noir graphic novel illustration. Realistic perspective and physical detail reduced to four charcoal ink tones, crisp architectural pen lines, fine drybrush, dark chiaroscuro, monochrome. No printed text, HUD, widgets or lettering.",
+  "plates": {
+    "office": "Purser office at sea, straight-on desk view. Huge old CRT on left, its blank empty glass rectangle exactly from x=10% to 57%, y=17% to 60%. Cassette deck under CRT. On RIGHT a black gooseneck microphone and base at x=80%, vessel porthole showing night waves. Desk extends to foreground.",
+    "book": "Overhead photograph-like ink painting of an open blank pocket notebook on a dark ship desk, top down. Two pale grey blank weathered pages fill x=10% through 90%, y=8% through 93%, fold centered. Edges, cloth binding, folded corners, fingers of purser holding lower-left edge, twin striped cuff. No markings on pages.",
+    "title": "Night crossing. Long Korean coastal ferry sails diagonally away towards the upper right under enormous storm fog, seen from a high quay, cold lit slit windows and white sea wake. Left third almost black empty open sea for lettering.",
+    "phone": "First-person horizontal work smartphone held close, anatomically correct hands, black officer cuff with two reflective sleeve stripes. Screen is blank dark and axis aligned exactly x=24%-76%, y=26%-69%. Ship cabin behind, very dark.",
+    "clipboard": "Top down maritime officer clipboard centered, wide pale completely blank sheet x=16%-84% y=10%-93%, worn chrome clip at top. Desk, signed pencils, binder rings, rubber stamp and cuff in margins.",
+    "portraits": "Character contact sheet: precisely 3 columns by 2 rows of six different waist-up Korean people at eye level against neutral black, no gaps or boundaries: top row old fisherman in mariner cap, 30s woman in trench coat, young female filmmaker in hood with camera; bottom row young sailor in white sailor cap, middle aged male worker chief, tough male truck driver in work coat. Real anatomy, restrained expressive faces. All six figures fill their own cell.",
+    "endings": "A precise 2x2 contact sheet four wide cinematic stills, all same size. Upper left: dawn ferry moors as two coastguard officers receive a folder. Upper right: a lone purser watching unresolved fog from railing. Lower left: a wrongly accused sailor escorted along pier. Lower right: abandoned files on desk, ferry arrives. No frames or text."
+  },
+  "additional": {
+    "rooms": "Four equal WIDE panels in strict 2x2 grid. Top left Korean night ferry lounge, people whispering by port windows and cold phone light; top right narrow cabin corridor; lower left lower vehicle deck between trucks, lower right passenger bunk cabin. No text or interface.",
+    "radio": "Full bleed documentary closeup: weathered VHF handset hanging next to satellite telephone in Korean ship wheelhouse. Both instruments occupy right half. Left half dark and quiet for captions.",
+    "switches": "Marine electrical switch cabinet with worn dark graphite metal, screws, wiring diagrams under riveted glazing, cable bundles at right, round ammeters above. Left half in deep shadow. Center face blank for live controls.",
+    "chart": "Wide monochrome engineer's shipyard drawing of a Korean coastal ferry from the side. Detailed technical orthographic cutaway elevation, four clearly separated decks, aligned cabins, stairs, pipes, trucks below. Hull spans width, no border, no text. White fine drafting ink on dark grey-blue blueprint graph paper. No colored paths."
+  },
+  "portraitPrefix": "Wide high resolution illustration character model sheet: strict three columns, two rows of six equal portraits, each portrait a waist-up view of THE SAME person with head and shoulders centered against pure solid black void. No strokes between cells, absolutely no text. Top left calm direct gaze arms lowered, top middle arms folded defensively, top right looks away; bottom left nervous hand near mouth, bottom middle angry leaning forward, bottom right downcast head. High fidelity realistic anatomy drawn in original flat-faceted monochrome ink graphic novel style, crisp dark lines, hard side light. Subject: ",
+  "portraits": {
+    "jung": "old Korean fisherman with a worn fisherman's peaked cap and wool work jacket",
+    "seo": "Korean female executive in her 30s, dark straight bob, charcoal trench coat",
+    "moon": "Korean young woman filmmaker, dark hooded jacket, camera gimbal strap",
+    "lee": "young Korean male deckhand, peaked sailor cap, dark work jacket with ONE horizontal safety amber stripe",
+    "yoon": "45 year old Korean woman in a plain dark coat, sharp cheekbones, restrained expression",
+    "kang": "weathered middle-aged Korean male truck driver with thick neck and quilted work jacket"
+  },
+  "finishing": "Encode RGB at WebP quality 91 (92 for portraits). Apply finish.py to portrait masters, rooms and endings. Generate stations with the common prefix and convert to grayscale; cctv.txt specifies a 2x2 atlas sliced in row order. The extra plate prompts were issued while common was still being generated."
+}

@@ -1,60 +1,141 @@
 body {
-  background: #202423;
+  background: #121313;
   color: #e8e6dd;
 }
-#root {
-  --title-scene: url('../../../references/01-cabin-301.png');
+
+.explore {
+  background: var(--location) center / cover;
 }
-body:before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 42%, #353a36 0, transparent 65%),
-    repeating-linear-gradient(0deg, transparent 0 59px, #ffffff05 59px 60px),
-    repeating-linear-gradient(90deg, transparent 0 59px, #ffffff05 59px 60px), #202423;
-}
-.chart,
-.surround {
+
+.explore::before {
+  content: "";
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(26vw, 24rem);
-  padding: 1.4em 1.6em;
-  background: #202423f2;
-  border-block: 1px solid #73776f;
-  max-height: 67vh;
-  overflow: auto;
+  inset: 0;
+  background: radial-gradient(ellipse,transparent 50%,#05050592);
+}
+
+.chart,.surround {
+  position: absolute;
   pointer-events: auto;
 }
+
 .chart {
-  left: 5vw;
+  left: 2.5%;
+  bottom: 3%;
+  width: min(20vw,22em);
+  padding: .6em;
+  background: #151616e8;
+  color: #eeeee8;
 }
+
+.chart>* {
+  display: none;
+}
+
+.chart:hover>*,.chart:focus-within>* {
+  display: block;
+}
+
+.chart .map-trigger {
+  display: block;
+}
+
+.chart :is(label,select) {
+  font-size: .9em;
+}
+
+.chart:not(:hover):not(:focus-within) {
+  background: none;
+}
+
+.chart:not(:hover):not(:focus-within)>label {
+  display: block;
+  position: absolute;
+  opacity: 0;
+  bottom: 0;
+  width: 50%;
+  height: 1em;
+}
+
+.chart:not(:hover):not(:focus-within)>label:last-child {
+  left: 50%;
+}
+
+.chart .route-line,.chart small,.chart h2 {
+  display: none;
+}
+
 .surround {
-  right: 5vw;
+  inset: 16% 8% 26%;
+  pointer-events: none;
 }
-.chart h2 {
-  margin: 0.5em 0 1.2em;
+
+.surround h3,.surround p {
+  display: none;
 }
-.chart label {
-  margin: 0.8em 0;
-}
-.chart select {
-  background: #303430;
-  color: #eeefe5;
-}
-.surround h3:first-child {
-  border: 0;
-  padding-top: 0;
-}
+
 .surround button {
-  margin: 0.2em 0.3em 0.2em 0;
+  pointer-events: auto;
+  background: linear-gradient(90deg,#181918b8,transparent);
+  color: #ebece6;
+  text-shadow: 0 2px 3px black;
+  padding: .25em .7em;
 }
-.surround p {
-  color: #bfc2b9;
+
+.surround>button,.surround>div {
+  position: absolute;
+  left: 13%;
+  top: 31%;
 }
-.route-line {
-  width: 35%;
-  height: 2px;
-  background: #c4ab70;
+
+.surround>button:nth-of-type(2n) {
+  left: 61%;
+  top: 42%;
 }
+
+.surround>button:nth-of-type(3n) {
+  left: 43%;
+  top: 67%;
+}
+
+.surround>button:nth-of-type(4n) {
+  left: 77%;
+  top: 19%;
+}
+
+.surround>button:nth-of-type(5n) {
+  left: 23%;
+  top: 85%;
+}
+
+.surround>button:nth-of-type(6n) {
+  left: 66%;
+  top: 76%;
+}
+
+.surround>div {
+  left: 45%;
+  top: 12%;
+}
+
+.explore .surround {
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.explore .surround:hover,.explore .surround:focus-within,.explore:has(.chart:hover) .surround {
+  opacity: 1;
+}
+
+.explore:has(.surround button:hover) .surround {
+  opacity: 1;
+}
+
+.modal:has(.person,.interview) {
+  background: var(--location) center/cover;
+}
+.overlay[data-zone=office] .surround [data-station=cctv] {left:26%;top:42%}
+.overlay[data-zone=office] .surround [data-station=broadcast] {left:85%;top:87%}
+.overlay[data-zone=office] .surround [data-station=wait] {left:83%;top:17%}
+.overlay[data-zone=office] .surround [data-station=report] {left:32%;top:116%}
+.overlay[data-zone=office] .surround [data-object=manifest] {left:72%;top:123%}

@@ -43,6 +43,8 @@ try {
           '.js': 'application/javascript',
           '.woff2': 'font/woff2',
           '.png': 'image/png',
+          '.webp': 'image/webp',
+          '.ttf': 'font/ttf',
         }[extname(path)],
       });
     } catch {
@@ -58,6 +60,20 @@ try {
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
       );
       await page.screenshot({ path: join(evidence, name + '.png') });
+    }
+  };
+  const motion = async (selector, animationName, name) => {
+    if (!evidence) return;
+    const object = page.locator(selector).first();
+    for (const fraction of [0, .35, .72, 1]) {
+      await object.evaluate((element, { animationName, fraction }) => {
+        const animation = element.getAnimations({ subtree: true }).find(item => item.animationName === animationName);
+        if (animation) {
+          animation.pause();
+          animation.currentTime = Number(animation.effect.getTiming().duration) * fraction;
+        }
+      }, { animationName, fraction });
+      await shot(name + '-' + Math.round(fraction * 100));
     }
   };
   const btn = (name, exact = true) => page.getByRole('button', { name, exact });
@@ -85,8 +101,12 @@ try {
   await click('항해 저장');
   await click('기록 불러오기');
   if (pathChoice === 'B') {
+    await click('갑판 배치도');
+    await shot('deck-plan');
+    await back();
     await move('corridor', 'lounge/booth');
     await click('귀 기울이기');
+    await page.mouse.move(960, 540);
     await shot('hud');
     await move('landing', 'dorm');
     await page.locator('[data-person="moon"]').click();
@@ -94,6 +114,8 @@ try {
     await click('현장에서 면담');
     await ask('영상은 언제 찍었습니까?');
     await page.locator('.quote').first().click();
+    await motion('.underlined', 'stroke', 'underline');
+    await shot('interview-underlined');
     await ask('당시 상황을 말씀해 주세요.');
     await shot('interview');
     await click('단말 카메라');
@@ -117,13 +139,18 @@ try {
     await back();
     await back();
     await click('수사 수첩', false);
+    await motion('.leaf', 'turn', 'page-turn');
     await page.getByLabel('첫 번째 자료').selectOption({ index: 1 });
     await page.getByLabel('두 번째 자료').selectOption({ index: 1 });
     await click('자료 연결');
     await expect(page.locator('aside article')).toHaveCount(1);
+    await page.locator('.source-tag select').first().selectOption('physical');
     await shot('notebook');
     await back();
     await move('landing', 'crew-hall', 'office');
+    await page.locator('[data-object="manifest"]').click();
+    await shot('manifest');
+    await back();
     await click('감시 영상');
     await click('화면 기록', false);
     await shot('cctv');
@@ -238,6 +265,7 @@ try {
       await click('제출 전 검토');
       await click('해경에 인계');
       await expect(page.getByRole('heading', { name: ending })).toBeVisible();
+      await shot('ending-' + field);
     }
     await click('처음 화면');
     await click('기록 불러오기');
@@ -247,6 +275,14 @@ try {
       await click('사무장실 대기');
     }
     await expect(page.getByRole('heading', { name: '입항 시간 초과' })).toBeVisible();
+    await shot('ending-timeout');
+    if (evidence) {
+      await click('처음 화면');
+      await click('기록 불러오기');
+      await move('crew-hall', 'server');
+      await page.locator('[data-object="log"]').click();
+      await shot('patrol-terminal');
+    }
   }
   expect(errors).toEqual([]);
   console.log('Route ' + pathChoice + ' reached the perfect ending.');

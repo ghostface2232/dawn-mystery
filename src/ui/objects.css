@@ -1,0 +1,1694 @@
+@font-face {
+  font-family: Batang;
+  src: url('/assets/fonts/GowunBatang-Regular.ttf');
+}
+
+@font-face {
+  font-family: Pen;
+  src: url('/assets/fonts/NanumPenScript-Regular.ttf');
+}
+
+.overlay {
+  --white: #e9e8e1;
+  --black: #131414;
+  --line: #85847e;
+  --dim: #676761;
+}
+
+.overlay.modal {
+  display: block;
+  background: transparent;
+}
+
+.overlay .panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  display: block;
+  background: transparent;
+  color: var(--white);
+  box-shadow: none;
+  isolation: isolate;
+}
+
+.panel::before,.panel::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+}
+
+.panel::before {
+  inset: -.6%;
+  background: var(--plate,var(--location)) center/100% 100% no-repeat;
+  transform: translateX(var(--drift,0));
+  transition: transform .24s ease-out;
+}
+
+.panel::after {
+  background: radial-gradient(ellipse at 48% 40%,transparent 47%,#0007 100%);
+}
+
+.overlay .panel header {
+  position: absolute;
+  right: 2.7%;
+  top: 2.5%;
+  z-index: 5;
+  border: 0;
+  min-height: 0;
+  padding: 0;
+  color: #eee;
+  background: #101111c9;
+}
+
+.overlay .panel header button {
+  font-size: .88em;
+  padding: .4em .9em;
+}
+
+.overlay .panel header small,.overlay .panel header:empty {
+  display: none;
+}
+
+.overlay button {
+  border: 0;
+  border-radius: 0;
+}
+
+.overlay button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.overlay select,.overlay input,.overlay textarea {
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+}
+
+.overlay option {
+  color: #222;
+  background: #e3e2dc;
+}
+
+.overlay button:not(:disabled):hover {
+  background: #6664;
+  color: inherit;
+}
+
+.overlay .object-body {
+  position: absolute;
+  overflow: auto;
+  scrollbar-width: thin;
+  max-height: 84%;
+  left: 8%;
+  right: 8%;
+  bottom: 7%;
+  padding: .4em;
+}
+
+.object-body>h1 {
+  display: none;
+}
+
+.overlay :is(.title,.ending,.pause) {
+  --plate: url('/assets/ui/title.webp');
+}
+
+.overlay .title::after,.ending::after,.pause::after,.prologue::after {
+  background: linear-gradient(90deg,#050606eb,#08090966 46%,transparent 76%),linear-gradient(0deg,#0008,transparent 50%);
+}
+
+.title .object-body,.ending .object-body,.pause .object-body,.prologue .object-body {
+  left: 8%;
+  right: auto;
+  width: 42%;
+  bottom: 12%;
+  font-family: Batang,serif;
+}
+
+.title .object-body>h1 {
+  display: block;
+  font: normal clamp(5rem,9vw,12rem)/1.18 Batang,serif;
+  letter-spacing: .11em;
+  margin-left: -.06em;
+  text-shadow: 0 .05em .2em #000;
+}
+
+.overlay .titlecase {
+  color: #eeeee6;
+  letter-spacing: .28em;
+  margin: 1em 0 2.5em;
+}
+
+.overlay .menu {
+  max-width: 17em;
+  gap: 0;
+}
+
+.overlay .menu button {
+  background: none;
+  color: inherit;
+  font-size: 1.12em;
+  border-bottom: 1px solid #ddd4;
+  padding: .6em .3em;
+}
+
+.overlay .menu .primary {
+  font-weight: bold;
+}
+
+.overlay .sailing {
+  letter-spacing: .12em;
+  max-width: 30em;
+}
+
+.modal .clock {
+  pointer-events: none;
+  font-size: .85em;
+}
+
+.modal:not(:has(.interview,.person,.wait)) .clock {
+  display: none;
+}
+
+.explore nav,.explore .carried,.explore .location {
+  opacity: 0;
+}
+
+.explore nav:hover,.explore nav:focus-within,.explore .carried:hover {
+  opacity: 1;
+}
+
+.overlay .subtitle {
+  background: linear-gradient(90deg,transparent,#0c0c0cba 14% 86%,transparent);
+  text-shadow: 0 2px 4px #000;
+  min-width: 32vw;
+}
+
+.overlay .prologue,.overlay .help {
+  --plate: url('/assets/ui/radio.webp');
+}
+
+.overlay .prologue blockquote {
+  font-family: Batang,serif;
+  line-height: 1.65;
+  border: 0;
+  padding: 0;
+  text-shadow: 0 2px 4px black;
+}
+
+.overlay .help .object-body,.overlay .record .object-body {
+  background: linear-gradient(0deg,#111f,#151515f2);
+  padding: 2em 5vw;
+  border-top: 1px solid #aaa6;
+}
+
+.overlay .settings,.overlay .notebook,.overlay .log {
+  --plate: url('/assets/ui/book.webp');
+}
+
+.overlay .settings .object-body,.overlay .notebook .object-body,.overlay .report .object-body,.overlay .log .object-body {
+  font-family: Batang,serif;
+  color: #252522;
+}
+
+.panel.settings .object-body {
+  left: 53%;
+  right: 14%;
+  top: 20%;
+  bottom: 15%;
+  max-height: none;
+}
+
+.panel.settings .object-body>h1,.report .object-body>h1 {
+  display: block;
+  font: normal 2.2em Batang,serif;
+  border-bottom: 3px double #454540;
+  padding-bottom: .35em;
+}
+
+.panel.settings::after {
+  background: url('/assets/ui/chart.webp') 21% 40% / 27% auto no-repeat,radial-gradient(ellipse,transparent 60%,#0006);
+}
+
+.panel.settings .settings {
+  background: none;
+  position: static;
+  width: auto;
+}
+
+.settings input[type=range] {
+  accent-color: #292a28;
+}
+
+.overlay .person .object-body,.overlay .interview .object-body {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+.portrait {
+  position: absolute;
+  bottom: 8%;
+  height: 85%;
+  width: min(52vw,66vh);
+  left: 50%;
+  transform: translateX(-50%);
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+  mix-blend-mode: lighten;
+  mask-image: linear-gradient(0deg,transparent,#000 18% 100%);
+  animation: breathe 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes breathe {
+  to {
+    translate: 2px -3px;
+    rotate: .35deg;
+  }
+}
+
+.interview::after,.person::after {
+  background: linear-gradient(0deg,#080909 0%,#080909ee 22%,#080909ac 34%,transparent 61%);
+}
+
+.interview .portrait,.person .portrait {
+  z-index: -1;
+  bottom: 15%;
+}
+
+.interview .object-body,.person .object-body {
+  color: #f3f2eb;
+}
+
+.panel.interview .object-body,.panel.person .object-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 12% 3vh;
+  isolation: isolate;
+}
+
+.panel.interview .object-body:before,.panel.person .object-body:before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 0;
+  z-index: -1;
+  background: linear-gradient(0deg,#080909 4%,#0b0c0cef 55%,transparent);
+}
+
+.interview .object-body h2,.person .object-body h2 {
+  font: normal 1.55em Batang;
+  border-bottom: 1px solid #dad8c175;
+  padding: 0 0 .28em;
+}
+
+.interview .meta {
+  color: #b3b3aa;
+  margin-top: .2em;
+  font-size: .78em;
+}
+
+.interview .transcript {
+  min-height: 6em;
+  max-height: 20vh;
+  margin: .4em 0;
+}
+
+.interview .line {
+  border: 0;
+  padding: .25em 0;
+}
+
+.interview .line small {
+  color: #d0cfc8;
+}
+
+.interview .quote {
+  font-size: calc(1.4 * var(--sub))!important;
+}
+
+.overlay .quote.underlined {
+  position: relative;
+  text-decoration: none;
+}
+
+.quote.underlined::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  bottom: 0;
+  transform: rotate(-.5deg);
+  animation: stroke .5s ease-out;
+  transform-origin: left;
+}
+
+@keyframes stroke {
+  from {
+    scale: 0 1;
+  }
+}
+
+.interview form input {
+  color: #f1f0e7;
+}
+
+.interview form label {
+  font-size: 0;
+}
+
+.interview form input {
+  font: 1.12rem Pretendard;
+  padding: .65em 0;
+}
+
+.interview .actions {
+  margin: .65em 0 0;
+  align-items: center;
+}
+
+.interview .actions label {
+  display: flex;
+  align-items: center;
+  color: #c8c8bf;
+  max-width: 28vw;
+}
+
+.interview .actions button {
+  padding: .3em .7em;
+  border-left: 1px solid #777;
+}
+
+.interview .actions select {
+  max-width: 17vw;
+}
+
+.notebook .object-body,.log .object-body {
+  inset: 11% 11% 12%;
+  max-height: none;
+  overflow: visible;
+}
+
+.notebook .spread {
+  position: relative;
+  height: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 9%;
+}
+
+.notebook .spread>section:not(.folio-mark),.notebook .spread>aside {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2em 1.2em 1em;
+  border: 0;
+}
+
+.folio-mark {
+  position: absolute;
+  top: 0;
+  left: 1em;
+  letter-spacing: .18em;
+  font-size: .84em;
+}
+
+.book-tabs {
+  position: absolute!important;
+  left: 100%;
+  top: 5%!important;
+  right: auto!important;
+  display: flex;
+  flex-direction: column;
+  gap: 2px!important;
+  z-index: 3;
+}
+
+.book-tabs button {
+  background: #c9c8bf!important;
+  color: #272724!important;
+  font: bold .83em Batang!important;
+  white-space: nowrap;
+  box-shadow: 2px 3px 4px #0008;
+  padding: .45em .7em!important;
+}
+
+.book-tabs button[aria-pressed=true] {
+  background: #30312e!important;
+  color: white!important;
+}
+
+.notebook .entries {
+  overflow: visible;
+  max-height: none;
+}
+
+.notebook .entries article {
+  position: relative;
+  margin: .7em 0;
+  font: 1.5em/1.15 Pen;
+  border-color: #8886;
+}
+
+.notebook article small {
+  font: .55em Batang;
+}
+
+.notebook .source-tag {
+  font: .57em Batang;
+  justify-content: flex-end;
+}
+
+.source-tag select {
+  font-weight: 700;
+  border: 2px double #62615a;
+  transform: rotate(-3deg);
+}
+
+.print {
+  float: left;
+  width: 30%;
+  margin: .3em .65em .25em 0;
+  border: 5px solid #eeede8;
+  border-bottom-width: 13px;
+  box-shadow: 2px 4px 5px #0006;
+  transform: rotate(-4deg);
+}
+
+.notebook .entries article {
+  display: flow-root;
+}
+
+.notebook article.record {
+  background: #eae9e2;
+  box-shadow: 2px 4px 4px #0004;
+  padding: .45em;
+}
+
+.notebook article.overheard {
+  color: #555650;
+}
+
+.thread-pair p {
+  position: relative;
+  background: #e7e6dc;
+  padding: .4em 1em;
+  box-shadow: 1px 3px 4px #0005;
+  margin: .6em 0;
+  font: 1.3em Pen;
+}
+
+.thread-pair p::before {
+  content: '';
+  position: absolute;
+  top: .3em;
+  left: .3em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #373834;
+  box-shadow: 1px 2px 2px #0009;
+}
+
+.thread-pair {
+  position: relative;
+}
+
+.thread-pair::after {
+  content: '';
+  position: absolute;
+  top: 37%;
+  left: .65em;
+  height: 43%;
+  border-left: 2px solid #922e39;
+  transform: rotate(-4deg);
+  box-shadow: 1px 1px 1px #0006;
+}
+
+.notebook .portrait {
+  position: relative;
+  left: 0;
+  transform: none;
+  height: 10em;
+  width: 9em;
+  bottom: auto;
+  mix-blend-mode: multiply;
+}
+
+.leaf,.deck-plan,.contents-page {
+  animation: turn .45s ease-out;
+  transform-origin: 51% 50%;
+}
+
+@keyframes turn {
+  from {
+    transform: perspective(900px) rotateY(-18deg);
+    filter: brightness(.7);
+  }
+}
+
+.deck-plan {
+  margin: 0;
+  height: 100%;
+  overflow: auto;
+}
+
+.deck-plan img {
+  display: block;
+  width: 100%;
+  height: 46%;
+  object-fit: cover;
+}
+
+.deck-strip {
+  border-bottom: 1px solid #7776;
+}
+
+.deck-strip button {
+  font: .85em Batang;
+  padding: .35em;
+}
+
+.contents-page button {
+  display: block;
+}
+
+.panel.cctv,.panel.broadcast,.panel.wait {
+  --plate: url('/assets/ui/office.webp');
+}
+
+.cctv .object-body,.broadcast .object-body,.wait .object-body,.camera .object-body,.footage .object-body {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+
+.terminal .quad {
+  position: absolute;
+  left: 10%;
+  width: 47%;
+  top: 17%;
+  height: 43%;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 2%;
+  background: #080a09;
+  box-shadow: inset 0 0 2em #000,0 0 1em #ddd2;
+  animation: warm .65s ease-out;
+}
+
+@keyframes warm {
+  from {
+    filter: brightness(.2) contrast(1.8);
+  }
+}
+
+.quad .feed,.quad .feed[aria-pressed=true] {
+  border: 0;
+  box-shadow: none;
+}
+
+.quad .feed[aria-pressed=true] span {
+  border-bottom: 1px solid;
+}
+
+.quad .feed canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  filter: grayscale(1) contrast(1.5);
+}
+
+.feed span,.feed strong {
+  text-shadow: 0 1px 4px black;
+  background: #15161570;
+}
+
+.terminal>label,.terminal>.limits,.terminal>.actions,.terminal>.monitor-note {
+  position: absolute;
+  left: 10%;
+  width: 47%;
+}
+
+.terminal>label {
+  top: 66%;
+  font-size: .8em;
+}
+
+.terminal>.limits {
+  top: 72%;
+  font-size: .8em;
+}
+
+.terminal>.actions {
+  top: 75%;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.terminal>.monitor-note {
+  top: 59%;
+  background: #171817eb;
+  color: #ddd;
+  padding: .3em .8em;
+  font-size: .8em;
+}
+
+.terminal .actions button,.broadcast .object-body>button,.wait .object-body>button {
+  background: linear-gradient(#535550,#363734);
+  border: 2px outset #77776f;
+  box-shadow: 2px 5px 3px #080808;
+  font-family: Galmuri;
+  font-size: .83em;
+}
+
+.broadcast .mic {
+  position: absolute;
+  right: 14%;
+  top: 65%;
+  font: 1em Galmuri;
+  background: #191a19;
+  box-shadow: 2px 4px 8px black;
+  padding: .4em 1em;
+}
+
+.mic.live b {
+  color: #ff6066;
+  text-shadow: 0 0 .75em #f13645;
+}
+
+.broadcast .object-body>label {
+  position: absolute;
+  left: 13%;
+  bottom: 11%;
+  width: 35%;
+  padding: 1em 1.5em;
+  background: #cdcac0;
+  color: #242522;
+  font: 1em Batang;
+  transform: rotate(-2deg);
+  box-shadow: 6px 9px 8px #0009;
+}
+
+.broadcast textarea {
+  font: 1.5em Pen;
+  resize: none;
+}
+
+.broadcast .object-body>button {
+  position: absolute;
+  left: 53%;
+  bottom: 13%;
+}
+
+.timeboard {
+  position: absolute;
+  top: 22%;
+  left: 16%;
+  width: 28%;
+  margin: 0;
+  background: none;
+}
+
+.dial {
+  display: block;
+  width: clamp(10rem,20vh,19rem);
+  aspect-ratio: 1;
+  position: relative;
+  margin: 0 auto .6em;
+  border-radius: 50%;
+  border: 9px ridge #5c5e59;
+  box-shadow: 4px 8px 9px #0009;
+  background: radial-gradient(circle,#dddcd2 62%,transparent 63%),repeating-conic-gradient(#292a29 0 1deg,#d4d3ca 1deg 6deg);
+}
+
+.dial i {
+  position: absolute;
+  width: 3px;
+  height: 40%;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom;
+  background: #20211e;
+  transition: transform .6s;
+}
+
+.dial i:first-child {
+  height: 28%;
+  width: 5px;
+}
+
+.wait .object-body>p,.wait .object-body>label,.wait .object-body>button {
+  position: absolute;
+  left: 14%;
+  width: 34%;
+  background: #171817ef;
+  padding: .7em 1em;
+}
+
+.wait .object-body>p {
+  top: 58%;
+}
+
+.wait .object-body>label {
+  top: 66%;
+}
+
+.wait .object-body>button {
+  top: 79%;
+}
+
+.panel.camera {
+  --plate: url('/assets/ui/phone.webp');
+}
+
+.camera .finder {
+  position: absolute;
+  inset: 26% 24% 31%;
+  overflow: hidden;
+  border-radius: 4%;
+}
+
+.finder [role=img],.finder canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera .actions,.footage .actions {
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  top: 73%;
+  background: #151615ed;
+  padding: .7em 1em;
+}
+
+.camera .object-body>p {
+  position: absolute;
+  top: 85%;
+  left: 25%;
+  text-shadow: 0 1px 4px black;
+}
+
+.footage .finder {
+  position: absolute;
+  inset: 0;
+}
+
+.footage .actions {
+  top: auto;
+  bottom: 3%;
+  justify-content: center;
+}
+
+.finder.flash:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: white;
+  animation: flash .35s both;
+}
+
+@keyframes flash {
+  to {
+    opacity: 0;
+  }
+}
+
+.panel.report,.panel.record[data-device=manifest] {
+  --plate: url('/assets/ui/clipboard.webp');
+}
+
+.report .object-body {
+  inset: 13% 19% 11%;
+  max-height: none;
+  overflow: auto;
+  padding: 1em;
+}
+
+.report .formgrid {
+  gap: .7em 1em;
+}
+
+.report .formgrid select {
+  font: 1.5em Pen;
+  padding: .2em .1em;
+}
+
+.report .formgrid label {
+  font-weight: normal;
+}
+
+.report section h3 {
+  border: 0;
+}
+
+.report footer button {
+  font: 1.65em Pen;
+  transform: rotate(-3deg);
+  border: 2px double currentColor;
+}
+
+.ending .object-body h2 {
+  font: normal clamp(2.4em,4vw,5em) Batang;
+}
+
+.ending blockquote {
+  border: none;
+  padding: 0;
+}
+
+.overlay[data-ending=perfect] .ending {
+  --plate: url('/assets/ui/perfect.webp');
+}
+
+.overlay[data-ending=insufficient] .ending {
+  --plate: url('/assets/ui/insufficient.webp');
+}
+
+.overlay[data-ending=misidentification] .ending {
+  --plate: url('/assets/ui/misidentification.webp');
+}
+
+.overlay[data-ending=timeout] .ending {
+  --plate: url('/assets/ui/timeout.webp');
+}
+
+.log .object-body {
+  overflow: auto;
+  padding: 1em;
+}
+
+.log .deckmap {
+  border-radius: 0;
+  background: transparent;
+}
+
+.log .tracks {
+  background: linear-gradient(#0003,#0005),url('/assets/ui/chart.webp') center/100% 100%;
+  color: white;
+  padding: 1.2em 1em;
+}
+
+.trackband {
+  background: none;
+  border-color: #ddd3;
+}
+
+.trackband button {
+  background: #c7a85b;
+  border: 0;
+}
+
+.trackband i {
+  border-color: white;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .overlay *,.overlay *::before,.overlay *::after {
+    animation: none!important;
+    transition: none!important;
+    transform-origin: center;
+  }
+}
+
+.shutter {
+  position: absolute;
+  inset: 0;
+  background: white;
+  pointer-events: none;
+  z-index: 4;
+  animation: flash .36s forwards;
+}
+
+.held-print {
+  position: absolute;
+  right: 8%;
+  top: 24%;
+  max-width: 22%;
+  padding: 1em!important;
+  background: #deded4!important;
+  color: #222!important;
+  box-shadow: 6px 12px 14px #0008;
+  transform: rotate(5deg);
+  font: 1.4em Pen!important;
+}
+
+.held-print img {
+  display: block;
+  width: 100%;
+}
+
+.portrait {
+  mix-blend-mode: normal;
+  filter: drop-shadow(4px 10px 10px #0007);
+}
+
+.panel.person::before,.panel.interview::before {
+  filter: blur(3px) brightness(.6);
+}
+
+.panel.settings .object-body {
+  right: 17%;
+}
+
+.notebook .object-body,.log .object-body {
+  inset: 10% 16% 12%;
+}
+
+.notebook .spread {
+  gap: 9%;
+}
+
+.notebook aside details summary,.filters-fold summary {
+  font-weight: 700;
+  cursor: pointer;
+  border-block: 1px solid #5557;
+  padding: .45em 0;
+}
+
+.notebook .entries article {
+  margin: 1em 0;
+}
+
+.notebook .entries .print {
+  width: 42%;
+}
+
+.thread-pair {
+  min-height: 11em;
+}
+
+.thread-pair p {
+  min-height: 2.4em;
+  margin: 1em .4em;
+  transform: rotate(-2deg);
+  padding: 1em;
+  box-shadow: 3px 5px 5px #0005;
+}
+
+.thread-pair p:last-child {
+  transform: rotate(2deg);
+  margin-left: 1.5em;
+}
+
+.thread-pair::after {
+  left: 1.5em;
+  top: 28%;
+  height: 42%;
+  transform: rotate(-9deg);
+}
+
+.thread-pair p::before {
+  background: radial-gradient(at 35% 25%,#bbb,#353535 50%,#191919);
+  height: 10px;
+  width: 10px;
+}
+
+.terminal .quad {
+  left: 6.5%;
+  top: 15.4%;
+  width: 45.8%;
+  height: 44.4%;
+  border-radius: 6% 5% 4% 5%;
+}
+
+.quad .feed canvas {
+  filter: grayscale(1) brightness(1.65) contrast(1.08);
+}
+
+.terminal>.monitor-note {
+  left: 7%;
+  width: 44.8%;
+  top: 55.2%;
+}
+
+.terminal>label,.terminal>.limits,.terminal>.actions {
+  left: 7%;
+  width: 45%;
+  padding-inline: 1%;
+}
+
+.terminal>.actions {
+  background: #222420d9;
+  padding-block: .45em;
+}
+
+.terminal>.limits {
+  background: #1b1b1c;
+  top: 70.8%;
+}
+
+.terminal>label {
+  background: #151615eb;
+  top: 65.5%;
+}
+
+.panel.pause,.panel.title:has(.load-file:is(:hover,:focus-visible)) {
+  --plate: url('/assets/ui/drawer.webp');
+}
+
+.panel.record[data-device="manifest"] {
+  --plate: url('/assets/ui/binder.webp');
+}
+
+.panel.record[data-device="log"] {
+  --plate: url('/assets/ui/terminal.webp');
+}
+
+.panel.record[data-device="manifest"] .object-body {
+  inset: 20% 18% 28% 54%;
+  color: #242521;
+  background: none;
+  font-family: Batang;
+  padding: 1em;
+  border: none;
+}
+
+.panel.record[data-device="log"] .object-body {
+  inset: 22% 27% 40% 22%;
+  color: #c9dddd;
+  background: none;
+  font-family: Galmuri;
+  padding: 1em;
+  border: none;
+}
+
+.broadcast .object-body>label {
+  left: 18%;
+  width: 29%;
+  bottom: 4%;
+  transform: perspective(900px) rotateX(23deg) rotate(-2deg);
+}
+
+.broadcast textarea {
+  height: 4em;
+  background: repeating-linear-gradient(transparent 0 1.25em,#7776 1.26em 1.29em);
+  line-height: 1.29;
+}
+
+.broadcast .mic {
+  right: 11%;
+  top: 69%;
+}
+
+.broadcast .object-body>button {
+  left: 66%;
+  bottom: 12%;
+}
+
+.overlay .report .object-body {
+  top: 17%;
+  right: 18%;
+  left: 20%;
+}
+
+.deposition {
+  line-height: 2.35;
+}
+
+.deposition select {
+  width: auto;
+  max-width: 15em;
+  display: inline-block;
+  font: 1.24em Pen;
+  appearance: none;
+  padding: .08em .45em;
+  text-align: center;
+}
+
+.report .object-body select:not(:has(option:first-child:checked)) {
+  border: 1.4px solid #4a4944;
+  border-radius: 48% 52% 42% 48%;
+}
+
+.report .object-body select:focus-visible {
+  outline-offset: 0;
+}
+
+.attachments,.conduct {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .45em 1.1em;
+}
+
+.attachments {
+  margin: 1.1em 0;
+}
+
+.attachments label {
+  position: relative;
+  padding: .9em 1em;
+  background: #e6e4db;
+  box-shadow: 2px 4px 5px #0005;
+  rotate: -1deg;
+}
+
+.attachments label:before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: -7px;
+  width: 6px;
+  height: 25px;
+  border: 2px solid #77776d;
+  border-radius: 5px;
+  box-shadow: 1px 1px 2px #0005;
+}
+
+.conduct h3 {
+  grid-column: span 2;
+}
+
+.conduct select,.attachments select {
+  font: 1.3em Pen;
+  padding: .15em .5em;
+}
+
+.report .signature {
+  font: 2em Pen;
+}
+
+.report .seal {
+  animation: seal .38s ease-in both;
+}
+
+@keyframes seal {
+  from {
+    scale: 1.7;
+    opacity: .2;
+  }
+  70% {
+    scale: .96;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.log .object-body {
+  padding: .5em 0;
+}
+
+.voyage-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10%;
+  height: 100%;
+}
+
+.voyage-spread>section {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.ship-tracks {
+  position: relative;
+  margin: .65em 0;
+  aspect-ratio: 1.85;
+  background: #242525;
+  box-shadow: 2px 4px 5px #0005;
+}
+
+.ship-tracks img,.ship-tracks svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.ship-tracks polyline {
+  fill: none;
+  stroke: #ccc;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: .55;
+}
+
+.ship-tracks polyline.selected {
+  stroke: #d6b876;
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.ship-tracks button {
+  position: absolute;
+  padding: 0;
+  width: 1.4em;
+  height: 1.4em;
+  text-align: center;
+  line-height: 1.4;
+  background: #ddd9cf;
+  border: 1px solid #444;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  font-family: Galmuri;
+}
+
+.crew-key {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+}
+
+.chains li {
+  position: relative;
+  list-style: none;
+  border-left: 2px solid #477477;
+}
+
+.chains li:before {
+  content: '';
+  width: .5em;
+  border-top: 1px solid #477477;
+  position: absolute;
+  left: 0;
+  top: 1em;
+}
+
+.ledger-pages section:first-child {
+  max-height: 18vh;
+  overflow: auto;
+}
+
+.memory-leaf article {
+  padding: .9em;
+  margin: .8em .3em;
+  background: #e3e2d7;
+  box-shadow: 2px 4px 4px #0004;
+}
+
+.memory-leaf article p {
+  font: 1.4em Pen;
+}
+
+.overlay :is(.notebook,.settings,.log) .object-body::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  bottom: -3%;
+  left: -4%;
+  width: 14%;
+  height: 17%;
+  background: linear-gradient(25deg,#090a0a 12%,#292a29 56%,transparent 59%);
+  filter: blur(7px);
+  transform: rotate(8deg);
+}
+
+.panel.wait {
+  --plate: url('/assets/ui/wait.webp');
+}
+
+.wait .timeboard {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.wait .dial {
+  position: absolute;
+  left: 33.4%;
+  top: 36.4%;
+  width: 28vh;
+  height: 46vh;
+  transform: translate(-50%,-50%);
+  background: none;
+  box-shadow: none;
+  border: none;
+}
+
+.wait .dial::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: .35em;
+  height: .35em;
+  border-radius: 50%;
+  background: #262725;
+  transform: translate(-40%,-50%);
+}
+
+.wait .timeboard output {
+  position: absolute;
+  top: 74%;
+  left: 17%;
+  font-size: .8em;
+  text-shadow: 0 2px 5px #000;
+}
+
+.wait .object-body>p {
+  left: 54%;
+  width: 35%;
+  top: 68%;
+  background: #161716dc;
+}
+
+.wait .object-body>label {
+  left: 54%;
+  width: 22%;
+  top: 76%;
+}
+
+.wait .object-body>button {
+  left: 76%;
+  width: 13%;
+  top: 80%;
+}
+
+.wait .world-light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(255deg,#fff9,transparent 60%);
+  pointer-events: none;
+  transition: opacity .7s;
+  mix-blend-mode: screen;
+}
+
+.panel.pause::after {
+  background: radial-gradient(ellipse,transparent 65%,#0006);
+}
+
+.panel.pause .object-body {
+  left: 48%;
+  right: 9%;
+  width: auto;
+  top: 33%;
+  bottom: 28%;
+  color: #262724;
+}
+
+.panel.pause .menu {
+  margin: 0 auto;
+}
+
+.panel.pause .menu button {
+  border-bottom: 1px solid #4445;
+}
+
+.panel.settings::after {
+  background: radial-gradient(ellipse,transparent 65%,#0006);
+}
+
+.settings .settings-plate {
+  position: fixed;
+  left: 19%;
+  top: 23%;
+  width: 26%;
+  transform: rotate(-4deg);
+  background: #e9e7df;
+  padding: .7em .7em 1.3em;
+  box-shadow: 4px 8px 10px #1118;
+}
+
+.settings-plate img {
+  display: block;
+  width: 100%;
+}
+
+.settings-plate::before {
+  content: '';
+  position: absolute;
+  left: 40%;
+  top: -.7em;
+  width: 20%;
+  height: 1.6em;
+  background: #c3c0af9e;
+  rotate: 6deg;
+}
+
+.panel.map {
+  --plate: url('/assets/ui/book.webp');
+}
+
+.panel.map .object-body {
+  inset: 11% 17% 13%;
+  color: #272823;
+  font-family: Batang;
+}
+
+.panel.map .deck-plan img {
+  height: 50%;
+  object-fit: contain;
+  background: #252627;
+}
+
+.archive summary,.deck-strip button[aria-current=location] {
+  font-weight: bold;
+}
+
+.side-notes summary {
+  cursor: pointer;
+}
+
+.side-notes section {
+  position: absolute;
+  right: 0;
+  top: 10%;
+  height: 63%;
+  width: 32%;
+  padding: 2em;
+  overflow: auto;
+  background: #d7d5ca;
+  border-left: 8px double #393936;
+  color: #252522;
+  font: 1em Batang;
+  box-shadow: -12px 9px 20px #0007;
+  animation: pull .3s ease-out;
+}
+
+.side-notes section .line small {
+  color: #555;
+}
+
+.side-notes .quote {
+  font-family: Pen;
+}
+
+@keyframes pull {
+  from {
+    translate: 100% 0;
+  }
+}
+
+.camera .actions {
+  inset: 56% 25% auto 25%;
+  height: 11%;
+  background: linear-gradient(transparent,#080909c9);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: start;
+  align-items: end;
+  margin: 0;
+  padding: .4em 1.6em;
+  border-radius: 0 0 1.2em 1.2em;
+}
+
+.camera .actions label {
+  flex: none;
+  width: 48%;
+  font-size: .87em;
+}
+
+.camera .actions .shutter-button {
+  position: absolute;
+  left: 92%;
+  bottom: 145%;
+  width: 3.4em;
+  height: 3.4em;
+  padding: 0;
+  font-size: 1rem;
+  color: transparent;
+  border-radius: 50%;
+  border: 3px double white;
+  background: #dededb;
+  box-shadow: 0 1px 6px #0008;
+}
+
+.camera .object-body>p {
+  top: 68%;
+  left: 30%;
+  background: #111b;
+  padding: .3em;
+}
+
+.developing {
+  position: absolute;
+  left: 45%;
+  top: 34%;
+  width: 14%;
+  border: 8px solid white;
+  border-bottom-width: 20px;
+  box-shadow: 2px 5px 8px #0009;
+  animation: develop 1s ease-in forwards;
+  pointer-events: none;
+}
+
+.developing img {
+  display: block;
+  width: 100%;
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+    scale: .85;
+  }
+  25% {
+    opacity: 1;
+  }
+  65% {
+    translate: 0 0;
+    rotate: 2deg;
+  }
+  to {
+    translate: -18vw 60vh;
+    rotate: -14deg;
+    opacity: 0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .developing,.shutter {
+    display: none;
+  }
+}
+
+.terminal input.jog {
+  appearance: none;
+  position: absolute;
+  left: 53%;
+  top: 63%;
+  width: 3.8vw;
+  height: 3.8vw;
+  border: 4px ridge #5a5b56;
+  border-radius: 50%;
+  transform: rotate(var(--angle));
+  cursor: ew-resize;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 20%,#181919 0 9%,transparent 10%),repeating-conic-gradient(#2d2e2d 0 4deg,#474845 5deg 8deg);
+  box-shadow: 2px 4px 6px #111;
+}
+
+.jog::-webkit-slider-thumb {
+  appearance: none;
+}
+
+.jog::-moz-range-thumb {
+  opacity: 0;
+}
+
+.panel.help {
+  --plate: url('/assets/ui/switches.webp');
+}
+
+.panel.help .object-body {
+  inset: 32% 38% 19% 27%;
+  background: none;
+  padding: 0;
+  border: none;
+  color: #deded6;
+}
+
+.key-plate {
+  font: 1em Galmuri;
+}
+
+.key-plate div {
+  display: flex;
+  align-items: center;
+  margin: .7em 0;
+  gap: 1em;
+}
+
+.key-plate dt {
+  border: 1px solid #aaa;
+  padding: .15em .4em;
+  min-width: 4.3em;
+  text-align: center;
+}
+
+.key-plate dd {
+  margin: 0;
+}
+
+.panel:is(.person,.interview)::before {
+  background: none;
+  backdrop-filter: blur(3px) brightness(.65);
+}
+
+.overlay :is(.title,.ending,.prologue) .object-body {
+  text-shadow: 0 2px 4px #111;
+}
+
+.overlay .settings-plate figcaption {
+  padding-top: .4em;
+  text-align: center;
+  font: 1.5em Pen;
+}
+
+.folios {
+  position: absolute;
+  inset: auto 3% -3%;
+  display: flex;
+  justify-content: space-between;
+  font-family: Batang;
+  pointer-events: none;
+}
+.prologue .object-body {overflow:visible}
+.handsets button {position:fixed;left:57%;top:65%;font:.9em Galmuri;background:#151615c9;text-shadow:0 1px 2px black}
+.handsets button:last-child {left:77%;top:73%}
+.handsets button[aria-pressed=true] {border-bottom:2px solid #ddd}
+.transmission blockquote {animation:receive .25s ease-out}
+@keyframes receive {from{opacity:.2}}
+.portrait[data-pose=relieved] {animation:exhale 1.8s ease-out forwards}
+@keyframes exhale {from{translate:1px -5px}to{translate:-2px 6px;rotate:-1deg}}
+.attached-evidence:has(img) {grid-template-columns:minmax(3em,22%) minmax(0,1fr)}
+.attached-evidence img {grid-row:span 2;width:100%;height:4.4em;object-fit:cover;border:3px solid #f0eee5;box-shadow:1px 2px 3px #0005}
+.notebook .leaf,.notebook .deck-plan,.notebook .contents-page {
+  animation: none;
+}
+.notebook .leaf::after,.notebook .deck-plan::after,.notebook .contents-page::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  width: 49%;
+  pointer-events: none;
+  background: linear-gradient(90deg,#8d8d82,#d5d4c9 10%,#dddcd2 82%,#b9b9ab);
+  box-shadow: 5px 6px 10px #18181855;
+  transform-origin: left center;
+  animation: turn .55s cubic-bezier(.34,.03,.24,1) both;
+}
+@keyframes turn {
+  from {transform:perspective(980px) rotateY(-3deg);opacity:.96}
+  50% {filter:brightness(.83)}
+  90% {opacity:.9}
+  to {transform:perspective(980px) rotateY(-177deg);opacity:0}
+}
+.quote.underlined::after {animation-fill-mode:both}
+@media(prefers-reduced-motion:reduce) {
+  .notebook .leaf::after,.notebook .deck-plan::after,.notebook .contents-page::after {display:none}
+}
+.panel.map .deck-plan {
+  animation: none;
+}

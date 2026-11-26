@@ -6,56 +6,23 @@ import type { Command, CharacterId, Event } from '../contracts/sim';
 import type { Screen, UiHost } from './host';
 import { clock } from './host';
 import { Context, useUi } from './context';
-import { Person, Interview, Notebook } from './Investigation';
-import { Broadcast, Cctv, Wait, Viewfinder } from './Devices';
-import { ReportForm, Voyage } from './Report';
+import { DeckPlan } from './DeckPlan';
+import { Notebook } from './Notebook';
+import { locationPlate } from './scenes';
+import { Prologue } from './Prologue';
+import { Person } from './Person';
+import { Interview } from './Interview';
+import { Broadcast } from './Broadcast';
+import { Cctv } from './Cctv';
+import { Wait } from './Wait';
+import { Viewfinder } from './Viewfinder';
+import { Voyage } from './Voyage';
+import { ReportForm } from './Report';
+import { Settings } from './Settings';
 import './overlay.css';
+import './objects.css';
 
-function Settings() {
-  const { host } = useUi(),
-    p = host.preferences.value,
-    status = useSignal('…');
-  useEffect(() => {
-    let active = true;
-    host
-      .brainStatus()
-      .then((s) => {
-        if (active) status.value = s.mode === 'llm' ? u.live : u.scripted;
-      })
-      .catch(() => (status.value = u.error));
-    return () => {
-      active = false;
-    };
-  }, [host]);
-  return (
-    <div class="settings">
-      {(['sensitivity', 'textSize', 'subSize'] as const).map((k) => (
-        <label>
-          {u[k]} <output>{p[k]}%</output>
-          <input
-            type="range"
-            min={k === 'sensitivity' ? 1 : 85}
-            max={k === 'sensitivity' ? 100 : 150}
-            value={p[k]}
-            onInput={(e) => (host.preferences.value = { ...p, [k]: +e.currentTarget.value })}
-          />
-        </label>
-      ))}
-      <label>
-        <input
-          type="checkbox"
-          checked={p.roll}
-          onChange={(e) => (host.preferences.value = { ...p, roll: e.currentTarget.checked })}
-        />
-        {u.roll}
-      </label>
-      <p>
-        {u.model}　<strong>{status.value}</strong>
-      </p>
-    </div>
-  );
-}
-const headings = { ...u, hud: u.case };
+const headings = { ...u, hud: u.case, map: u.plan };
 export function Overlay({
   host,
   worldControls,
@@ -176,11 +143,12 @@ export function Overlay({
       if (e.key === 'Tab' && !hud && panel.current) {
         const items = Array.from(
           panel.current.querySelectorAll<HTMLElement>(
-            'button:enabled,input:enabled,textarea:enabled,select:enabled',
+            'button:enabled,input:enabled,textarea:enabled,select:enabled,summary',
           ),
         );
-        const first = items[0],
-          last = items.at(-1);
+        const visible = items.filter(item => item.getClientRects().length);
+        const first = visible[0],
+          last = visible.at(-1);
         if (
           e.shiftKey &&
           (document.activeElement === first || document.activeElement === panel.current)
@@ -280,7 +248,7 @@ export function Overlay({
           </button>
         </>
       )}
-      <button onClick={load}>{u.load}</button>
+      <button class="load-file" onClick={load}>{u.load}</button>
       {btn('settings', u.settings)}
       {btn('help', u.help)}
     </div>
@@ -290,8 +258,10 @@ export function Overlay({
   return (
     <Context.Provider value={{ host, screen, busy, notice, record, open, back, run }}>
       <div
+        data-ending={end} data-zone={s.purser.zone} data-screen={page}
+        onPointerMove={e => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.currentTarget.style.setProperty('--drift', ((e.clientX / innerWidth - .5) * 7) + 'px'); }}
         class={'overlay ' + (hud ? 'explore' : 'modal')}
-        style={{ '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
+        style={{ '--location': 'url(/assets/ui/' + locationPlate(s.purser.zone) + '.webp)', '--type': prefs.textSize + '%', '--sub': prefs.subSize + '%' }}
       >
         {!title && (
           <div class="clock">
@@ -346,19 +316,17 @@ export function Overlay({
             aria-modal="true"
             aria-label={headings[page]}
             tabIndex={-1}
+            data-device={focus?.kind === 'object' ? focus.id : undefined}
             class={'panel ' + page}
           >
             <header>
-              <small>
-                {u.crossing}　/　{u.route}
-              </small>
               {!['title', 'ending'].includes(page) && (
                 <button onClick={back}>
                   {page === 'interview' ? u.closeInterview : u.back}　↵
                 </button>
               )}
             </header>
-            <div class="paperbody" key={page}>
+            <div class="object-body" key={page}>
               <h1>{title ? u.title : headings[page]}</h1>
               {title && (
                 <>
@@ -371,23 +339,16 @@ export function Overlay({
                   </div>
                 </>
               )}
-              {page === 'prologue' && (
-                <>
-                  <h3>{u.captain}</h3>
-                  <blockquote>{u.order}</blockquote>
-                  <h3>{u.call}</h3>
-                  <blockquote>{u.pressure}</blockquote>
-                  <button class="primary" onClick={() => replace('hud')}>
-                    {u.next}　→
-                  </button>
-                </>
-              )}
+              {page === 'prologue' && <Prologue begin={() => replace('hud')} />}
               {page === 'pause' && menu}
-              {page === 'settings' && <Settings />}
-              {page === 'help' && <p>{u.helpText}</p>}
+              {page === 'settings' && <><figure class="settings-plate"><img src="/assets/ui/title.webp" alt={u.crossing}/><figcaption>{u.route}</figcaption></figure><Settings /></>}
+              {page === 'help' && <dl class="key-plate">
+                {u.keys.map(([key, action]) => <div><dt>{key}</dt><dd>{action}</dd></div>)}
+              </dl>}
               {page === 'person' && <Person />}
               {page === 'interview' && <Interview />}
               {page === 'notebook' && <Notebook />}
+              {page === 'map' && <DeckPlan navigate />}
               {(page === 'camera' || page === 'footage') && <Viewfinder />}
               {page === 'record' && (
                 <>

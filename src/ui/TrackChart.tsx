@@ -1,49 +1,43 @@
 import type { CharacterId, VoyageLog, Zone } from '../contracts/sim';
 import { names, u } from '../content/ui';
-import { clock } from './host';
 
 interface Props {
   tracks: VoyageLog['tracks'];
   ship: Zone[];
   people: CharacterId[];
   time: number;
-  end: number;
-  select: (time: number) => void;
+  selected: CharacterId;
+  select: (person: CharacterId) => void;
 }
-export function TrackChart({ tracks, ship, people, time, end, select }: Props) {
-  const start = -70;
-  return (
-    <div class="tracks">
-      <div class="ruler">
-        <small>{u.track}</small>
-        <span>{clock(start)}</span>
-        <span>{clock(end)}</span>
-      </div>
-      {people.map((id) => (
-        <div class="trackrow" key={id}>
-          <small>{names[id]}</small>
-          <div class="trackband">
-            {tracks[id].map((frame, i) => {
-              const until = tracks[id][i + 1]?.t ?? end;
-              if (until <= frame.t || frame.t > end) return null;
-              const zone = ship.find((z) => z.id === frame.zone);
-              return (
-                <button
-                  key={i}
-                  onClick={() => select(Math.floor(frame.t))}
-                  title={names[id] + ' · ' + clock(frame.t) + ' · ' + zone?.label}
-                  style={{
-                    left: ((frame.t - start) / (end - start)) * 100 + '%',
-                    width: ((until - frame.t) / (end - start)) * 100 + '%',
-                    top: (3 - (zone?.deck ?? 0)) * 4 + 'px',
-                  }}
-                />
-              );
-            })}
-            <i style={{ left: ((time - start) / (end - start)) * 100 + '%' }} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+
+export function TrackChart({ tracks, ship, people, time, selected, select }: Props) {
+  function point(id: string, lane: number) {
+    const compartment = ship.find(zone => zone.id === id)!;
+    const deck = ship.filter(zone => zone.deck === compartment.deck);
+    const index = deck.indexOf(compartment);
+    return {
+      x: 12 + 75 * (index + .5) / deck.length + lane * .35,
+      y: 31 + (3 - compartment.deck) * 14 + lane * .9,
+    };
+  }
+
+  return <figure class="ship-tracks">
+    <img src="/assets/ui/chart.webp" alt={u.plan}/>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {people.map((person, lane) => {
+        const points = tracks[person].filter(frame => frame.t <= time)
+          .map(frame => point(frame.zone, lane));
+        return <polyline points={points.map(p => p.x + ',' + p.y).join(' ')}
+          class={person === selected ? 'selected' : ''}/>;
+      })}
+    </svg>
+    {people.map((person, lane) => {
+      const frame = tracks[person].findLast(frame => frame.t <= time);
+      if (!frame) return null;
+      const p = point(frame.zone, lane);
+      return <button style={{ left: p.x + '%', top: p.y + '%' }}
+        aria-pressed={person === selected} onClick={() => select(person)}
+        title={names[person]}>{lane + 1}</button>;
+    })}
+  </figure>;
 }
