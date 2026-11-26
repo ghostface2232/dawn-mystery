@@ -1,0 +1,52 @@
+import type { HandlerOptions } from './handler';
+import type { ProviderConfig } from '../src/llm/providers';
+
+export function readProviderConfig(env: NodeJS.ProcessEnv = process.env): ProviderConfig {
+  const provider = env.LLM_PROVIDER || 'ollama';
+  const credentials = {
+    ollama: undefined,
+    openai: env.OPENAI_API_KEY,
+    anthropic: env.ANTHROPIC_API_KEY,
+    gemini: env.GEMINI_API_KEY,
+  };
+  if (provider !== 'ollama' && provider !== 'openai' && provider !== 'anthropic' && provider !== 'gemini') {
+    throw new Error('Unknown LLM_PROVIDER');
+  }
+
+  const input = env.LLM_INPUT_USD_PER_MILLION;
+  const output = env.LLM_OUTPUT_USD_PER_MILLION;
+  return {
+    provider,
+    model: env.LLM_MODEL || undefined,
+    baseUrl: env.LLM_BASE_URL || undefined,
+    credential: credentials[provider],
+    pricing: input && output ? {
+      inputUsdPerMillion: nonnegativeNumber(input, 'LLM_INPUT_USD_PER_MILLION'),
+      outputUsdPerMillion: nonnegativeNumber(output, 'LLM_OUTPUT_USD_PER_MILLION'),
+    } : undefined,
+  };
+}
+
+function nonnegativeNumber(value: string, key: string): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) throw new Error('Invalid ' + key);
+  return parsed;
+}
+
+function positiveInteger(env: NodeJS.ProcessEnv, key: string): number | undefined {
+  const value = env[key];
+  if (!value) return undefined;
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) throw new Error('Invalid ' + key);
+  return parsed;
+}
+
+export function readServerConfig(env: NodeJS.ProcessEnv = process.env): HandlerOptions {
+  return {
+    provider: readProviderConfig(env),
+    allowedOrigins: env.LLM_ALLOWED_ORIGINS?.split(',').map((origin) => origin.trim()).filter(Boolean),
+    maxRequestBytes: positiveInteger(env, 'LLM_MAX_REQUEST_BYTES'),
+    requestsPerMinute: positiveInteger(env, 'LLM_REQUESTS_PER_MINUTE'),
+    timeoutMs: positiveInteger(env, 'LLM_TIMEOUT_MS'),
+  };
+}

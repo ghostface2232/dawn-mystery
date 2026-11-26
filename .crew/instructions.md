@@ -43,6 +43,9 @@ Edit only the paths your brief gives you. `src/sim` and `src/llm` never import e
 ## Commands
 
 - `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm dev`, `pnpm test:e2e`, `pnpm server`.
+- Never run `pnpm install`, `pnpm add` or anything else that rewrites `node_modules`: job worktrees share
+  the main checkout's folder through a junction, and an install without network empties it for everyone.
+  If dependencies look missing, ask the lead.
 
 ## This machine
 
